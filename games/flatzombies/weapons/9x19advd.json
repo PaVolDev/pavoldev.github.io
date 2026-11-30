@@ -21,7 +21,7 @@
     "damage": 10,
     "distance": 24,
     "impulse": 35,
-    "stopPower": 0.3,
+    "stopPower": 0.29999999999999999,
     "penetration": {
         "modeHit": "FIRST",
         "minHits": 1,
@@ -32,6 +32,6 @@
     },
     "penetrationDamage": [],
     "storeInfo.editorIconUpdateMode": "onSave",
-    "version": 11,
+    "version": 12,
     "targetVersion": 209
 }
