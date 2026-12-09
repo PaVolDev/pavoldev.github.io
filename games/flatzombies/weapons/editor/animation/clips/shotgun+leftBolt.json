@@ -1,0 +1,1694 @@
+{
+    "clipName": "Дробовик+Затвор BenelliM4",
+    "length": 3.875,
+    "frameRate": 40.0,
+    "curves": [
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 20.0,
+                    "outTangent": 20.0
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": 4.0,
+                    "inTangent": 7.647000312805176,
+                    "outTangent": 7.647000312805176
+                },
+                {
+                    "time": 0.625,
+                    "value": 2.0,
+                    "inTangent": -2.3530001640319824,
+                    "outTangent": -2.3530001640319824
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": 2.0,
+                    "inTangent": 0.0,
+                    "outTangent": -6.6670002937316895
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": 0.0,
+                    "inTangent": -3.3330001831054688,
+                    "outTangent": -3.3330001831054688
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": 0.0,
+                    "inTangent": 6.6670002937316895,
+                    "outTangent": 6.6670002937316895
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": 2.0,
+                    "inTangent": 5.833000183105469,
+                    "outTangent": 5.833000183105469
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": -1.6670000553131104,
+                    "outTangent": -1.6670000553131104
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -5.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": -17.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": -17.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": -5.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": -5.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": -17.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": -17.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": -5.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -47.0,
+                    "inTangent": 85.64400482177734,
+                    "outTangent": -125.00000762939453
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": -72.0,
+                    "inTangent": -125.00000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": -72.0,
+                    "inTangent": 0.0,
+                    "outTangent": 21.170000076293945
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": -69.87999725341797,
+                    "inTangent": 21.170000076293945,
+                    "outTangent": -21.170000076293945
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": -72.0,
+                    "inTangent": -21.170000076293945,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": -72.0,
+                    "inTangent": 0.0,
+                    "outTangent": 83.33300018310547
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": -47.0,
+                    "inTangent": 83.33300018310547,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": -47.0,
+                    "inTangent": 0.0,
+                    "outTangent": -166.66700744628906
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": -72.0,
+                    "inTangent": -166.66700744628906,
+                    "outTangent": 30.731000900268555
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": -66.6199951171875,
+                    "inTangent": 30.731000900268555,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": -66.6199951171875,
+                    "inTangent": 0.0,
+                    "outTangent": 27.8960018157959
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": -63.13999938964844,
+                    "inTangent": 27.8960018157959,
+                    "outTangent": -5.840000152587891
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": -64.5999984741211,
+                    "inTangent": -5.840000152587891,
+                    "outTangent": -9.571000099182129
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": -66.2699966430664,
+                    "inTangent": -9.571000099182129,
+                    "outTangent": 85.64400482177734
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": -47.0,
+                    "inTangent": 85.64400482177734,
+                    "outTangent": -130.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.x",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.y",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.z",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -34.0,
+                    "inTangent": 116.7550048828125,
+                    "outTangent": -575.0
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": -149.0,
+                    "inTangent": -575.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.4000000059604645,
+                    "value": -149.0,
+                    "inTangent": 0.0,
+                    "outTangent": 293.3330078125
+                },
+                {
+                    "time": 0.625,
+                    "value": -83.0,
+                    "inTangent": 293.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": -83.0,
+                    "inTangent": 0.0,
+                    "outTangent": 121.17000579833984
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": -70.87999725341797,
+                    "inTangent": 121.17000579833984,
+                    "outTangent": -40.750003814697266
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": -74.95999908447266,
+                    "inTangent": -40.750003814697266,
+                    "outTangent": -80.42000579833984
+                },
+                {
+                    "time": 1.0500000715255737,
+                    "value": -83.0,
+                    "inTangent": -80.42000579833984,
+                    "outTangent": -440.0000305175781
+                },
+                {
+                    "time": 1.2000000476837158,
+                    "value": -149.0,
+                    "inTangent": -440.0000305175781,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4000000953674316,
+                    "value": -149.0,
+                    "inTangent": 0.0,
+                    "outTangent": 293.3330078125
+                },
+                {
+                    "time": 1.6250001192092896,
+                    "value": -83.0,
+                    "inTangent": 293.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": -83.0,
+                    "inTangent": 0.0,
+                    "outTangent": 208.17300415039063
+                },
+                {
+                    "time": 2.0,
+                    "value": -51.77000045776367,
+                    "inTangent": 208.17300415039063,
+                    "outTangent": 118.49300384521484
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": -34.0,
+                    "inTangent": 118.49300384521484,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": -34.0,
+                    "inTangent": 0.0,
+                    "outTangent": -326.6670227050781
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": -83.0,
+                    "inTangent": -326.6670227050781,
+                    "outTangent": 127.87400817871094
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": -60.619998931884766,
+                    "inTangent": 127.87400817871094,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": -60.619998931884766,
+                    "inTangent": 0.0,
+                    "outTangent": -36.104000091552734
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": -65.13999938964844,
+                    "inTangent": -36.104000091552734,
+                    "outTangent": -9.84000015258789
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": -67.5999984741211,
+                    "inTangent": -9.84000015258789,
+                    "outTangent": 41.85700225830078
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": -60.27000045776367,
+                    "inTangent": 41.85700225830078,
+                    "outTangent": 116.7560043334961
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": -34.0,
+                    "inTangent": 116.7560043334961,
+                    "outTangent": -650.0000610351563
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.x",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.44999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.44999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.y",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.z",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 109.0,
+                    "inTangent": -8.88900089263916,
+                    "outTangent": 5.0
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": 110.0,
+                    "inTangent": 5.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": 110.0,
+                    "inTangent": 0.0,
+                    "outTangent": -10.0
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": 109.0,
+                    "inTangent": -10.0,
+                    "outTangent": 10.0
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": 110.0,
+                    "inTangent": 10.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": 110.0,
+                    "inTangent": 0.0,
+                    "outTangent": -3.3330001831054688
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": 109.0,
+                    "inTangent": -3.3330001831054688,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": 109.0,
+                    "inTangent": 0.0,
+                    "outTangent": 6.6670002937316895
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": 110.0,
+                    "inTangent": 6.6670002937316895,
+                    "outTangent": 11.429000854492188
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": 112.0,
+                    "inTangent": 11.429000854492188,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": 112.0,
+                    "inTangent": 0.0,
+                    "outTangent": -56.000003814697266
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": 105.0,
+                    "inTangent": -56.000003814697266,
+                    "outTangent": 4.0
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": 106.0,
+                    "inTangent": 4.0,
+                    "outTangent": 28.571001052856445
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": 111.0,
+                    "inTangent": 28.571001052856445,
+                    "outTangent": -8.88900089263916
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 109.0,
+                    "inTangent": -8.88900089263916,
+                    "outTangent": 20.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 86.0,
+                    "inTangent": 0.0,
+                    "outTangent": 180.00001525878906
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": 122.0,
+                    "inTangent": 180.00001525878906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.4000000059604645,
+                    "value": 122.0,
+                    "inTangent": 0.0,
+                    "outTangent": -62.22200393676758
+                },
+                {
+                    "time": 0.625,
+                    "value": 108.0,
+                    "inTangent": -62.22200393676758,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": 108.0,
+                    "inTangent": 0.0,
+                    "outTangent": -120.00000762939453
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": 96.0,
+                    "inTangent": -120.00000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": 96.0,
+                    "inTangent": 0.0,
+                    "outTangent": 120.00000762939453
+                },
+                {
+                    "time": 1.0500000715255737,
+                    "value": 108.0,
+                    "inTangent": 120.00000762939453,
+                    "outTangent": 93.3330078125
+                },
+                {
+                    "time": 1.2000000476837158,
+                    "value": 122.0,
+                    "inTangent": 93.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4000000953674316,
+                    "value": 122.0,
+                    "inTangent": 0.0,
+                    "outTangent": -62.22200393676758
+                },
+                {
+                    "time": 1.6250001192092896,
+                    "value": 108.0,
+                    "inTangent": -62.22200393676758,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": 108.0,
+                    "inTangent": 0.0,
+                    "outTangent": -146.66700744628906
+                },
+                {
+                    "time": 2.0,
+                    "value": 86.0,
+                    "inTangent": -146.66700744628906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": 86.0,
+                    "inTangent": 0.0,
+                    "outTangent": 146.66700744628906
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": 108.0,
+                    "inTangent": 146.66700744628906,
+                    "outTangent": -34.28600311279297
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": 102.0,
+                    "inTangent": -34.28600311279297,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": 102.0,
+                    "inTangent": 0.0,
+                    "outTangent": 144.0
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": 120.0,
+                    "inTangent": 144.0,
+                    "outTangent": -4.0
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": 119.0,
+                    "inTangent": -4.0,
+                    "outTangent": -188.57101440429688
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": 86.0,
+                    "inTangent": -188.57101440429688,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 86.0,
+                    "inTangent": 0.0,
+                    "outTangent": 350.0000305175781
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -62.0,
+                    "inTangent": 0.0,
+                    "outTangent": -15.000000953674316
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": -65.0,
+                    "inTangent": -15.000000953674316,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": -65.0,
+                    "inTangent": 0.0,
+                    "outTangent": 50.000003814697266
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": -60.0,
+                    "inTangent": 50.000003814697266,
+                    "outTangent": -50.000003814697266
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": -65.0,
+                    "inTangent": -50.000003814697266,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": -65.0,
+                    "inTangent": 0.0,
+                    "outTangent": 10.0
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": -62.0,
+                    "inTangent": 10.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": -62.0,
+                    "inTangent": 0.0,
+                    "outTangent": -20.0
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": -65.0,
+                    "inTangent": -20.0,
+                    "outTangent": 11.429000854492188
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": -63.0,
+                    "inTangent": 11.429000854492188,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": -63.0,
+                    "inTangent": 0.0,
+                    "outTangent": 16.0
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": -61.0,
+                    "inTangent": 16.0,
+                    "outTangent": -12.000000953674316
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": -64.0,
+                    "inTangent": -12.000000953674316,
+                    "outTangent": 11.429000854492188
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": -62.0,
+                    "inTangent": 11.429000854492188,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": -62.0,
+                    "inTangent": 0.0,
+                    "outTangent": -25.000001907348633
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -50.0,
+                    "inTangent": -80.0,
+                    "outTangent": -140.0
+                },
+                {
+                    "time": 0.20000000298023224,
+                    "value": -78.0,
+                    "inTangent": -140.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.4000000059604645,
+                    "value": -78.0,
+                    "inTangent": 0.0,
+                    "outTangent": 208.88900756835938
+                },
+                {
+                    "time": 0.625,
+                    "value": -31.0,
+                    "inTangent": 208.88900756835938,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.7500000596046448,
+                    "value": -31.0,
+                    "inTangent": 0.0,
+                    "outTangent": 30.000001907348633
+                },
+                {
+                    "time": 0.8500000238418579,
+                    "value": -28.0,
+                    "inTangent": 30.000001907348633,
+                    "outTangent": 10.0
+                },
+                {
+                    "time": 0.9500000476837158,
+                    "value": -27.0,
+                    "inTangent": 10.0,
+                    "outTangent": -40.0
+                },
+                {
+                    "time": 1.0500000715255737,
+                    "value": -31.0,
+                    "inTangent": -40.0,
+                    "outTangent": -313.3330078125
+                },
+                {
+                    "time": 1.2000000476837158,
+                    "value": -78.0,
+                    "inTangent": -313.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4000000953674316,
+                    "value": -78.0,
+                    "inTangent": 0.0,
+                    "outTangent": 208.88900756835938
+                },
+                {
+                    "time": 1.6250001192092896,
+                    "value": -31.0,
+                    "inTangent": 208.88900756835938,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.8500001430511475,
+                    "value": -31.0,
+                    "inTangent": 0.0,
+                    "outTangent": -26.667001724243164
+                },
+                {
+                    "time": 2.0,
+                    "value": -35.0,
+                    "inTangent": -26.667001724243164,
+                    "outTangent": -100.00000762939453
+                },
+                {
+                    "time": 2.1500000953674316,
+                    "value": -50.0,
+                    "inTangent": -100.00000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": -50.0,
+                    "inTangent": 0.0,
+                    "outTangent": 126.66700744628906
+                },
+                {
+                    "time": 2.6750001907348633,
+                    "value": -31.0,
+                    "inTangent": 126.66700744628906,
+                    "outTangent": -80.0
+                },
+                {
+                    "time": 2.8500001430511475,
+                    "value": -45.0,
+                    "inTangent": -80.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": -45.0,
+                    "inTangent": 0.0,
+                    "outTangent": -184.00001525878906
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": -68.0,
+                    "inTangent": -184.00001525878906,
+                    "outTangent": 4.0
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": -67.0,
+                    "inTangent": 4.0,
+                    "outTangent": 200.00001525878906
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": -32.0,
+                    "inTangent": 200.00001525878906,
+                    "outTangent": -80.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": -50.0,
+                    "inTangent": -80.0,
+                    "outTangent": -235.00001525878906
+                }
+            ]
+        },
+        {
+            "propertyName": "m_IsActive",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon",
+            "type": "UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                }
+            ]
+        },
+        {
+            "propertyName": "boltMove.move",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon",
+            "type": "WeaponHandPoints, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1000001430511475,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.2250001430511475,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.4750001430511475,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.6500000953674316,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.875000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_IsActive",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon/bolt/fingers",
+            "type": "UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 0.02500000037252903,
+                    "value": 0.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 2.5250000953674316,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                }
+            ]
+        }
+    ],
+    "events": [
+        {
+            "time": 0.0,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.0,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.02500000037252903,
+            "functionName": "LabelShotgunReload",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.20000000298023224,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.20000000298023224,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.4000000059604645,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LabelShotgunAddBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LeftHandOnBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LabelShotgunReload",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.75,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/shell_insert-144.wav"
+        },
+        {
+            "time": 1.0499999523162842,
+            "functionName": "LeftHandOnBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.0499999523162842,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.0499999523162842,
+            "functionName": "LabelShotgunAddBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.0499999523162842,
+            "functionName": "LabelShotgunHandToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.2000000476837158,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.399999976158142,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.625,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.625,
+            "functionName": "LabelShotgunHandToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.625,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.625,
+            "functionName": "LeftHandOnBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.850000023841858,
+            "functionName": "LeftHandOnBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.850000023841858,
+            "functionName": "LabelShotgunComplete",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.0,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1500000953674316,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1500000953674316,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1500000953674316,
+            "functionName": "LabelShotFire",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1500000953674316,
+            "functionName": "LabelShotgunComplete",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.5250000953674316,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.5250000953674316,
+            "functionName": "LabelShotFire",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.674999952316284,
+            "functionName": "LabelShotgunBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.674999952316284,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.674999952316284,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.674999952316284,
+            "functionName": "LeftHandOnBullet",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.8499999046325684,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.8499999046325684,
+            "functionName": "LeftHandOnBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.075000047683716,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/boltback-252.wav"
+        },
+        {
+            "time": 3.0999999046325684,
+            "functionName": "LeftHandOnBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.2249999046325684,
+            "functionName": "LeftHandOnBoltMove",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.450000047683716,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/boltback-45.wav"
+        },
+        {
+            "time": 3.4749999046325684,
+            "functionName": "LeftHandOnBoltMove",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.6500000953674316,
+            "functionName": "RightRifleToHand",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.6500000953674316,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.875,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.875,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.875,
+            "functionName": "LabelShotgunBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        }
+    ]
+}

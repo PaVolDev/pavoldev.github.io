@@ -1,0 +1,1076 @@
+:root {
+	--bg: #1e1e1f;
+	--panel: #2a2a2d;
+	--accent: #6aa6ff;
+	--action: #00ff8c;
+	--bg-darker: #121214;
+	--border-color: #333;
+	--border-hover: #444;
+	--success-color: #4caf50;
+	--danger-color: #f44336;
+	--card-bg: #19191a;
+	--input-bg: #111;
+	--transition-speed: 0.2s;
+	--text-suffix: #3a3a3a;
+	--text: white;
+}
+
+/*всплывающая подсказка*/
+.smart-tooltip {
+	position: fixed;
+	z-index: 10000;
+	background: #333;
+	color: white;
+	padding: 8px 12px;
+	border-radius: 4px;
+	font-size: 14px;
+	pointer-events: none;
+	opacity: 0;
+	white-space: pre-line;
+	word-wrap: break-word;
+	max-width: 400px;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	background: #1e1e1e;
+	color: #ccc;
+	margin: 0;
+	padding: 0;
+	scrollbar-width: thin;
+	scrollbar-color: var(--accent) var(--panel);
+}
+
+input {
+	padding: 6px;
+	border: none;
+	border-radius: 4px;
+}
+
+textarea {
+	width: 100%;
+	height: 8em;
+}
+
+select {
+	padding: 6px;
+}
+
+select::selection {
+	color: var(--accent);
+}
+
+input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	margin-right: 4px;
+}
+
+input[type="text"] {
+	width: 100%;
+}
+
+
+/* Основные стили для всех браузеров */
+input[type=range] {
+	width: 100%;
+	margin: 10px 0;
+	background-color: transparent;
+	-webkit-appearance: none;
+	appearance: none;
+	/* Сброс стилей по умолчанию (Chrome, Safari, Edge) */
+}
+
+/* Убрать обводку при фокусе */
+input[type=range]:focus {
+	outline: none;
+}
+
+/* Стилизация БЕГУНКА (Thumb) */
+input[type=range]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 20px;
+	width: 20px;
+	border-radius: 50%;
+	background: var(--action);
+	cursor: pointer;
+	margin-top: -8px;
+}
+
+
+/* ЦВЕТ БЕГУНКА */
+input[type=range]::-moz-range-thumb {
+	height: 20px;
+	width: 20px;
+	border: none;
+	border-radius: 50%;
+	background: var(--action);
+	cursor: pointer;
+}
+
+/* Стилизация ПОЛОСЫ (Track) */
+input[type=range]::-webkit-slider-runnable-track {
+	width: 100%;
+	height: 5px;
+	background: #ddd;
+	border-radius: 2px;
+}
+
+/* ЦВЕТ ПОЛОСЫ */
+input[type=range]::-moz-range-track {
+	width: 100%;
+	height: 5px;
+	background: #ddd;
+	border-radius: 2px;
+}
+
+input[type="number"].animate {
+	border: 2px solid var(--action);
+}
+
+input[type="number"].animate:disabled {
+	border: none;
+}
+
+input[type="text"].animate {
+	border: 2px solid var(--action);
+}
+
+input[type="text"].animate:disabled {
+	border: none;
+}
+
+input[type="checkbox"].animate {
+	background-color: var(--action);
+}
+
+input.editor {
+	width: 100%;
+	padding: 8px;
+	background: var(--input-bg);
+	border: 1px solid var(--border-color);
+	color: var(--text);
+	outline: none;
+	font-size: 13px;
+}
+
+input.editor:focus {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 2px rgba(106, 166, 255, 0.2);
+}
+
+.remove-btn {
+	float: right;
+	background: transparent;
+	border: none;
+	color: var(--danger-color);
+	font-size: 16px;
+	cursor: pointer;
+	z-index: 10;
+	border-radius: 0;
+	width: 1.5em;
+	height: 1.5em;
+	padding: 0;
+}
+
+.remove-btn:hover {
+	opacity: 1;
+	border: 2px solid var(--danger-color);
+	border-radius: 50%;
+}
+
+.dialog-window {
+	display: none;
+	position: fixed;
+	z-index: 200;
+	top: 50%;
+	left: 50%;
+	width: 320px;
+	transform: translate(-50%, -50%);
+	padding: 16px;
+	background: #2a2a2d;
+	border: 1px solid #444;
+	border-radius: 6px;
+}
+
+.main-container {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	grid-template-rows: 1fr;
+	overflow-x: hidden;
+	padding-bottom: 10em;
+}
+
+.timeline-options {
+	height: 140px;
+	width: 100%;
+	padding: 0 4px;
+}
+
+.timeline-options-list {
+	height: 100%;
+	width: 100%;
+	display: grid;
+	grid-template-columns: 1fr;
+	grid-template-rows: 1fr 1fr 1fr 1fr;
+	gap: 2px;
+}
+
+.timeline-options-list button {
+	height: 100%;
+	width: 100%;
+	background: #727274;
+	color: var(--text);
+}
+
+#toggle-events-mode {
+	grid-column: 1 / -1;
+}
+
+#toggle-events-mode[aria-pressed="true"] {
+	background: #3E77B8;
+	box-shadow: inset 0 0 0 1px #6aa6ff;
+}
+
+/*должно учитывать высоту timeline-options-list и вместе они должны быть равны высоте timeline-options*/
+.timeline-search {
+	height: 28px;
+	width: 100%;
+	grid-column: 1 / -1;
+}
+
+.timeline-actions {
+	height: 100%;
+	width: 100%;
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: max-content max-content 1fr;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0px;
+}
+
+.timeline-actions button {
+	width: auto;
+	/* flex: 1; */
+}
+
+#toggle-selection-filter[aria-pressed="true"] {
+	background: #3E77B8;
+	box-shadow: inset 0 0 0 1px #6aa6ff;
+}
+
+/* Кости скрыты: кнопка-переключатель в нажатом состоянии */
+#toggle-bone-render[aria-pressed="true"] {
+	background: #3E77B8;
+	box-shadow: inset 0 0 0 1px #6aa6ff;
+}
+
+/* Поле инспектора со смешанными значениями нескольких выбранных объектов */
+input.mixed-value::placeholder {
+	color: #b8b8b8;
+	font-style: italic;
+}
+
+input.mixed-value {
+	box-shadow: inset 0 0 0 1px #8a8a5a;
+}
+
+input[type="range"].mixed-value {
+	opacity: 0.6;
+}
+
+.properties-panel {
+	background: #252526;
+	z-index: 150;
+}
+
+.timeline-panel {
+	height: 100%;
+	background: #1e1e1e;
+	position: relative;
+	min-height: 0;
+	margin-left: 1em;
+}
+
+.timeline-scroller {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.properties-panel h3 {
+	margin: 0;
+	padding: 8px 10px;
+	font-size: 14px;
+	background: #2a2a2a;
+	border-bottom: 1px solid #3c3c3c;
+	flex-shrink: 0;
+}
+
+#property-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	flex: 1;
+}
+
+#property-list li {
+	padding: 0;
+	height: 30px;
+	display: flex;
+	align-items: center;
+	padding-left: 10px;
+	cursor: pointer;
+	border-radius: 0;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1;
+}
+
+#property-list li:hover {
+	background: #3a3a3a;
+}
+
+#property-list li.selected {
+	background: #3E77B8;
+	color: var(--text);
+	font-weight: normal;
+}
+
+
+.timeline-controls {
+	height: 30px;
+	flex-shrink: 0;
+	background: #252526;
+	padding: 0 10px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border-bottom: 1px solid #3c3c3c;
+	font-size: 13px;
+}
+
+.timeline-controls label {
+	color: #ccc;
+}
+
+.timeline-controls input {
+	width: 60px;
+	margin-left: 6px;
+	padding: 2px 4px;
+	background: #333;
+	border: 1px solid #555;
+	color: var(--text);
+	border-radius: 3px;
+}
+
+.timeline-controls button {
+	padding: 2px 8px;
+	background: #3E77B8;
+	color: var(--text);
+	border: none;
+	border-radius: 3px;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.timeline-controls button:hover {
+	background: #3E77B8;
+}
+
+#current-time {
+	color: #4fc3f7;
+	font-family: monospace;
+}
+
+.timeline-header {
+	height: 50px;
+	border-bottom: 1px solid #3c3c3c;
+	overflow: hidden;
+	position: relative;
+	user-select: none;
+	cursor: ew-resize;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+}
+
+/* Шкалы теперь через абсолютное позиционирование */
+.frame-ruler,
+.time-ruler {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 25px;
+	width: 100%;
+	display: block;
+	/* вместо flex */
+	white-space: nowrap;
+}
+
+.time-ruler {
+	top: 25px;
+}
+
+.frame-ruler span,
+.time-ruler span {
+	position: absolute;
+	display: inline-block;
+	font-size: 11px;
+	color: #888;
+	/* цвет для time-ruler по умолчанию */
+	border-left: 1px solid #333;
+	padding-left: 4px;
+	height: 100%;
+	text-align: left;
+	line-height: 25px;
+	transform: translateX(0);
+	/* будет обновляться через JS */
+}
+
+.frame-ruler span {
+	color: #4fc3f7;
+	/* цвет для frame-ruler */
+	font-weight: bold;
+}
+
+.master-track,
+.events-track {
+	width: 100%;
+	height: 30px;
+	border-bottom: 1px solid #3c3c3c;
+	position: relative;
+	background: #252526;
+	user-select: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+}
+
+.master-keyframe {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	background: #FF9800;
+	border-radius: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	cursor: move;
+	z-index: 50;
+}
+
+.master-keyframe:hover {
+	background: #FFB74D;
+}
+
+.master-keyframe.selected {
+	background: #4fc3f7;
+	box-shadow: 0 0 4px #4fc3f7;
+}
+
+.tracks-container {
+	flex: 1;
+	position: relative;
+	min-height: 0;
+	width: 100%;
+}
+
+.tracks {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 100%;
+}
+
+.track-row {
+	height: 30px;
+	position: relative;
+	border-bottom: 1px solid #2a2a2a;
+	cursor: pointer;
+}
+
+.keyframe,
+.object-summary-keyframe {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	background: #4CAF50;
+	border-radius: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	cursor: pointer;
+	z-index: 2;
+}
+
+.keyframe:hover,
+.object-summary-keyframe:hover {
+	background: #8BC34A;
+}
+
+.keyframe.editing {
+	background: #FF9800;
+}
+
+.keyframe-input {
+	position: absolute;
+	width: 50px;
+	height: 20px;
+	font-size: 12px;
+	text-align: center;
+	top: -12px;
+	left: -19px;
+	z-index: 3;
+}
+
+/* Playhead теперь поверх всех элементов */
+.playhead {
+	position: absolute;
+	top: 30px;
+	bottom: 0;
+	width: 2px;
+	background: red;
+	z-index: 100;
+	pointer-events: none;
+	transform: translateX(-1px);
+}
+
+.selection-rect {
+	position: absolute;
+	border: 1px solid #4fc3f7;
+	background: rgba(79, 195, 247, 0.2);
+	pointer-events: none;
+	/* чтобы не мешал кликать внутрь */
+	z-index: 99;
+}
+
+.keyframe.selected,
+.object-summary-keyframe.selected {
+	background: #4fc3f7;
+	/* Цвет выделенного ключа */
+	box-shadow: 0 0 4px #4fc3f7;
+}
+
+
+.events-track-label {
+	width: 90px;
+	padding-left: 10px;
+	font-size: 13px;
+	color: #ccc;
+	flex-shrink: 0;
+}
+
+
+.event-marker {
+	position: absolute;
+	width: 0;
+	height: 0;
+	border-left: 6px solid transparent;
+	border-right: 6px solid transparent;
+	border-top: 8px solid #f00;
+	/* Красный треугольник */
+	transform: translateX(-50%);
+	top: 5px;
+	cursor: pointer;
+	z-index: 10;
+}
+
+.event-marker:hover {
+	border-top-color: #ff5555;
+}
+
+.event-marker.selected {
+	border-top-color: #4fc3f7;
+	filter: drop-shadow(0 0 4px #4fc3f7);
+}
+
+
+.event-function-row .event-marker {
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.event-inspector {
+	background: #252526;
+	border: 1px solid #3c3c3c;
+	border-radius: 4px;
+	padding: 10px;
+	overflow-y: auto;
+	position: fixed;
+	top: 10px;
+	right: 10px;
+	width: 300px;
+	max-height: calc(100vh - 20px);
+	z-index: 1000;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.event-inspector h3 {
+	color: #fff;
+	margin-bottom: 15px;
+	font-size: 16px;
+	border-bottom: 1px solid #555;
+	padding-bottom: 10px;
+}
+
+.event-inspector label {
+	display: block;
+	color: #ccc;
+	margin-top: 5px;
+	margin-bottom: 5px;
+	font-size: 13px;
+}
+
+.event-inspector input[type="text"],
+.event-inspector input[type="number"] {
+	width: 100%;
+	padding: 6px;
+	background: #333;
+	border: 1px solid #555;
+	color: var(--text);
+	border-radius: 3px;
+	font-size: 13px;
+}
+
+.event-inspector input[type="text"]:focus,
+.event-inspector input[type="number"]:focus {
+	outline: none;
+	border-color: #3E77B8;
+}
+
+.event-function-name {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+}
+
+.input-list {
+	display: grid;
+	grid-template-columns: 1fr 2em;
+	width: 100%;
+}
+
+.input-list select {
+	width: 100%;
+}
+
+#scene {
+	background-color: #e0e0e0;
+	width: 100%;
+}
+
+#hierarchy {
+	margin-left: 14px;
+	max-height: 370px;
+}
+
+#properties {
+	display: none;
+	margin-top: 0.5em;
+	overflow-y: scroll;
+	max-height: 440px;
+	padding-right: 10px;
+	overflow-y: scroll;
+}
+
+.scene-info {
+	width: 100%;
+	word-break: break-all;
+	display: grid;
+	grid-template-columns: 40% 55%;
+	margin-top: 10px;
+	gap: 10px;
+}
+
+.objectList {
+	overflow-x: hidden;
+	text-wrap-mode: nowrap;
+	padding: 0 8px;
+}
+
+.fileInputButton {
+	display: inline-block;
+	background: rgb(255, 167, 78);
+	color: black;
+	font-size: 13px;
+	padding: 6px 12px;
+	border-radius: 4px;
+	cursor: pointer;
+	white-space: nowrap;
+	text-align: center;
+	margin-top: 2px;
+}
+
+.fileInputButton:hover {
+	background: rgb(255, 182, 109);
+}
+
+.fileInput {
+	display: none;
+}
+
+.fileInputLabel {
+	display: inline-block;
+}
+
+ul {
+	padding-left: 8px;
+}
+
+/* Жирным становится только имя выбранного объекта, вложенные элементы не наследуют начертание */
+#hierarchy .listObjectName.selected {
+	font-weight: bold;
+}
+
+
+.event-detail-item {
+	margin-bottom: 1em;
+}
+
+.property-name {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.curve-open-button {
+	width: 30px;
+	height: 30px;
+	border: 0;
+	background: transparent;
+	color: #d7e9ff;
+	cursor: pointer;
+	font-size: 16px;
+	padding: 0;
+}
+
+.curve-open-button:hover {
+	background: #1177bb;
+}
+
+.add-property-modal {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.65);
+}
+
+.add-property-modal.visible {
+	display: flex;
+}
+
+.add-property-window {
+	width: min(460px, calc(100vw - 32px));
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px;
+	background: #252526;
+	border: 1px solid #4d4d4d;
+	border-radius: 6px;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+	color: #eee;
+}
+
+.add-property-titlebar {
+	margin: -16px -16px 8px;
+	padding: 11px 12px;
+	border-bottom: 1px solid #444;
+	color: #fff;
+}
+
+.add-property-window label {
+	font-size: 12px;
+}
+
+.add-property-window input {
+	padding: 7px 8px;
+	background: #1e1e1e;
+	border: 1px solid #555;
+	color: #eee;
+}
+
+.add-property-window p {
+	margin: 4px 0;
+	font-size: 11px;
+	line-height: 1.45;
+	color: #aaa;
+}
+
+.add-property-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+button {
+	background: var(--accent);
+	color: white;
+	border: none;
+	padding: 6px 8px;
+	border-radius: 4px;
+	cursor: pointer;
+	margin-right: 2px;
+}
+
+button[type="submit"] {
+	background-color: #17c979;
+}
+
+button:hover {
+	opacity: 0.95;
+}
+
+.curve-editor-modal {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.65);
+}
+
+.curve-editor-modal.visible {
+	display: flex;
+}
+
+.curve-editor-window {
+	width: min(1100px, calc(100vw - 32px));
+	height: min(620px, calc(100vh - 32px));
+	display: flex;
+	flex-direction: column;
+	background: #252526;
+	border: 1px solid #4d4d4d;
+	border-radius: 6px;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+}
+
+.curve-editor-titlebar {
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	border-bottom: 1px solid #444;
+	color: #fff;
+}
+
+.curve-editor-titlebar button {
+	width: 28px;
+	height: 28px;
+	border: 0;
+	background: transparent;
+	color: #ddd;
+	font-size: 22px;
+	cursor: pointer;
+}
+
+.curve-editor-titlebar button:hover {
+	background: #a1260d;
+}
+
+.curve-editor-content {
+	min-height: 0;
+	flex: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 220px;
+}
+
+.curve-canvas-wrap {
+	min-width: 0;
+	min-height: 0;
+	padding: 10px;
+	background: #171719;
+}
+
+#curve-editor-canvas {
+	width: 100%;
+	height: 100%;
+	display: block;
+	background: #202124;
+	cursor: crosshair;
+}
+
+.curve-inspector {
+	padding: 12px;
+	border-left: 1px solid #444;
+	background: #2d2d30;
+}
+
+.curve-inspector h3 {
+	margin-bottom: 14px;
+	font-size: 14px;
+	color: #fff;
+}
+
+.curve-inspector label {
+	display: block;
+	margin-bottom: 12px;
+	font-size: 12px;
+}
+
+.curve-inspector input,
+.curve-inspector select,
+.curve-inspector button {
+	width: 100%;
+	margin-top: 4px;
+	padding: 6px;
+	border: none;
+}
+
+.curve-inspector button {
+	margin-top: 10px;
+	background: #a1260d;
+	cursor: pointer;
+}
+
+.curve-inspector button:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.curve-inspector p {
+	margin-top: 18px;
+	font-size: 11px;
+	line-height: 1.55;
+	color: #aaa;
+}
+
+@media (max-width: 700px) {
+	.curve-editor-content {
+		grid-template-columns: 1fr;
+		grid-template-rows: minmax(0, 1fr) auto;
+	}
+
+	.curve-inspector {
+		border-top: 1px solid #444;
+		border-left: 0;
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 8px;
+	}
+}
+
+/* --- Расширенные инструменты редактора --- */
+
+.timeline-controls select {
+	margin-left: 4px;
+	padding: 2px 4px;
+	background: #333;
+	border: 1px solid #555;
+	color: var(--text);
+	border-radius: 3px;
+}
+
+.timeline-controls button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.timeline-controls .loop-label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+}
+
+.timeline-controls .loop-label input[type="checkbox"] {
+	width: auto;
+	margin-left: 0;
+}
+
+/* Контекстное меню таймлайна */
+.timeline-context-menu {
+	position: fixed;
+	z-index: 3000;
+	min-width: 220px;
+	background: #252526;
+	border: 1px solid #454545;
+	border-radius: 4px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+	padding: 4px 4px;
+}
+
+.timeline-context-menu button {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 6px 14px;
+	background: transparent;
+	border: none;
+	color: var(--text);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.timeline-context-menu button:hover:not(:disabled) {
+	background: #3E77B8;
+}
+
+.timeline-context-menu button:disabled {
+	color: #666;
+	cursor: default;
+}
+
+/* Заголовок-разделитель группы пунктов контекстного меню */
+.timeline-context-menu-separator {
+	padding: 6px 14px 3px;
+	margin-top: 4px;
+	border-top: 1px solid #454545;
+	color: #9d9d9d;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	user-select: none;
+	cursor: default;
+}
+
+.timeline-context-menu-separator.separator-disabled {
+	color: #666;
+}
+
+/* Всплывающие уведомления редактора */
+.editor-toast {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 3100;
+	max-width: 380px;
+	padding: 8px 14px;
+	background: #252526;
+	border: 1px solid #3E77B8;
+	border-radius: 4px;
+	color: var(--text);
+	font-size: 12px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+	opacity: 0;
+	transform: translateY(8px);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+	pointer-events: none;
+}
+
+.editor-toast.visible {
+	opacity: 1;
+	transform: translateY(0);
+}

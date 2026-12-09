@@ -1,0 +1,989 @@
+// ============================================================================
+// Расширенные инструменты редактора: буфер обмена, история, горячие клавиши,
+// контекстное меню, навигация по ключам, зеркалирование и управление плеером.
+// Загружается последним из animator-скриптов: использует ядро (animator.js),
+// события (animator-events.js) и Canvas-редактор (animator-curve-editor.js).
+// ============================================================================
+
+// --- История правок (Undo / Redo) ---
+let historyUndoStack = []; // стек снимков клипа для отмены правок
+let historyRedoStack = []; // стек снимков клипа для повтора отменённых правок
+let historySceneRecordTimer = null; // таймер отложенной записи правок, пришедших из сцены
+let isRestoringHistory = false; // флаг восстановления снимка: подавляет повторную запись истории
+
+// Создаёт снимок редактируемых данных клипа без ссылок на исходные объекты.
+function createHistorySnapshot(label = "") {
+	syncFilteredCurvesBackToSource();
+	return {
+		label,
+		curves: getFullAnimationCurves().map(curve => curve instanceof AnimationCurve ? curve.toJSON() : { ...curve, keys: (curve.keys || []).map(key => ({ ...key })) }),
+		events: JSON.parse(JSON.stringify(animationData.events || [])),
+		currentTime: config.currentTime
+	};
+}
+
+// Записывает текущее состояние клипа в стек отмены, игнорируя неизменившиеся данные.
+function recordHistory(label = "Правка") {
+	if (isRestoringHistory) return;
+	const snapshot = createHistorySnapshot(label); // снимок состояния после правки
+	const previous = historyUndoStack[historyUndoStack.length - 1]; // последний снимок для сравнения
+	const signature = JSON.stringify({ curves: snapshot.curves, events: snapshot.events }); // сигнатура данных без служебных полей
+	if (previous && previous.signature === signature) return;
+	snapshot.signature = signature;
+	historyUndoStack.push(snapshot);
+	if (historyUndoStack.length > 100) historyUndoStack.shift();
+	historyRedoStack = [];
+	updateHistoryButtons();
+}
+
+// Откладывает запись истории после серии правок из сцены (drag объекта, инспектор).
+function scheduleSceneHistoryRecord() {
+	if (isRestoringHistory) return;
+	clearTimeout(historySceneRecordTimer);
+	historySceneRecordTimer = setTimeout(() => recordHistory("Правка из сцены"), 400);
+}
+
+// Восстанавливает клип из снимка истории и обновляет таймлайн и сцену.
+function restoreHistorySnapshot(snapshot) {
+	isRestoringHistory = true;
+	try {
+		const restoredCurves = snapshot.curves.map(curve => new AnimationCurve(curve)); // восстановленные экземпляры кривых клипа
+		sourceAnimationCurves = restoredCurves;
+		animationData.curves = restoredCurves;
+		animationData.events = JSON.parse(JSON.stringify(snapshot.events));
+		filteredAnimationCurves = getFilteredCurvesBySearch(currentTimelineSearchText);
+		animationData.curves = filteredAnimationCurves;
+		syncSourceCurvesIntoVisibleList(animationData.curves);
+		selectedKeyframes = [];
+		selectedMasterTimes = [];
+		selectedEventIndexes = [];
+		config.currentTime = Math.max(0, Number(snapshot.currentTime) || 0);
+		updateGlobalAnimationCurveReferences();
+		window.AnimationBinding?.resetSceneState?.();
+		config.forceAnimationRefresh = true;
+		renderPropertyList();
+		renderTracks();
+		updateRulers();
+		updatePlayhead();
+		eventInspectorPanelEl.style.display = "none";
+	} finally {
+		isRestoringHistory = false;
+	}
+	updateHistoryButtons();
+}
+
+// Отменяет последнюю правку клипа (Ctrl+Z или кнопка).
+function undoHistory() {
+	if (historyUndoStack.length <= 1) {
+		showEditorToast("Нечего отменять");
+		return;
+	}
+	const current = historyUndoStack.pop(); // снимок отменяемой правки
+	historyRedoStack.push(current);
+	restoreHistorySnapshot(historyUndoStack[historyUndoStack.length - 1]);
+	showEditorToast(`Отменено: ${current.label}`);
+}
+
+// Повторяет ранее отменённую правку клипа (Ctrl+Y / Ctrl+Shift+Z).
+function redoHistory() {
+	const snapshot = historyRedoStack.pop(); // снимок возвращаемой правки
+	if (!snapshot) {
+		showEditorToast("Нечего повторять");
+		return;
+	}
+	historyUndoStack.push(snapshot);
+	restoreHistorySnapshot(snapshot);
+	showEditorToast(`Повтор: ${snapshot.label}`);
+}
+
+// Синхронизирует доступность кнопок Undo/Redo с состоянием стеков истории.
+function updateHistoryButtons() {
+	if (undoBtn) undoBtn.disabled = historyUndoStack.length <= 1;
+	if (redoBtn) redoBtn.disabled = historyRedoStack.length === 0;
+}
+
+// --- Буфер обмена ключевых кадров и событий ---
+// При копировании смещения ключей нормализуются от крайнего левого ключа группы (>= 0).
+// При вставке группа начинается от якоря (крайний ЛЕВЫЙ выделенный ключ назначения
+// или позиция playhead) и раскладывается ВПРАВО, ложась поверх выделения.
+let keyframeClipboard = null; // буфер обмена: { kind, anchorTime, tracks: [{ trackId, rowIndex, keys: [{ offset, key }] }] }
+
+// Сбрасывает выделение после копирования: пользователь сам укажет место вставки
+// курсором или новым выделением, иначе вставка легла бы поверх скопированных кадров.
+function clearSelectionAfterCopy() {
+	selectedKeyframes = [];
+	selectedMasterTimes = [];
+	selectedEventIndexes = [];
+	updateKeyframeSelectionVisuals();
+	updateMasterSelectionVisuals();
+	updateEventSelectionVisuals();
+	eventInspectorPanelEl.style.display = "none";
+}
+
+// Копирует выделенные ключи (или события) в буфер и сбрасывает выделение.
+function copySelectedKeyframes() {
+	if (!timelineEventsMode && selectedKeyframes.length > 0) {
+		const entries = getSelectedKeyframeEntries(); // актуальные ссылки на выделенные ключи
+		if (entries.length === 0) return false;
+		const anchorTime = Math.min(...entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time)))); // крайний левый выделенный ключ — начало скопированной группы
+		const trackOrder = animationData.curves.map(curve => getTrackId(curve)); // порядок дорожек для переноса вставки по Y
+		const tracksMap = new Map(); // группировка скопированных ключей по дорожкам
+		entries.forEach(entry => {
+			if (!tracksMap.has(entry.trackId)) {
+				tracksMap.set(entry.trackId, {
+					trackId: entry.trackId,
+					rowIndex: Math.max(0, trackOrder.indexOf(entry.trackId)),
+					keys: []
+				});
+			}
+			tracksMap.get(entry.trackId).keys.push({
+				offset: snapTimeToFrame(Number(entry.keyframe.time)) - anchorTime, // смещение ключа вправо от начала группы (>= 0)
+				key: { ...entry.keyframe }
+			});
+		});
+		keyframeClipboard = { kind: "keys", anchorTime, tracks: Array.from(tracksMap.values()) };
+		clearSelectionAfterCopy();
+		showEditorToast(`Скопировано ключей: ${entries.length} (якорь ${anchorTime.toFixed(3)}s)`);
+		return true;
+	}
+
+	const selectedEvents = getSelectedEventsForInspector(); // выделенные события для копирования
+	if (selectedEvents.length > 0) {
+		const anchorTime = Math.min(...selectedEvents.map(entry => snapTimeToFrame(Number(entry.event.time)))); // крайнее левое выделенное событие — начало группы
+		keyframeClipboard = {
+			kind: "events",
+			anchorTime,
+			events: selectedEvents.map(entry => ({
+				offset: snapTimeToFrame(Number(entry.event.time)) - anchorTime,
+				event: { ...entry.event }
+			}))
+		};
+		clearSelectionAfterCopy();
+		showEditorToast(`Скопировано событий: ${selectedEvents.length}`);
+		return true;
+	}
+
+	showEditorToast("Нет выделения для копирования");
+	return false;
+}
+
+// Вычисляет точку вставки по X: крайний левый (минимальный) выделенный ключ или позиция playhead.
+// Скопированная группа ложится поверх выделения, начиная с его минимального времени.
+function getPasteAnchorTime(kind) {
+	if (kind === "events") {
+		const selectedEvents = getSelectedEventsForInspector(); // выделенные события назначения
+		if (selectedEvents.length > 0) {
+			return Math.min(...selectedEvents.map(entry => snapTimeToFrame(Number(entry.event.time))));
+		}
+		return snapTimeToFrame(Math.max(0, Number(config.currentTime) || 0));
+	}
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи назначения
+	if (entries.length > 0) {
+		return Math.min(...entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time))));
+	}
+	return snapTimeToFrame(Math.max(0, Number(config.currentTime) || 0));
+}
+
+// Находит целевую дорожку для вставки по Y: без выделения ключей ищем предыдущую
+// скопированную дорожку выше выбранной (или первую видимую при работе от playhead).
+function resolvePasteTargetCurve(sourceTrackId, rowIndexOffset) {
+	const visibleCurves = animationData.curves; // видимый список дорожек после поиска
+	if (!visibleCurves.length) return null;
+
+	const selectedEntries = getSelectedKeyframeEntries(); // выделение назначения для привязки по Y
+	if (selectedEntries.length === 0) {
+		// Вставка от playhead: сохраняем исходные свойства, если их дорожки видимы.
+		const directCurve = getCurveById(sourceTrackId); // дорожка с тем же свойством, что и в буфере
+		if (directCurve) return directCurve;
+		const selectedLi = document.querySelector("#property-list li.selected"); // выбранная строка списка свойств
+		const baseIndex = selectedLi ? visibleCurves.findIndex(curve => getTrackId(curve) === selectedLi.dataset.trackId) : 0; // базовая дорожка вставки
+		const targetIndex = Math.min(visibleCurves.length - 1, Math.max(0, (baseIndex >= 0 ? baseIndex : 0) + rowIndexOffset)); // дорожка со смещением по Y
+		return visibleCurves[targetIndex] || null;
+	}
+
+	// Вставка на выделение: раскладка буфера по Y от верхней выделенной дорожки.
+	const targetIndexes = selectedEntries.map(entry => visibleCurves.indexOf(entry.curve)).filter(index => index >= 0); // индексы выделенных дорожек
+	if (targetIndexes.length === 0) return getCurveById(sourceTrackId) || null;
+	const baseIndex = Math.min(...targetIndexes); // верхняя выделенная дорожка — точка отсчёта по Y
+	const targetIndex = Math.min(visibleCurves.length - 1, Math.max(0, baseIndex + rowIndexOffset)); // итоговая дорожка вставки по Y
+	return visibleCurves[targetIndex] || null;
+}
+
+// Вставляет скопированные ключи поверх имеющихся: первый ключ группы попадает в якорь,
+// остальные раскладываются вправо от него. anchorOverride задаёт точку вставки явно (дублирование),
+// targetTrackIdOverride — свойство назначения под курсором (вставка из контекстного меню).
+function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = null) {
+	if (!keyframeClipboard || keyframeClipboard.kind !== "keys" || !keyframeClipboard.tracks.length) return false;
+
+	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("keys"); // точка вставки по X: группа раскладывается вправо от неё
+	const sourceRows = keyframeClipboard.tracks.map(track => track.rowIndex); // исходные позиции дорожек буфера
+	const minRow = Math.min(...sourceRows); // верхняя дорожка буфера для нормализации смещений по Y
+	const insertedSnapshots = []; // снимки вставленных ключей для восстановления выделения
+	const touchedCurves = new Set(); // изменённые кривые для сортировки и merge
+	const overrideBaseIndex = targetTrackIdOverride
+		? animationData.curves.findIndex(curve => getTrackId(curve) === targetTrackIdOverride)
+		: -1; // индекс свойства под курсором в видимом списке (-1 — вставка по обычным правилам)
+
+	keyframeClipboard.tracks.forEach(track => {
+		const rowIndexOffset = track.rowIndex - minRow; // смещение дорожки относительно верхней дорожки буфера
+		// Свойство под курсором имеет приоритет: буфер раскладывается по Y от него.
+		const targetCurve = overrideBaseIndex >= 0
+			? animationData.curves[Math.min(animationData.curves.length - 1, Math.max(0, overrideBaseIndex + rowIndexOffset))]
+			: resolvePasteTargetCurve(track.trackId, rowIndexOffset); // дорожка назначения по Y
+		if (!targetCurve) return;
+
+		const targetTrackId = getTrackId(targetCurve); // идентификатор дорожки назначения
+		track.keys.forEach(item => {
+			const newTime = snapTimeToFrame(anchorTime + item.offset); // время вставляемого ключа: якорь + смещение вправо
+			const pastedKey = AnimationCurve.normalizeKey({ ...item.key, time: newTime }); // вставляемый ключ с сохранёнными касательными
+			// Вставка поверх: удаляем существующие ключи в том же кадре.
+			targetCurve.keys = targetCurve.keys.filter(key => Math.abs(snapTimeToFrame(Number(key.time)) - newTime) >= 0.001);
+			targetCurve.keys.push(pastedKey);
+			touchedCurves.add(targetCurve);
+			insertedSnapshots.push({ trackId: targetTrackId, time: newTime, value: pastedKey.value });
+		});
+	});
+
+	if (insertedSnapshots.length === 0) {
+		showEditorToast("Не найдено дорожек для вставки");
+		return false;
+	}
+
+	touchedCurves.forEach(curve => {
+		curve.keys.sort((a, b) => a.time - b.time);
+		// Несколько дорожек буфера могли попасть в одну цель у края списка: убираем дубли в пользу вставленных.
+		insertedSnapshots.filter(snapshot => snapshot.trackId === getTrackId(curve)).forEach(snapshot => {
+			const preferredKeys = curve.keys.filter(key => Math.abs(key.time - snapshot.time) < 0.001 && Math.abs(key.value - snapshot.value) < 0.000001); // вставленные ключи этого времени
+			mergeOverlappingKeyframes(curve, snapshot.time, preferredKeys);
+		});
+	});
+
+	// Все дорожки назначения взяты из видимого списка: синхронизируем его с полным списком клипа.
+	syncFilteredCurvesBackToSource();
+	applyTimelineSearchFilter(currentTimelineSearchText);
+	rebuildSelectionAfterKeyframeMerge(insertedSnapshots);
+	config.forceAnimationRefresh = true;
+	renderTracks();
+	updateRulers();
+	updatePlayhead();
+	recordHistory("Вставка ключей");
+	showEditorToast(`Вставлено ключей: ${insertedSnapshots.length} (якорь ${anchorTime.toFixed(3)}s)`);
+	return true;
+}
+
+// Вставляет скопированные события поверх имеющихся: первое событие группы попадает в якорь,
+// остальные раскладываются вправо от него. anchorOverride задаёт точку вставки явно (курсор, дублирование),
+// targetFunctionNameOverride — функция события назначения (вставка в другое событие под курсором/выделением).
+function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride = null) {
+	if (!keyframeClipboard || keyframeClipboard.kind !== "events" || !keyframeClipboard.events.length) return false;
+
+	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("events"); // точка вставки событий по X: группа раскладывается вправо
+	if (!Array.isArray(animationData.events)) animationData.events = [];
+	const insertedIndexes = []; // индексы новых событий для выделения
+	const hasFunctionOverride = typeof targetFunctionNameOverride === "string"; // признак переноса вставки в другую функцию события
+
+	keyframeClipboard.events.forEach(item => {
+		const newTime = snapTimeToFrame(anchorTime + item.offset); // время вставляемого события: якорь + смещение вправо
+		const pastedEvent = { ...item.event, time: newTime }; // вставляемое событие с новым временем
+		if (hasFunctionOverride) pastedEvent.functionName = targetFunctionNameOverride; // перенос в функцию события назначения
+		// Вставка поверх: удаляем события той же функции в том же кадре.
+		animationData.events = animationData.events.filter(event =>
+			!(Math.abs(snapTimeToFrame(Number(event.time)) - newTime) < 0.001 && (event.functionName || "") === (pastedEvent.functionName || ""))
+		);
+		animationData.events.push(pastedEvent);
+		insertedIndexes.push(animationData.events.length - 1);
+	});
+
+	selectedKeyframes = [];
+	selectedMasterTimes = [];
+	selectedEventIndexes = insertedIndexes;
+	if (hasFunctionOverride) selectedEventFunctionName = targetFunctionNameOverride; // подсветка функции назначения в списке слева
+	refreshTimelineAfterEventChange();
+	showEventDetails(getSelectedEventsForInspector());
+	showEditorToast(`Вставлено событий: ${insertedIndexes.length}`);
+	return true;
+}
+
+// Вставляет содержимое буфера обмена в зависимости от его типа и текущего режима.
+function pasteClipboard() {
+	if (!keyframeClipboard) {
+		showEditorToast("Буфер обмена пуст");
+		return false;
+	}
+	if (keyframeClipboard.kind === "events") {
+		const selectedEvents = getSelectedEventsForInspector(); // выделенные события назначения
+		// Как у ключей: вставка на выделение переносит группу в функцию выделенного события.
+		const targetFunctionName = selectedEvents.length > 0 ? (selectedEvents[0].event.functionName || "") : null; // функция назначения из выделения
+		return pasteClipboardEvents(null, targetFunctionName);
+	}
+	if (timelineEventsMode) {
+		showEditorToast("Буфер содержит ключи: переключитесь в режим свойств");
+		return false;
+	}
+	return pasteClipboardKeyframes();
+}
+
+// Вставка из контекстного меню: события ложатся под новое выделение, а без него — под курсор.
+function pasteClipboardFromContext() {
+	if (!keyframeClipboard) {
+		showEditorToast("Буфер обмена пуст");
+		return false;
+	}
+	if (keyframeClipboard.kind === "events") {
+		const context = timelineContextMenuContext; // контекст показа меню с позицией курсора и событием под ним
+		// Новое выделение имеет приоритет, как у ключей свойств; иначе якорь — позиция курсора.
+		const cursorAnchor = selectedEventIndexes.length === 0 && context
+			? getTimelineTimeFromClientX(context.clientX, context.element)
+			: null; // время под курсором для вставки без выделения
+		const targetFunctionName = context && context.functionName !== null && context.functionName !== undefined
+			? context.functionName
+			: null; // функция события под курсором — назначение вставки
+		return pasteClipboardEvents(cursorAnchor, targetFunctionName);
+	}
+	if (timelineEventsMode) {
+		showEditorToast("Буфер содержит ключи: переключитесь в режим свойств");
+		return false;
+	}
+	const context = timelineContextMenuContext; // контекст показа меню с позицией курсора и свойством под ним
+	// Без нового выделения вставляем под курсор в свойство, на котором открыто меню.
+	if (selectedKeyframes.length === 0 && context && context.trackId) {
+		const cursorAnchor = getTimelineTimeFromClientX(context.clientX, context.element); // время под курсором для вставки
+		return pasteClipboardKeyframes(cursorAnchor, context.trackId);
+	}
+	return pasteClipboardKeyframes();
+}
+
+// Вырезает выделенные ключи: копирует в буфер и удаляет из клипа (Ctrl+X).
+function cutSelectedKeyframes() {
+	// Копирование сбрасывает выделение, поэтому запоминаем его для последующего удаления.
+	const savedKeySelection = [...selectedKeyframes]; // выделенные ключи до копирования
+	const savedEventSelection = [...selectedEventIndexes]; // выделенные события до копирования
+	if (!copySelectedKeyframes()) return false;
+	if (keyframeClipboard?.kind === "events") {
+		selectedEventIndexes = savedEventSelection;
+		return deleteSelectedEvents();
+	}
+	selectedKeyframes = savedKeySelection;
+	return deleteSelectedKeyframes();
+}
+
+// Дублирует выделение сразу после крайнего правого ключа, не затирая буфер обмена (Ctrl+D).
+function duplicateSelectedKeyframes() {
+	const savedClipboard = keyframeClipboard; // буфер обмена до дублирования
+	// Якорь и ширина считаются ДО копирования: copy сбрасывает выделение.
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи для дублирования
+	const events = getSelectedEventsForInspector(); // выделенные события для дублирования
+	let duplicateAnchor = null; // точка вставки дубликата
+	if (!timelineEventsMode && entries.length > 0) {
+		const times = entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time))); // времена выделения
+		duplicateAnchor = Math.max(...times) + 1 / getTimelineFrameRate(); // кадр сразу за крайним правым выделенным ключом
+	} else if (events.length > 0) {
+		duplicateAnchor = Math.max(...events.map(entry => snapTimeToFrame(Number(entry.event.time)))) + 1 / getTimelineFrameRate(); // кадр за крайним правым событием
+	}
+	if (duplicateAnchor === null) {
+		showEditorToast("Нет выделения для дублирования");
+		return false;
+	}
+	if (!copySelectedKeyframes()) return false;
+	const buffer = keyframeClipboard; // свежая копия выделения
+	let pasted = false;
+	if (buffer.kind === "events") {
+		const savedCurrentTime = config.currentTime; // позиция playhead до временной подмены
+		selectedEventIndexes = [];
+		config.currentTime = duplicateAnchor;
+		pasted = pasteClipboardEvents();
+		config.currentTime = savedCurrentTime;
+		updatePlayhead();
+	} else {
+		pasted = pasteClipboardKeyframes(duplicateAnchor);
+	}
+	keyframeClipboard = savedClipboard; // дублирование не должно затирать буфер обмена
+	return pasted;
+}
+
+// --- Выделение всего и зеркалирование ---
+
+// Выделяет все ключи клипа (или все события в режиме событий) — Ctrl+A.
+function selectAllTimelineItems() {
+	if (timelineEventsMode) {
+		selectedEventIndexes = (animationData.events || []).map((_, index) => index);
+		selectedKeyframes = [];
+		selectedMasterTimes = [];
+		updateEventSelectionVisuals();
+		showEventDetails(getSelectedEventsForInspector());
+		return selectedEventIndexes.length > 0;
+	}
+	const allSelection = []; // выделение всех видимых ключей
+	const allTimes = new Set(); // времена всех ключей для master-выделения
+	animationData.curves.forEach(curve => {
+		const trackId = getTrackId(curve); // идентификатор дорожки
+		curve.keys.forEach((key, keyIndex) => {
+			allSelection.push({ trackId, keyIndex });
+			allTimes.add(snapTimeToFrame(Number(key.time)));
+		});
+	});
+	selectedKeyframes = allSelection;
+	selectedMasterTimes = Array.from(allTimes).sort((a, b) => a - b);
+	selectedEventIndexes = [];
+	updateKeyframeSelectionVisuals();
+	updateMasterSelectionVisuals();
+	updateEventSelectionVisuals();
+	return allSelection.length > 0;
+}
+
+// Выделяет все ключи, отображаемые в #tracks, у дорожек с указанными trackId (общая основа для выделения свойства/объекта).
+function selectRenderedKeyframesByTrackIds(trackIds) {
+	if (timelineEventsMode || !trackIds || trackIds.size === 0) return false;
+	const selection = []; // выделение ключей только из отрисованных дорожек
+	const times = new Set(); // времена выделенных ключей для master-выделения
+	tracksEl.querySelectorAll(".keyframe").forEach(keyEl => {
+		const trackId = keyEl.dataset.trackId; // дорожка отрисованного ключа
+		if (!trackIds.has(trackId)) return;
+		selection.push({ trackId, keyIndex: Number(keyEl.dataset.keyIndex) });
+		times.add(snapTimeToFrame(Number(keyEl.dataset.time)));
+	});
+	if (selection.length === 0) return false;
+	selectedKeyframes = selection;
+	selectedMasterTimes = Array.from(times).sort((a, b) => a - b);
+	selectedEventIndexes = [];
+	updateKeyframeSelectionVisuals();
+	updateMasterSelectionVisuals();
+	updateEventSelectionVisuals();
+	return true;
+}
+
+// Выделяет все отображаемые ключи свойства, на котором был сделан правый клик (пункт контекстного меню).
+function selectPropertyKeyframesFromContext() {
+	const trackId = timelineContextMenuContext ? timelineContextMenuContext.trackId : null; // свойство под курсором при открытии меню
+	if (!trackId) {
+		showEditorToast("Не удалось определить свойство под курсором");
+		return false;
+	}
+	return selectRenderedKeyframesByTrackIds(new Set([trackId]));
+}
+
+// Выделяет все отображаемые ключи всех свойств объекта, извлечённого из свойства под курсором (пункт контекстного меню).
+function selectObjectKeyframesFromContext() {
+	const trackId = timelineContextMenuContext ? timelineContextMenuContext.trackId : null; // свойство под курсором при открытии меню
+	if (!trackId) {
+		showEditorToast("Не удалось определить объект под курсором");
+		return false;
+	}
+	const objectPath = trackId.split("|")[0]; // имя объекта — первая часть trackId (path|type|propertyName)
+	const objectTrackIds = new Set(); // дорожки всех свойств этого объекта, отображаемые в #tracks
+	tracksEl.querySelectorAll(".keyframe").forEach(keyEl => {
+		const keyTrackId = keyEl.dataset.trackId; // дорожка отрисованного ключа
+		if (keyTrackId.split("|")[0] === objectPath) objectTrackIds.add(keyTrackId);
+	});
+	return selectRenderedKeyframesByTrackIds(objectTrackIds);
+}
+
+// Выделяет все отображаемые метки функции события под курсором (режим событий, пункт контекстного меню).
+function selectEventMarkersFromContext() {
+	const functionName = timelineContextMenuContext ? timelineContextMenuContext.functionName : null; // функция события под курсором при открытии меню
+	if (!timelineEventsMode || functionName === null || functionName === undefined) {
+		showEditorToast("Не удалось определить событие под курсором");
+		return false;
+	}
+	const indexes = []; // индексы событий функции, отображаемые в #tracks (с учётом поиска)
+	getEventFunctionTracks().forEach(group => {
+		if (group.name !== functionName) return;
+		group.entries.forEach(entry => indexes.push(entry.index));
+	});
+	if (indexes.length === 0) return false;
+	selectedEventIndexes = indexes;
+	selectedKeyframes = [];
+	selectedMasterTimes = [];
+	selectedEventFunctionName = functionName;
+	renderPropertyList();
+	updateEventSelectionVisuals();
+	updateKeyframeSelectionVisuals();
+	updateMasterSelectionVisuals();
+	showEventDetails(getSelectedEventsForInspector());
+	return true;
+}
+
+// Зеркально разворачивает выделенные ключи во времени вокруг центра выделения (клавиша M).
+function mirrorSelectedKeyframes() {
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи для разворота
+	if (entries.length < 2) {
+		showEditorToast("Выделите минимум два ключа для разворота");
+		return false;
+	}
+	const times = entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time))); // времена выделения
+	const minTime = Math.min(...times); // левая граница выделения
+	const maxTime = Math.max(...times); // правая граница выделения
+	const movedSnapshots = []; // снимки ключей после разворота
+
+	entries.forEach(entry => {
+		const oldTime = snapTimeToFrame(Number(entry.keyframe.time)); // время ключа до разворота
+		const newTime = snapTimeToFrame(minTime + maxTime - oldTime); // зеркальное время ключа
+		const oldInTangent = entry.keyframe.inTangent; // старый левый наклон
+		const oldOutTangent = entry.keyframe.outTangent; // старый правый наклон
+		entry.keyframe.time = newTime;
+		// При развороте времени касательные меняются местами и знаком.
+		entry.keyframe.inTangent = Number.isFinite(Number(oldOutTangent)) ? -Number(oldOutTangent) : oldOutTangent;
+		entry.keyframe.outTangent = Number.isFinite(Number(oldInTangent)) ? -Number(oldInTangent) : oldInTangent;
+		const oldInMode = entry.keyframe.inMode; // старый режим левого рычага
+		entry.keyframe.inMode = entry.keyframe.outMode;
+		entry.keyframe.outMode = oldInMode;
+		const oldInWeight = entry.keyframe.inWeight; // старый вес левого рычага
+		entry.keyframe.inWeight = entry.keyframe.outWeight;
+		entry.keyframe.outWeight = oldInWeight;
+		movedSnapshots.push({ trackId: entry.trackId, time: newTime, value: entry.keyframe.value });
+	});
+
+	const touchedCurves = new Set(entries.map(entry => entry.curve)); // кривые с развёрнутыми ключами
+	touchedCurves.forEach(curve => {
+		curve.keys.sort((a, b) => a.time - b.time);
+		const curveTimes = Array.from(new Set(curve.keys.map(key => snapTimeToFrame(Number(key.time))))); // уникальные времена после разворота
+		curveTimes.forEach(time => mergeOverlappingKeyframes(curve, time));
+		curve.keys.sort((a, b) => a.time - b.time);
+	});
+
+	rebuildSelectionAfterKeyframeMerge(movedSnapshots);
+	config.forceAnimationRefresh = true;
+	renderTracks();
+	updateRulers();
+	updatePlayhead();
+	recordHistory("Разворот ключей");
+	showEditorToast(`Развёрнуто ключей: ${entries.length}`);
+	return true;
+}
+
+// --- Навигация по ключам и покадровое редактирование ---
+
+// Собирает отсортированные уникальные времена всех ключей (или событий в режиме событий).
+function collectTimelineNavigationTimes() {
+	if (timelineEventsMode) {
+		return Array.from(new Set((animationData.events || []).map(event => snapTimeToFrame(Number(event.time) || 0)))).sort((a, b) => a - b);
+	}
+	return Array.from(new Set(getFullAnimationCurves().flatMap(curve => curve.keys.map(key => snapTimeToFrame(Number(key.time) || 0))))).sort((a, b) => a - b);
+}
+
+// Перемещает playhead к соседнему ключу: direction = -1 (предыдущий) или +1 (следующий).
+function jumpToAdjacentKeyframe(direction) {
+	const times = collectTimelineNavigationTimes(); // все времена ключей клипа
+	if (times.length === 0) return;
+	const currentTime = snapTimeToFrame(Number(config.currentTime) || 0); // текущая позиция playhead
+	const eps = 0.0005; // допуск сравнения времён
+	let targetTime = null; // время перехода
+	if (direction > 0) {
+		targetTime = times.find(time => time > currentTime + eps) ?? times[0];
+	} else {
+		targetTime = [...times].reverse().find(time => time < currentTime - eps) ?? times[times.length - 1];
+	}
+	config.currentTime = targetTime;
+	updatePlayhead();
+}
+
+// Перемещает playhead к началу или концу клипа (Home / End).
+function jumpPlayheadToBoundary(toEnd) {
+	config.currentTime = toEnd ? Math.max(0, Number(config.duration) || 0) : 0;
+	updatePlayhead();
+}
+
+// Сдвигает выделенные ключи на целое число кадров (стрелки ←/→); без выделения двигает playhead.
+function nudgeSelectionByFrames(frameDelta) {
+	if (selectedEventIndexes.length > 0) {
+		const timeDelta = frameDelta / getTimelineFrameRate(); // сдвиг времени событий
+		selectedEventIndexes.forEach(index => {
+			const event = animationData.events?.[index]; // сдвигаемое событие
+			if (!event) return;
+			event.time = snapTimeToFrame(Math.max(0, Number(event.time) + timeDelta));
+		});
+		refreshTimelineAfterEventChange();
+		showEventDetails(getSelectedEventsForInspector());
+		return;
+	}
+
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи для сдвига
+	if (entries.length === 0) {
+		config.currentTime = Math.max(0, snapTimeToFrame((Number(config.currentTime) || 0) + frameDelta / getTimelineFrameRate()));
+		updatePlayhead();
+		return;
+	}
+
+	const timeDelta = frameDelta / getTimelineFrameRate(); // сдвиг времени ключей
+	const minTime = Math.min(...entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time)))); // крайний левый ключ выделения
+	const allowedDelta = Math.max(timeDelta, -minTime); // сдвиг с защитой от отрицательного времени
+	if (Math.abs(allowedDelta) < 0.000001) return;
+	const movedSnapshots = []; // снимки сдвинутых ключей
+
+	entries.forEach(entry => {
+		entry.keyframe.time = snapTimeToFrame(Math.max(0, Number(entry.keyframe.time) + allowedDelta));
+		movedSnapshots.push({ trackId: entry.trackId, time: entry.keyframe.time, value: entry.keyframe.value });
+	});
+
+	const touchedCurves = new Set(entries.map(entry => entry.curve)); // изменённые кривые
+	touchedCurves.forEach(curve => {
+		curve.keys.sort((a, b) => a.time - b.time);
+		const curveTimes = Array.from(new Set(curve.keys.map(key => snapTimeToFrame(Number(key.time))))); // времена для устранения дублей
+		curveTimes.forEach(time => mergeOverlappingKeyframes(curve, time, entries.filter(entry => entry.curve === curve).map(entry => entry.keyframe)));
+		curve.keys.sort((a, b) => a.time - b.time);
+	});
+
+	rebuildSelectionAfterKeyframeMerge(movedSnapshots);
+	config.forceAnimationRefresh = true;
+	renderTracks();
+	updateRulers();
+	updatePlayhead();
+	recordHistory("Сдвиг ключей");
+}
+
+// Смещает значения выделенных ключей на величину шага (стрелки ↑/↓).
+function offsetSelectedKeyframeValues(valueDelta) {
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи для изменения значений
+	if (entries.length === 0) return false;
+	entries.forEach(entry => {
+		entry.keyframe.value = Number(entry.keyframe.value) + valueDelta;
+	});
+	config.forceAnimationRefresh = true;
+	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
+	recordHistory("Смещение значений");
+	return true;
+}
+
+// --- Горячие клавиши редактора ---
+
+// Проверяет, что открыто модальное окно, перехватывающее горячие клавиши таймлайна.
+function isModalEditorOpen() {
+	return Boolean(curveEditorModal?.classList.contains("visible") || addPropertyModal?.classList.contains("visible"));
+}
+
+window.addEventListener("keydown", e => {
+	if (isEditingTextField(e.target)) return;
+	const key = e.key.toLowerCase(); // нормализованная клавиша для раскладконезависимых шорткатов
+	const code = e.code; // физическая клавиша (работает и в русской раскладке)
+	const ctrl = e.ctrlKey || e.metaKey; // модификатор Ctrl/Cmd
+
+	if (ctrl && code === "KeyZ") {
+		e.preventDefault();
+		if (e.shiftKey) redoHistory(); else undoHistory();
+		return;
+	}
+	if (ctrl && code === "KeyY") {
+		e.preventDefault();
+		redoHistory();
+		return;
+	}
+	if (isModalEditorOpen()) return;
+	if (isDraggingKeyframe || isSelecting || isPanning || isDraggingPlayhead) return;
+
+	if (ctrl && code === "KeyC") {
+		e.preventDefault();
+		copySelectedKeyframes();
+		return;
+	}
+	if (ctrl && code === "KeyX") {
+		e.preventDefault();
+		cutSelectedKeyframes();
+		return;
+	}
+	if (ctrl && code === "KeyV") {
+		e.preventDefault();
+		pasteClipboard();
+		return;
+	}
+	if (ctrl && code === "KeyD") {
+		e.preventDefault();
+		duplicateSelectedKeyframes();
+		return;
+	}
+	if (ctrl && code === "KeyA") {
+		e.preventDefault();
+		selectAllTimelineItems();
+		return;
+	}
+	if (ctrl) return;
+
+	if (code === "Comma") {
+		e.preventDefault();
+		jumpToAdjacentKeyframe(-1);
+		return;
+	}
+	if (code === "Period") {
+		e.preventDefault();
+		jumpToAdjacentKeyframe(1);
+		return;
+	}
+	if (key === "home") {
+		e.preventDefault();
+		jumpPlayheadToBoundary(false);
+		return;
+	}
+	if (key === "end") {
+		e.preventDefault();
+		jumpPlayheadToBoundary(true);
+		return;
+	}
+	if (code === "ArrowLeft" || code === "ArrowRight") {
+		e.preventDefault();
+		const frames = (e.shiftKey ? 10 : 1) * (code === "ArrowLeft" ? -1 : 1); // шаг сдвига в кадрах
+		nudgeSelectionByFrames(frames);
+		return;
+	}
+	if (code === "ArrowUp" || code === "ArrowDown") {
+		const step = (e.shiftKey ? 1 : 0.1) * (code === "ArrowUp" ? 1 : -1); // шаг изменения значения
+		if (offsetSelectedKeyframeValues(step)) e.preventDefault();
+		return;
+	}
+	if (code === "KeyM") {
+		if (selectedKeyframes.length > 0) {
+			e.preventDefault();
+			mirrorSelectedKeyframes();
+		}
+		return;
+	}
+	if (key === " " || code === "Space") {
+		e.preventDefault();
+		togglePlayback();
+	}
+});
+
+// --- Контекстное меню таймлайна ---
+let timelineContextMenuEl = null; // DOM-элемент контекстного меню таймлайна
+let timelineContextMenuItems = null; // кэш пунктов меню: { button, isDisabled }, создаётся один раз
+let timelineContextMenuContext = null; // контекст текущего показа меню (позиция курсора и элемент)
+
+// Создаёт (при первом вызове) кнопки контекстного меню и вешает обработчики один раз.
+function buildTimelineContextMenuItems(menu) {
+	const definitions = [ // статичные описания команд: { label, action, isDisabled }
+		{ label: "Копировать (Ctrl+C)", action: copySelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: "Вырезать (Ctrl+X)", action: cutSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: "Вставить (Ctrl+V)", action: pasteClipboardFromContext, isDisabled: () => !keyframeClipboard },
+		{ label: "Дублировать (Ctrl+D)", action: duplicateSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: "Удалить (Del)", action: () => (selectedEventIndexes.length > 0 ? deleteSelectedEvents() : deleteSelectedKeyframes()), isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: "Изменить значение...", action: editSelectedKeyframeValuePrompt, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: "Инвертировать кадры (M)", action: mirrorSelectedKeyframes, isDisabled: () => selectedKeyframes.length < 2 },
+		{ label: "Выделить всё (Ctrl+A)", action: selectAllTimelineItems, isDisabled: () => false },
+		{ label: "Выделить кадры свойства", action: selectPropertyKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
+		{ label: "Выделить кадры объекта", action: selectObjectKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
+		{ label: "Выделить метки события", action: selectEventMarkersFromContext, isDisabled: () => !timelineEventsMode || !timelineContextMenuContext || timelineContextMenuContext.functionName === null || timelineContextMenuContext.functionName === undefined },
+		{ label: "Добавить кадр", action: () => addMasterKeyframeAtTimelinePosition(timelineContextMenuContext.clientX, timelineContextMenuContext.element), isDisabled: () => timelineEventsMode },
+		{ label: "Добавить событие", action: () => addEventAtTimelinePosition(timelineContextMenuContext.clientX, eventsTrackEl), isDisabled: () => false },
+		{ label: "Режимы рычагов", isSeparator: true, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: "Рычаги: Free", action: () => setSelectedKeyframesTangentMode("free"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: "Рычаги: Linear", action: () => setSelectedKeyframesTangentMode("linear"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: "Рычаги: Constant", action: () => setSelectedKeyframesTangentMode("constant"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: "Рычаги: Weighted", action: () => setSelectedKeyframesTangentMode("weighted"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+	];
+	timelineContextMenuItems = definitions.map(definition => {
+		if (definition.isSeparator) {
+			const separator = document.createElement("div"); // заголовок-разделитель группы пунктов меню (создаётся один раз)
+			separator.className = "timeline-context-menu-separator";
+			separator.textContent = definition.label;
+			menu.appendChild(separator);
+			return { button: separator, isDisabled: definition.isDisabled };
+		}
+		const button = document.createElement("button"); // пункт контекстного меню (создаётся один раз)
+		button.type = "button";
+		button.textContent = definition.label;
+		button.addEventListener("click", () => {
+			hideTimelineContextMenu();
+			definition.action();
+		});
+		menu.appendChild(button);
+		return { button, isDisabled: definition.isDisabled };
+	});
+}
+
+// Создаёт (при первом вызове) и возвращает контейнер контекстного меню с закэшированными кнопками.
+function getTimelineContextMenu() {
+	if (timelineContextMenuEl) return timelineContextMenuEl;
+	timelineContextMenuEl = document.createElement("div");
+	timelineContextMenuEl.className = "timeline-context-menu";
+	timelineContextMenuEl.style.display = "none";
+	document.body.appendChild(timelineContextMenuEl);
+	buildTimelineContextMenuItems(timelineContextMenuEl);
+	return timelineContextMenuEl;
+}
+
+// Скрывает контекстное меню таймлайна.
+function hideTimelineContextMenu() {
+	if (timelineContextMenuEl) timelineContextMenuEl.style.display = "none";
+}
+
+// Запрашивает через window.prompt новое значение и применяет его ко всем выделенным ключам.
+function editSelectedKeyframeValuePrompt() {
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи для изменения значения
+	if (entries.length === 0) return;
+
+	const firstValue = entries[0].keyframe.value; // значение первого ключа для подстановки в prompt
+	const hasDifferentValue = entries.some(entry => Math.abs(entry.keyframe.value - firstValue) >= 0.000001); // признак разных значений в выделении
+	const defaultValue = hasDifferentValue ? "" : `${firstValue}`; // значение по умолчанию в окне ввода
+	const input = window.prompt(`Новое значение для выделенных ключей (${entries.length}):`, defaultValue); // результат ввода пользователя
+	if (input === null) return; // пользователь нажал "Отмена"
+
+	const parsedValue = parseFloat(input); // новое значение ключевых кадров
+	if (!Number.isFinite(parsedValue)) return;
+
+	entries.forEach(entry => {
+		entry.keyframe.value = parsedValue;
+	});
+	config.forceAnimationRefresh = true; // флаг принудительного обновления сцены после изменения value
+	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
+	recordHistory("Изменение значения ключей");
+}
+
+// Применяет режим обоим рычагам всех выделенных ключей разных кривых (аналог curveKeyBothModeSelect без открытия редактора кривой).
+function setSelectedKeyframesTangentMode(mode) {
+	const entries = getSelectedKeyframeEntries(); // выделенные ключи разных кривых для пакетной смены режима
+	if (entries.length === 0) return;
+	entries.forEach(entry => {
+		entry.keyframe.linkMode = "broken";
+		setCurveTangentMode(entry.keyframe, "in", mode);
+		setCurveTangentMode(entry.keyframe, "out", mode);
+	});
+	config.forceAnimationRefresh = true; // флаг принудительного обновления сцены после смены режимов рычагов
+	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
+	recordHistory("Смена режима рычагов");
+}
+
+// Показывает контекстное меню с командами для текущей позиции и выделения.
+function showTimelineContextMenu(clientX, clientY, context) {
+	const menu = getTimelineContextMenu(); // контейнер меню с закэшированными кнопками
+	timelineContextMenuContext = context; // запоминаем контекст для команд "на позиции курсора"
+	timelineContextMenuItems.forEach(item => {
+		const disabled = Boolean(item.isDisabled()); // доступность пункта по текущему выделению
+		if (item.button.tagName === "DIV") item.button.classList.toggle("separator-disabled", disabled); // затемнение заголовка группы без выделения
+		else item.button.disabled = disabled;
+	});
+	menu.style.display = "block";
+	const menuRect = menu.getBoundingClientRect(); // размеры меню для placement у краёв экрана
+	menu.style.left = `${Math.min(clientX, window.innerWidth - menuRect.width - 8)}px`;
+	menu.style.top = `${Math.min(clientY, window.innerHeight - menuRect.height - 8)}px`;
+}
+
+timelinePanel.addEventListener("contextmenu", e => {
+	e.preventDefault();
+	// Правый клик по ключу добавляет его в выделение, если его там ещё нет.
+	const keyEl = e.target.closest(".keyframe"); // ключ под курсором
+	if (keyEl && !timelineEventsMode) {
+		const trackId = keyEl.dataset.trackId; // дорожка ключа под курсором
+		const keyIndex = Number(keyEl.dataset.keyIndex); // индекс ключа под курсором
+		if (!selectedKeyframes.some(s => s.trackId === trackId && Number(s.keyIndex) === keyIndex)) {
+			selectKeyframes(keyEl);
+			updateKeyframeSelectionVisuals();
+		}
+	}
+	const markerEl = e.target.closest(".event-marker"); // маркер события под курсором
+	if (markerEl) {
+		const indexes = (markerEl.dataset.eventIndexes || "").split(",").filter(Boolean).map(Number); // индексы событий маркера
+		if (!indexes.some(index => selectedEventIndexes.includes(index))) {
+			selectedEventIndexes = Array.from(new Set([...selectedEventIndexes, ...indexes]));
+			selectedKeyframes = [];
+			selectedMasterTimes = [];
+			updateEventSelectionVisuals();
+			updateKeyframeSelectionVisuals();
+			updateMasterSelectionVisuals();
+		}
+	}
+	const element = e.target.closest(".tracks, .master-track, .events-track") || tracksEl; // элемент для пересчёта координат времени
+	// Определяем свойство под курсором: сначала по ключу/дорожке, затем по строке на высоте курсора.
+	const trackEl = e.target.closest(".keyframe, .track-row"); // ключ или дорожка под курсором
+	let contextTrackId = trackEl ? (trackEl.dataset.trackId ?? null) : null; // trackId свойства под курсором
+	let contextFunctionName = trackEl && trackEl.classList.contains("event-function-row") ? trackEl.dataset.functionName : null; // функция события под курсором (режим событий)
+	if (contextTrackId === null && contextFunctionName === null && tracksEl.contains(e.target)) {
+		const rowAtCursor = Array.from(tracksEl.querySelectorAll(".track-row")).find(row => {
+			const rowRect = row.getBoundingClientRect(); // границы строки дорожки для проверки попадания по Y
+			return e.clientY >= rowRect.top && e.clientY <= rowRect.bottom;
+		}); // строка дорожки на высоте курсора (клик по пустому месту внутри tracks)
+		if (rowAtCursor) {
+			contextTrackId = rowAtCursor.dataset.trackId ?? null;
+			if (rowAtCursor.classList.contains("event-function-row")) contextFunctionName = rowAtCursor.dataset.functionName;
+		}
+	}
+	if (timelineEventsMode && contextFunctionName === null) {
+		if (markerEl) {
+			const firstIndex = Number((markerEl.dataset.eventIndexes || "").split(",")[0]); // первый индекс события маркера (например, на сводной дорожке)
+			contextFunctionName = animationData.events?.[firstIndex]?.functionName || "";
+		} else {
+			contextFunctionName = selectedEventFunctionName; // запасной вариант: выбранная функция в списке слева
+		}
+	}
+	showTimelineContextMenu(e.clientX, e.clientY, { clientX: e.clientX, element, trackId: contextTrackId, functionName: contextFunctionName });
+});
+
+// Клик по дорожке в #tracks сразу переключает выделенное свойство/событие в #property-list.
+// Ключи и маркеры событий обрабатывают выделение сами (mousedown со stopPropagation),
+// сюда доходят клики по строке дорожки и пустому месту внутри неё.
+tracksEl.addEventListener("mousedown", e => {
+	const row = e.target.closest(".track-row"); // дорожка под курсором
+	if (!row) return;
+	if (timelineEventsMode) {
+		const functionName = row.dataset.functionName; // функция события этой дорожки
+		if (functionName === undefined) return;
+		selectedEventFunctionName = functionName;
+		propertyListEl.querySelectorAll("li").forEach(item => item.classList.toggle("selected", item.dataset.functionName === functionName));
+		return;
+	}
+	const trackId = row.dataset.trackId; // свойство этой дорожки
+	if (!trackId) return;
+	propertyListEl.querySelectorAll("li").forEach(item => item.classList.toggle("selected", item.dataset.trackId === trackId));
+});
+
+window.addEventListener("mousedown", e => {
+	if (timelineContextMenuEl && !timelineContextMenuEl.contains(e.target)) hideTimelineContextMenu();
+});
+window.addEventListener("blur", hideTimelineContextMenu);
+window.addEventListener("resize", hideTimelineContextMenu);
+
+// --- Уведомления редактора (тосты) ---
+let editorToastEl = null; // DOM-элемент всплывающего уведомления
+let editorToastTimer = null; // таймер скрытия уведомления
+
+// Показывает короткое уведомление о выполненной операции в правом нижнем углу.
+function showEditorToast(message) {
+	if (!editorToastEl) {
+		editorToastEl = document.createElement("div");
+		editorToastEl.className = "editor-toast";
+		document.body.appendChild(editorToastEl);
+	}
+	editorToastEl.textContent = message;
+	editorToastEl.classList.add("visible");
+	clearTimeout(editorToastTimer);
+	editorToastTimer = setTimeout(() => editorToastEl.classList.remove("visible"), 2200);
+}
+
+// --- Управление воспроизведением: скорость и зацикливание ---
+const undoBtn = document.getElementById("undo-btn"); // кнопка отмены последней правки
+const redoBtn = document.getElementById("redo-btn"); // кнопка повтора отменённой правки
+const playbackSpeedSelect = document.getElementById("playback-speed"); // выбор множителя скорости воспроизведения
+const loopPlaybackCheckbox = document.getElementById("loop-playback"); // переключатель зацикливания воспроизведения
+
+undoBtn?.addEventListener("click", undoHistory);
+redoBtn?.addEventListener("click", redoHistory);
+playbackSpeedSelect?.addEventListener("change", () => {
+	const speed = Number(playbackSpeedSelect.value); // выбранный множитель скорости
+	config.playbackSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1;
+	if (config.playing) {
+		// Перезапуск нужен, чтобы новая скорость применялась от текущей позиции.
+		togglePlayback();
+		togglePlayback();
+	}
+});
+loopPlaybackCheckbox?.addEventListener("change", () => {
+	config.loopPlayback = loopPlaybackCheckbox.checked;
+});
+if (playbackSpeedSelect) config.playbackSpeed = Number(playbackSpeedSelect.value) || 1;
+if (loopPlaybackCheckbox) config.loopPlayback = loopPlaybackCheckbox.checked;
+
+// Первичный снимок истории и фиксация последующих правок из сцены.
+recordHistory("Исходное состояние");
+window.addEventListener("scene-drag-ended", scheduleSceneHistoryRecord);
+window.addEventListener("scene-object-changed", scheduleSceneHistoryRecord);
+
+window.undoHistory = undoHistory;
+window.redoHistory = redoHistory;
+window.copySelectedKeyframes = copySelectedKeyframes;
+window.pasteClipboard = pasteClipboard;
+window.cutSelectedKeyframes = cutSelectedKeyframes;
+window.duplicateSelectedKeyframes = duplicateSelectedKeyframes;
+window.mirrorSelectedKeyframes = mirrorSelectedKeyframes;
+window.selectAllTimelineItems = selectAllTimelineItems;
+window.selectPropertyKeyframesFromContext = selectPropertyKeyframesFromContext;
+window.selectObjectKeyframesFromContext = selectObjectKeyframesFromContext;
+window.selectEventMarkersFromContext = selectEventMarkersFromContext;
+window.pasteClipboardFromContext = pasteClipboardFromContext;
+window.showEditorToast = showEditorToast;
