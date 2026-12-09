@@ -1,0 +1,4835 @@
+{
+    "clipName": "scarlcqc",
+    "length": 3.375,
+    "frameRate": 32.0,
+    "curves": [
+        {
+            "propertyName": "m_IsActive",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -30.0,
+                    "inTangent": 0.0,
+                    "outTangent": -12.800000190734863
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": -23.709999084472656,
+                    "inTangent": 40.25600051879883,
+                    "outTangent": -126.8270034790039
+                },
+                {
+                    "time": 0.25,
+                    "value": -35.599998474121094,
+                    "inTangent": -126.8270034790039,
+                    "outTangent": 19.200000762939453
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -33.20000076293945,
+                    "inTangent": 19.200000762939453,
+                    "outTangent": 308.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -13.949999809265137,
+                    "inTangent": 308.0,
+                    "outTangent": 415.20001220703125
+                },
+                {
+                    "time": 0.5,
+                    "value": 12.0,
+                    "inTangent": 415.20001220703125,
+                    "outTangent": -336.0000305175781
+                },
+                {
+                    "time": 0.625,
+                    "value": -30.0,
+                    "inTangent": -336.0000305175781,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -30.0,
+                    "inTangent": 0.0,
+                    "outTangent": 65.45500183105469
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -7.5,
+                    "inTangent": 65.45500183105469,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -7.5,
+                    "inTangent": 0.0,
+                    "outTangent": -250.66700744628906
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -31.0,
+                    "inTangent": -250.66700744628906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": -31.0,
+                    "inTangent": 0.0,
+                    "outTangent": 4.571000099182129
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": -30.0,
+                    "inTangent": 4.571000099182129,
+                    "outTangent": -4.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": -31.0,
+                    "inTangent": -4.0,
+                    "outTangent": -121.60000610351563
+                },
+                {
+                    "time": 2.375,
+                    "value": -53.79999923706055,
+                    "inTangent": -121.60000610351563,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": -53.79999923706055,
+                    "inTangent": 0.0,
+                    "outTangent": -81.06700134277344
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": -61.39999771118164,
+                    "inTangent": -81.06700134277344,
+                    "outTangent": 24.000001907348633
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": -55.39999771118164,
+                    "inTangent": 24.000001907348633,
+                    "outTangent": 213.760009765625
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": -22.0,
+                    "inTangent": 213.760009765625,
+                    "outTangent": -51.20000076293945
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": -30.0,
+                    "inTangent": -51.20000076293945,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": -30.0,
+                    "inTangent": 0.0,
+                    "outTangent": 21.33300018310547
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 12.000000953674316,
+                    "outTangent": 12.000000953674316
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 2.169999837875366,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 3.0,
+                    "inTangent": 4.0,
+                    "outTangent": 4.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 2.5,
+                    "inTangent": -1.0,
+                    "outTangent": -1.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 2.5199999809265137,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 2.700000047683716,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 3.0,
+                    "inTangent": 1.8000000715255737,
+                    "outTangent": 1.8000000715255737
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 3.5,
+                    "inTangent": 0.07300000637769699,
+                    "outTangent": 0.07300000637769699
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 3.0,
+                    "inTangent": -0.7270000576972961,
+                    "outTangent": -0.7270000576972961
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 3.0,
+                    "inTangent": -5.333000183105469,
+                    "outTangent": -5.333000183105469
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 2.0,
+                    "inTangent": -5.333000183105469,
+                    "outTangent": -5.333000183105469
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 2.0,
+                    "inTangent": -4.571000099182129,
+                    "outTangent": -4.571000099182129
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": -0.5710000395774841,
+                    "outTangent": -0.5710000395774841
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 2.0,
+                    "inTangent": 4.0,
+                    "outTangent": 4.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 1.8799999952316284,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 2.0,
+                    "inTangent": 5.333000183105469,
+                    "outTangent": 5.333000183105469
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 3.0,
+                    "inTangent": 3.3330001831054688,
+                    "outTangent": 3.3330001831054688
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 2.0,
+                    "inTangent": -2.0,
+                    "outTangent": -2.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 2.0,
+                    "inTangent": -6.400000095367432,
+                    "outTangent": -6.400000095367432
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": -12.800000190734863,
+                    "outTangent": -12.800000190734863
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/head",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": -8.889999389648438,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": -13.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": -10.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": -10.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": -10.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -53.79999923706055,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": -61.0,
+                    "inTangent": -46.08000183105469,
+                    "outTangent": 29.867000579833984
+                },
+                {
+                    "time": 0.25,
+                    "value": -58.19999694824219,
+                    "inTangent": 29.867000579833984,
+                    "outTangent": -19.200000762939453
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -60.599998474121094,
+                    "inTangent": -19.200000762939453,
+                    "outTangent": 14.40000057220459
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -59.69999694824219,
+                    "inTangent": 14.40000057220459,
+                    "outTangent": 14.40000057220459
+                },
+                {
+                    "time": 0.5,
+                    "value": -58.79999923706055,
+                    "inTangent": 14.40000057220459,
+                    "outTangent": 14.40000057220459
+                },
+                {
+                    "time": 0.625,
+                    "value": -57.0,
+                    "inTangent": 14.40000057220459,
+                    "outTangent": -1.28000009059906
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -57.39999771118164,
+                    "inTangent": -1.28000009059906,
+                    "outTangent": -13.964000701904297
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -62.19999694824219,
+                    "inTangent": -13.964000701904297,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -62.19999694824219,
+                    "inTangent": 0.0,
+                    "outTangent": -34.13300323486328
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -65.4000015258789,
+                    "inTangent": -34.13300323486328,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": -65.4000015258789,
+                    "inTangent": 0.0,
+                    "outTangent": 53.02900314331055
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": -53.79999923706055,
+                    "inTangent": 53.02900314331055,
+                    "outTangent": -46.400001525878906
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": -65.4000015258789,
+                    "inTangent": -46.400001525878906,
+                    "outTangent": 71.46700286865234
+                },
+                {
+                    "time": 2.375,
+                    "value": -52.0,
+                    "inTangent": 71.46700286865234,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": -52.0,
+                    "inTangent": 0.0,
+                    "outTangent": 21.33300018310547
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": -50.0,
+                    "inTangent": 21.33300018310547,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": -50.0,
+                    "inTangent": 0.0,
+                    "outTangent": -49.92000198364258
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": -57.79999923706055,
+                    "inTangent": -49.92000198364258,
+                    "outTangent": 25.600000381469727
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": -53.79999923706055,
+                    "inTangent": 25.600000381469727,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": -53.79999923706055,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm/forearm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 104.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 110.79999542236328,
+                    "inTangent": 43.52000045776367,
+                    "outTangent": -44.80000305175781
+                },
+                {
+                    "time": 0.25,
+                    "value": 106.5999984741211,
+                    "inTangent": -44.80000305175781,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 106.5999984741211,
+                    "inTangent": 0.0,
+                    "outTangent": 11.200000762939453
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 107.29999542236328,
+                    "inTangent": 11.200000762939453,
+                    "outTangent": 11.200000762939453
+                },
+                {
+                    "time": 0.5,
+                    "value": 108.0,
+                    "inTangent": 11.200000762939453,
+                    "outTangent": 11.200000762939453
+                },
+                {
+                    "time": 0.625,
+                    "value": 109.39999389648438,
+                    "inTangent": 11.200000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 109.39999389648438,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 109.39999389648438,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 109.39999389648438,
+                    "inTangent": 0.0,
+                    "outTangent": 19.200000762939453
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 111.19999694824219,
+                    "inTangent": 19.200000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 111.19999694824219,
+                    "inTangent": 0.0,
+                    "outTangent": -32.91400146484375
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 104.0,
+                    "inTangent": -32.91400146484375,
+                    "outTangent": 28.80000114440918
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 111.19999694824219,
+                    "inTangent": 28.80000114440918,
+                    "outTangent": -38.400001525878906
+                },
+                {
+                    "time": 2.375,
+                    "value": 104.0,
+                    "inTangent": -38.400001525878906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 104.0,
+                    "inTangent": 0.0,
+                    "outTangent": -85.3330078125
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 96.0,
+                    "inTangent": -85.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 96.0,
+                    "inTangent": 0.0,
+                    "outTangent": 49.92000198364258
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 103.79999542236328,
+                    "inTangent": 49.92000198364258,
+                    "outTangent": 1.28000009059906
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 104.0,
+                    "inTangent": 1.28000009059906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 104.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm/forearm/fingers",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -50.20000076293945,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": -34.599998474121094,
+                    "inTangent": 99.84000396728516,
+                    "outTangent": 32.0
+                },
+                {
+                    "time": 0.25,
+                    "value": -31.599998474121094,
+                    "inTangent": 32.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -31.599998474121094,
+                    "inTangent": 0.0,
+                    "outTangent": -3.200000047683716
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -31.799999237060547,
+                    "inTangent": -3.200000047683716,
+                    "outTangent": -3.200000047683716
+                },
+                {
+                    "time": 0.5,
+                    "value": -32.0,
+                    "inTangent": -3.200000047683716,
+                    "outTangent": -3.200000047683716
+                },
+                {
+                    "time": 0.625,
+                    "value": -32.39999771118164,
+                    "inTangent": -3.200000047683716,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -32.39999771118164,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -32.39999771118164,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -32.39999771118164,
+                    "inTangent": 0.0,
+                    "outTangent": -34.13300323486328
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -35.599998474121094,
+                    "inTangent": -34.13300323486328,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": -35.599998474121094,
+                    "inTangent": 0.0,
+                    "outTangent": -66.74300384521484
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": -50.20000076293945,
+                    "inTangent": -66.74300384521484,
+                    "outTangent": 58.400001525878906
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": -35.599998474121094,
+                    "inTangent": 58.400001525878906,
+                    "outTangent": -71.46700286865234
+                },
+                {
+                    "time": 2.375,
+                    "value": -49.0,
+                    "inTangent": -71.46700286865234,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": -49.0,
+                    "inTangent": 0.0,
+                    "outTangent": 10.667000770568848
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": -48.0,
+                    "inTangent": 10.667000770568848,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": -48.0,
+                    "inTangent": 0.0,
+                    "outTangent": 19.200000762939453
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": -45.0,
+                    "inTangent": 19.200000762939453,
+                    "outTangent": -33.28000259399414
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": -50.20000076293945,
+                    "inTangent": -33.28000259399414,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": -50.20000076293945,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": -38.959999084472656,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": -39.27000045776367,
+                    "inTangent": -1.998000144958496,
+                    "outTangent": -227.49700927734375
+                },
+                {
+                    "time": 0.25,
+                    "value": -60.599998474121094,
+                    "inTangent": -227.49700927734375,
+                    "outTangent": -25.600000381469727
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -63.79999923706055,
+                    "inTangent": -25.600000381469727,
+                    "outTangent": -34.78900146484375
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -65.97000122070313,
+                    "inTangent": -34.78900146484375,
+                    "outTangent": -105.4590072631836
+                },
+                {
+                    "time": 0.5,
+                    "value": -72.56999969482422,
+                    "inTangent": -105.4590072631836,
+                    "outTangent": -739.4760131835938
+                },
+                {
+                    "time": 0.625,
+                    "value": -165.0,
+                    "inTangent": -739.4760131835938,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -165.0,
+                    "inTangent": 0.0,
+                    "outTangent": 279.27301025390625
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -69.0,
+                    "inTangent": 279.27301025390625,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -69.0,
+                    "inTangent": 0.0,
+                    "outTangent": -16.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -70.5,
+                    "inTangent": -16.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": -70.5,
+                    "inTangent": 0.0,
+                    "outTangent": 144.18301391601563
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": -38.959999084472656,
+                    "inTangent": 144.18301391601563,
+                    "outTangent": -126.16000366210938
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": -70.5,
+                    "inTangent": -126.16000366210938,
+                    "outTangent": 115.73300170898438
+                },
+                {
+                    "time": 2.375,
+                    "value": -48.79999923706055,
+                    "inTangent": 115.73300170898438,
+                    "outTangent": 9.600000381469727
+                },
+                {
+                    "time": 2.5,
+                    "value": -47.599998474121094,
+                    "inTangent": 9.600000381469727,
+                    "outTangent": -29.867000579833984
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": -50.39999771118164,
+                    "inTangent": -29.867000579833984,
+                    "outTangent": -3.200000047683716
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": -51.19999694824219,
+                    "inTangent": -3.200000047683716,
+                    "outTangent": 55.68000411987305
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": -42.5,
+                    "inTangent": 55.68000411987305,
+                    "outTangent": 22.6560001373291
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": -38.959999084472656,
+                    "inTangent": 22.6560001373291,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": -38.959999084472656,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2/forearm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 78.95999908447266,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 92.1199951171875,
+                    "inTangent": 84.22400665283203,
+                    "outTangent": 267.52001953125
+                },
+                {
+                    "time": 0.25,
+                    "value": 117.19999694824219,
+                    "inTangent": 267.52001953125,
+                    "outTangent": -6.400000095367432
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 116.39999389648438,
+                    "inTangent": -6.400000095367432,
+                    "outTangent": -238.40000915527344
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 101.5,
+                    "inTangent": -238.40000915527344,
+                    "outTangent": -352.32000732421875
+                },
+                {
+                    "time": 0.5,
+                    "value": 79.47999572753906,
+                    "inTangent": -352.32000732421875,
+                    "outTangent": 292.1600036621094
+                },
+                {
+                    "time": 0.625,
+                    "value": 116.0,
+                    "inTangent": 292.1600036621094,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 116.0,
+                    "inTangent": 0.0,
+                    "outTangent": -39.27300262451172
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 102.5,
+                    "inTangent": -39.27300262451172,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 102.5,
+                    "inTangent": 0.0,
+                    "outTangent": 149.3330078125
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 116.5,
+                    "inTangent": 149.3330078125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 116.5,
+                    "inTangent": 0.0,
+                    "outTangent": -171.6110076904297
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 78.95999908447266,
+                    "inTangent": -171.6110076904297,
+                    "outTangent": 150.16000366210938
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 116.5,
+                    "inTangent": 150.16000366210938,
+                    "outTangent": 11.200000762939453
+                },
+                {
+                    "time": 2.375,
+                    "value": 118.5999984741211,
+                    "inTangent": 11.200000762939453,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 118.5999984741211,
+                    "inTangent": 0.0,
+                    "outTangent": -84.26700592041016
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 110.69999694824219,
+                    "inTangent": -84.26700592041016,
+                    "outTangent": 1.600000023841858
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 111.0999984741211,
+                    "inTangent": 1.600000023841858,
+                    "outTangent": -199.04000854492188
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 80.0,
+                    "inTangent": -199.04000854492188,
+                    "outTangent": -6.656000137329102
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 78.95999908447266,
+                    "inTangent": -6.656000137329102,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 78.95999908447266,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.x",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.y",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "localEulerAnglesRaw.z",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": -40.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": -5.0,
+                    "inTangent": -40.0,
+                    "outTangent": 67.58900451660156
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": -0.7799999713897705,
+                    "inTangent": 67.58900451660156,
+                    "outTangent": -307.5890197753906
+                },
+                {
+                    "time": 0.5,
+                    "value": -20.0,
+                    "inTangent": -307.5890197753906,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": -20.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": -20.0,
+                    "inTangent": 0.0,
+                    "outTangent": 40.14500045776367
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": -6.199999809265137,
+                    "inTangent": 40.14500045776367,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": -6.199999809265137,
+                    "inTangent": 0.0,
+                    "outTangent": 14.934000968933105
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": -4.799999713897705,
+                    "inTangent": 14.934000968933105,
+                    "outTangent": 30.720001220703125
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 30.720001220703125,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.x",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.y",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.z",
+            "path": "man/body/weaponParent/arm",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.x",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.44999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.44999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.y",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.z",
+            "path": "man/body/weaponParent/arm2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.x",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.20999999344348907,
+                    "inTangent": 0.13600000739097595,
+                    "outTangent": 0.13600000739097595
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.22999998927116394,
+                    "inTangent": 0.11800000816583633,
+                    "outTangent": 0.11800000816583633
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.23999999463558197,
+                    "inTangent": 0.10700000822544098,
+                    "outTangent": -0.6790000200271606
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.19999998807907104,
+                    "inTangent": -0.6790000200271606,
+                    "outTangent": 0.007000000216066837
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.007000000216066837,
+                    "outTangent": 0.007000000216066837
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.007000000216066837,
+                    "outTangent": 0.007000000216066837
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.007000000216066837,
+                    "outTangent": 0.007000000216066837
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.007000000216066837,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.19999998807907104,
+                    "inTangent": 0.0,
+                    "outTangent": 0.1300000101327896
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.2199999988079071,
+                    "inTangent": 0.1300000101327896,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.2199999988079071,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.y",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.009999999776482582,
+                    "inTangent": 0.07900000363588333,
+                    "outTangent": -0.13100001215934753
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": -0.13100001215934753,
+                    "outTangent": 0.14900000393390656
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.019999999552965164,
+                    "inTangent": 0.14900000393390656,
+                    "outTangent": 0.7410000562667847
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.7410000562667847,
+                    "outTangent": -0.7830000519752502
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.019999999552965164,
+                    "inTangent": -0.7830000519752502,
+                    "outTangent": -0.12800000607967377
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": -0.12800000607967377,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.16700001060962677
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.16700001060962677,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.0,
+                    "outTangent": 0.07500000298023224
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.07500000298023224,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.0,
+                    "outTangent": -0.29500001668930054
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": -0.29500001668930054,
+                    "outTangent": 0.2580000162124634
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.05999999865889549,
+                    "inTangent": 0.2580000162124634,
+                    "outTangent": 0.1900000125169754
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.09999999403953552,
+                    "inTangent": 0.1900000125169754,
+                    "outTangent": -0.14600001275539398
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.07000000029802322,
+                    "inTangent": -0.14600001275539398,
+                    "outTangent": 0.07900000363588333
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.09999999403953552,
+                    "inTangent": 0.07900000363588333,
+                    "outTangent": -0.19200000166893005
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.07000000029802322,
+                    "inTangent": -0.19200000166893005,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.07000000029802322,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_LocalPosition.z",
+            "path": "man/body/weaponParent/arm2/forearm2/fingers2/magazine2",
+            "type": "UnityEngine.Transform, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "boltMove.move",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon",
+            "type": "WeaponHandPoints, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 10.667000770568848
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 1.0,
+                    "inTangent": 10.667000770568848,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": -6.400000095367432
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": -6.400000095367432,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 16.0
+                },
+                {
+                    "time": 3.2190001010894775,
+                    "value": 1.0,
+                    "inTangent": 16.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.2810001373291016,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": -10.667000770568848
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": -10.667000770568848,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "coverMove.move",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon",
+            "type": "WeaponHandPoints, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 10.667000770568848
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 1.0,
+                    "inTangent": 10.667000770568848,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.8440001010894775,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": -6.400000095367432
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 0.0,
+                    "inTangent": -6.400000095367432,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        },
+        {
+            "propertyName": "m_IsActive",
+            "path": "man/body/weaponParent/arm/forearm/fingers/weapon/magazine",
+            "type": "UnityEngine.GameObject, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "keys": [
+                {
+                    "time": 0.0,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 0.15600000321865082,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.25,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.3750000298023224,
+                    "value": 0.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 0.43700000643730164,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.5,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.625,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 0.937000036239624,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.281000018119812,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.4690001010894775,
+                    "value": 0.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.562000036239624,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 1.7190001010894775,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 1.937000036239624,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.188000202178955,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.375,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 2.5940001010894775,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.000000238418579,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                },
+                {
+                    "time": 3.1560001373291016,
+                    "value": 1.0,
+                    "inTangent": "Infinity",
+                    "outTangent": "Infinity"
+                },
+                {
+                    "time": 3.375000238418579,
+                    "value": 1.0,
+                    "inTangent": 0.0,
+                    "outTangent": 0.0
+                }
+            ]
+        }
+    ],
+    "events": [
+        {
+            "time": 0.0,
+            "functionName": "LabelReloadEmpty",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.0,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.0,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.0,
+            "functionName": "LabelReload",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.15625,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.25,
+            "functionName": "LeftHandOnMagazine",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.34375,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/clipout-ak47.wav"
+        },
+        {
+            "time": 0.375,
+            "functionName": "LabelMagazineEmpty",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.375,
+            "functionName": "LeftHandOnMagazine",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.375,
+            "functionName": "LabelMagazineMove",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.4375,
+            "functionName": "LeftHandOnMagazineInsert",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.5,
+            "functionName": "LeftHandOnMagazineOut",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LabelMagazineEmpty",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LabelMagazineMove",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.625,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 0.9375,
+            "functionName": "LeftHandSaveOriginal",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.125,
+            "functionName": "LabelMagazineNew",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.125,
+            "functionName": "LabelMagazineReplace",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.28125,
+            "functionName": "LeftHandOnMagazineInsert",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.46875,
+            "functionName": "LeftHandOnMagazineInsert",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.46875,
+            "functionName": "LabelMagazineReplace",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.46875,
+            "functionName": "LabelMagazineNew",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.5,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/clipin_ak74.wav"
+        },
+        {
+            "time": 1.5625,
+            "functionName": "LeftHandOnMagazineReady",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.71875,
+            "functionName": "LeftHandOnMagazineReady",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.71875,
+            "functionName": "LabelReloadToBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.9375,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.9375,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 1.9375,
+            "functionName": "LabelReload",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1875,
+            "functionName": "LeftHandOnMagazineReady",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1875,
+            "functionName": "LabelReloadToBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.1875,
+            "functionName": "",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.375,
+            "functionName": "LeftHandOnBolt",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.46875,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/boltback-845.wav"
+        },
+        {
+            "time": 2.59375,
+            "functionName": "LeftHandOnBoltMove",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 2.8125,
+            "functionName": "PlaySound",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": "Assets/Sounds/Weapons/boltforward-20.wav"
+        },
+        {
+            "time": 3.0,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.15625,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.15625,
+            "functionName": "LabelReloadEmpty",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.15625,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.1875,
+            "functionName": "LabelShotFire",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.375,
+            "functionName": "RightRifleToBody",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.375,
+            "functionName": "LabelShotFire",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        },
+        {
+            "time": 3.375,
+            "functionName": "LeftHandOnHandguard",
+            "stringParameter": "",
+            "floatParameter": 0.0,
+            "intParameter": 0,
+            "objectReferenceParameter": ""
+        }
+    ]
+}
