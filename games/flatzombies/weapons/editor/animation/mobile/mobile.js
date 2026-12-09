@@ -26,6 +26,28 @@
 		}
 	}
 
+	const PANEL_SIZES_KEY = 'mobileEditorPanelSizes'; // ключ localStorage для сохранённых размеров панелей
+
+	// Читает сохранённые размеры панелей (доли высоты окна) из localStorage
+	function loadPanelSizes() {
+		try {
+			return JSON.parse(localStorage.getItem(PANEL_SIZES_KEY)) || {};
+		} catch (e) {
+			return {};
+		}
+	}
+
+	// Сохраняет высоту зоны как долю высоты окна, чтобы размер сохранялся при повороте экрана
+	function savePanelSize(targetId, heightPx) {
+		const sizes = loadPanelSizes(); // уже сохранённые размеры
+		sizes[targetId] = heightPx / window.innerHeight;
+		try {
+			localStorage.setItem(PANEL_SIZES_KEY, JSON.stringify(sizes));
+		} catch (e) {
+			// localStorage недоступен — размеры просто не сохраняются
+		}
+	}
+
 	// Подключает перетаскиваемый разделитель, меняющий высоту целевой зоны
 	function setupSplitter(splitterId) {
 		const splitter = document.getElementById(splitterId); // элемент-разделитель
@@ -33,6 +55,17 @@
 			return;
 		}
 		const target = document.getElementById(splitter.dataset.target); // зона, высоту которой меняем
+
+		// Применяет сохранённую высоту зоны (с ограничением по текущей высоте окна)
+		function applySavedSize() {
+			const fraction = loadPanelSizes()[target.id]; // сохранённая доля высоты окна
+			if (typeof fraction === 'number' && fraction > 0) {
+				const h = Math.min(window.innerHeight - 200, Math.max(60, fraction * window.innerHeight)); // высота в пикселях
+				target.style.flex = '0 0 ' + h + 'px';
+			}
+		}
+		applySavedSize();
+		window.addEventListener('resize', applySavedSize);
 		let startY = 0; // координата Y начала перетаскивания
 		let startH = 0; // высота зоны в начале перетаскивания
 
@@ -59,6 +92,7 @@
 				splitter.releasePointerCapture(event.pointerId);
 			}
 			splitter.classList.remove('dragging');
+			savePanelSize(target.id, target.getBoundingClientRect().height);
 			resizeSceneCanvas();
 		}; // завершение перетаскивания разделителя
 		splitter.addEventListener('pointerup', endDrag);
