@@ -220,31 +220,24 @@ function getPrefix(fieldPath, suffix = 'SpriteRenderer.sprite') { //parent.child
 function getChildDepPath(parentParam, depFieldPath) {
 	const prefix = getPrefix(parentParam.fieldPath, parentParam.suffix);
 	const childPath = parentParam.suffix ? ((prefix ? prefix + '.' : '') + depFieldPath) : depFieldPath;
-	if (availableParams.find(p => p.fieldPath == childPath)) { return childPath; }
-	let index = null;
-	if ((index = sampleParams.findIndex(p => p.fieldPath === childPath)) != -1) { //Параметр может быть не найден в availableParams, ищем его в sampleParams
-		availableParams.push(sampleParams[index]);
-		return childPath;
-	}
-	if ((index = baseParams.findIndex(p => p.fieldPath === childPath)) != -1) { //Параметр может быть не найден в availableParams, ищем его в baseParams
-		availableParams.push(baseParams[index]);
-		return childPath;
-	}
 	const childPath2 = parentParam.fieldPath + '.' + depFieldPath;
-	if (availableParams.find(p => p.fieldPath == childPath2)) { return childPath2; }
-	if ((index = sampleParams.findIndex(p => p.fieldPath === childPath2)) != -1) { //Параметр может быть не найден в availableParams, ищем его в sampleParams
-		availableParams.push(sampleParams[index]);
-		return childPath2;
-	}
-	if ((index = baseParams.findIndex(p => p.fieldPath === childPath2)) != -1) { //Параметр может быть не найден в availableParams, ищем его в baseParams
-		availableParams.push(baseParams[index]);
-		return childPath2;
-	}
-	if ((index = editedParams.findIndex(p => p.fieldPath === childPath2 || p.startFieldPath === childPath2)) != -1) { //Параметр может быть не найден в availableParams, ищем его в editedParams
-		availableParams.push(editedParams[index]);
-		return childPath2;
-	}
-	console.warn("getChildDepPath: не удалось найти параметр [" + childPath2 + "], который был указан в массиве typeDependencies для [" + parentParam.fieldPath + "]");
+	//Ищет параметр по fieldPath и startFieldPath: зависимость в typeDependencies может быть указана полным путём с префиксом (weapon....), а fieldPath хранится без префикса
+	const findInLists = (path, includeEdited) => {
+		const searchLists = includeEdited ? [availableParams, sampleParams, baseParams, editedParams] : [availableParams, sampleParams, baseParams]; //Списки для поиска, editedParams только для второго варианта пути
+		for (const list of searchLists) {
+			const found = list.find(p => p.fieldPath === path || p.startFieldPath === path); //Найденный параметр
+			if (found) {
+				if (list !== availableParams && !availableParams.find(p => p.fieldPath === found.fieldPath)) { availableParams.push(found); }
+				return found.fieldPath; //Вернуть короткий путь, по нему параметр ищется в editedParams при рендере
+			}
+		}
+		return null;
+	};
+	let result = findInLists(childPath, false); //Результат поиска по пути зависимости
+	if (result) { return result; }
+	result = findInLists(childPath2, true);
+	if (result) { return result; }
+	console.warn("getChildDepPath: не удалось найти параметр [" + depFieldPath + "], который был указан в массиве typeDependencies для [" + parentParam.fieldPath + "]");
 	return childPath;
 }
 
@@ -545,7 +538,7 @@ function undoLastChange() {
 
 
 // ——— ДОБАВЛЕНИЕ ПАРАМЕТРА ———
-function addParam(fieldPath, addAsFirst = true, scrollToElement = false) {
+function addParam(fieldPath, addAsFirst = true, scrollToElement = false, updateListRender = true) {
 	if (editedParams.some(p => p.fieldPath === fieldPath || p.startFieldPath === fieldPath)) return;
 	saveHistoryChanges();
 	let param = availableParams.find(p => p.startFieldPath === fieldPath) || availableParams.find(p => p.fieldPath === fieldPath) || sampleParams.find(p => p.startFieldPath === fieldPath) || sampleParams.find(p => p.fieldPath === fieldPath);
@@ -588,14 +581,15 @@ function addParam(fieldPath, addAsFirst = true, scrollToElement = false) {
 	});
 
 
-
-	if (scrollToElement) {
-		forceRenderEditedParams();
-		setTimeout(scrollToField, 100, fieldPath + 'List');
-	} else {
-		renderEditedParams();
+	if (updateListRender) {
+		if (scrollToElement) {
+			forceRenderEditedParams();
+			setTimeout(scrollToField, 100, fieldPath + 'List');
+		} else {
+			renderEditedParams();
+		}
+		syncParamsToScene();
 	}
-	syncParamsToScene();
 }
 
 function scrollToField(fieldPath) {
@@ -781,8 +775,16 @@ function forceRenderEditedParams(filter = '') {
 			if (fullFormByType || lightFormByType) {
 				const li = document.createElement('li'); li.className = 'sprite-block'; li.setAttribute('id', param.fieldPath + "List");
 				li.addEventListener('mousedown', () => { saveHistoryChanges(param.fieldPath); });
+				//Отрендерить главный параметр группы, если его нет в списке зависимостей (например weapon.WeaponHandPoints.clip)
+				if (!groupPaths.includes(param.fieldPath)) {
+					const renderForm = fullFormByType || lightFormByType; //Форма главного параметра группы
+					li.innerHTML += `<div class="param-block">
+												<div><strong data-tooltip="${param.startFieldPath}">${param.displayName || param.fieldPath}</strong>${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}</div><div>${renderForm(param, idx)}</div>
+												<div><button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
+												</div>`;
+				}
 				groupPaths.forEach(path => {
-					child = editedParams.findIndex(p => p.fieldPath === path); if (child == -1) { console.warn('editedParams[' + path + '] == NULL'); return; }
+					child = editedParams.findIndex(p => p.fieldPath === path || p.startFieldPath === path); if (child == -1) { console.warn('editedParams[' + path + '] == NULL'); return; }
 					childParam = editedParams[child];
 					const renderForm = typeFullForm[childParam.startFieldPath] || typeFullForm[childParam.type] || typeLightForm[childParam.startFieldPath] || typeLightForm[childParam.type];
 					if (renderForm && path == param.fieldPath) {
@@ -793,7 +795,10 @@ function forceRenderEditedParams(filter = '') {
 					} else if (renderForm) {
 						li.innerHTML += renderForm(childParam, child);
 					} else {
-						alert("#1463: " + childParam.startFieldPath + "не имеет формы для редактирования в массиве typeFullForm");
+						li.innerHTML += `<div class="param-group-field">
+													<span><strong>${childParam.displayName || childParam.fieldPath}</strong><br><small>${childParam.comment || ''}</small></span>
+													<div>${getInputForType(childParam, child)}</div>
+													</div>`;
 					}
 				});
 				list.appendChild(li);

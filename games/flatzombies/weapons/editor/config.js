@@ -234,7 +234,6 @@ const mainIconHeight = 120; //Размеры иконки для генерац�
 const mainIconWidth = 600; //Размеры иконки для генерации
 const mainIconSceneScale = 1;
 const ignoreIconSprites = ['gunFlash', ".player", ".player.man"]; //Имена спрайтов, которые следует убрать при генерации иконки оружия для интрфейса
-
 const prefixHide = ['weapon.RifleWithMagazine.', 'weapon.Musket.', 'weapon.Shotgun.', 'weapon.MeleeWeapon.', 'weapon.WeaponArrowBow.', 'weapon.'];
 const prefixExport = 'weapon.'; //Вернуть приставку при экспорте
 
@@ -291,6 +290,11 @@ const typeDependencies = { //Для параметров указаного ти
 	'storeInfo.iconBase64': [
 		'storeInfo.editorIconUpdateMode',
 		'storeInfo.silencerPosition',
+	],
+
+	'weapon.WeaponHandPoints.clip':[
+		'weapon.WeaponHandPoints.weaponClipName',
+		'weapon.WeaponHandPoints.parentName'
 	]
 
 	//'weapon.caliber': ['cartridgeList',]
@@ -343,8 +347,8 @@ const defaultAddedFields = [ //Добавить некоторые параме�
 	["weapon.chamberSize", 0],
 	["shellDrop.quantity", 1],
 	["shellDrop.quantity", 0],
-	["ammoListLimit", ""],
-	["ammoListStep", ""],
+	["ammoSlotsCapacity", ""],
+	["ammoSlotsStep", ""],
 	["addBulletsReload", ""],
 	["magazineMax", ""],
 	["delayBullet", 0],
@@ -370,6 +374,7 @@ const defaultAddedFields = [ //Добавить некоторые параме�
 var standrtParams = ["weapon.SpriteRenderer.sprite"];
 var standrtPoints = [[".magazinePoint", ".handInsertPoint", ".magazineInsert"], [".boltMovePoint", ".boltPoint"]];
 
+
 //idHTMLInput - взять значение из HTML-элемента по его id
 //sourceFieldPath - взять значение из другого параметра по его fieldPath
 //value - указать сразу своё значение
@@ -386,12 +391,12 @@ var mainParams = [ //Список важных параметров для за�
 const importReplace = [
 	{ fieldPath: "storeInfo.autor", newPath: "storeInfo.author" },
 	{ fieldPath: "storeInfo.autorURL", newPath: "storeInfo.authorURL" },
-	{ fieldPath: "patronOrderSize", newPath: "ammoListLimit" },
-	{ fieldPath: "patronListSpaceStep", newPath: "ammoListStep" },
+	{ fieldPath: "patronOrderSize", newPath: "ammoSlotsCapacity" },
+	{ fieldPath: "patronListSpaceStep", newPath: "ammoSlotsStep" },
 ];
 const exportReplace = [
-	{ fieldPath: "ammoListLimit", newPath: "patronOrderSize" },
-	{ fieldPath: "ammoListStep", newPath: "patronListSpaceStep" },
+	{ fieldPath: "ammoSlotsCapacity", newPath: "patronOrderSize" },
+	{ fieldPath: "ammoSlotsStep", newPath: "patronListSpaceStep" },
 ];
 
 
@@ -410,6 +415,11 @@ const typeLightForm = { //Одно поле для редактирования 
 	'WeaponCartridge': function (param, idx) { return renderWeaponCartridge(param, idx); },
 	'weapon.WeaponHandPoints.clip': function (param, idx) { return renderWeaponClip(param, idx, "weapon.WeaponHandPoints.weaponType", ""); },
 	'MainIcon': function (param, idx) { return getInputForType(param, idx); },
+	"weapon.WeaponHandPoints.weaponType": function (param, idx) { return getInputForWeaponClip(param, idx); },
+}
+
+function getInputForWeaponClip(param, index) {
+	return getInputHTML(param, index) + `<br><button class="fileInputButton" style="background: var(--external-action-bg);" id="open-animation-editor" onclick="openAnimationEditor();">Редактор клипа</button>`;
 }
 
 function renderWeaponClip(param, index, changeParam, newValue) {
@@ -419,8 +429,288 @@ function renderWeaponClip(param, index, changeParam, newValue) {
 		renderEditedParams();
 		syncParamsToScene();
 	}
-	return getInputHTML(param, index);
+	ensureWeaponClipNames(param.value); //Добавить parentName и weaponClipName из клипа, если их нет у оружия
+	return renderClipFieldHTML(param, index);
 }
+
+// Извлекает имя оружия и имя его родителя из пути кривой с типом WeaponHandPoints в клипе
+// Пример пути: "man/body/weaponParent/arm/forearm/fingers/weapon" => { weaponClipName: "weapon", parentName: "fingers" }
+function getWeaponNamesFromClip(clipValue) {
+	try {
+		const clipData = JSON.parse(decodeClipBase64ToJsonText(clipValue)); //Данные клипа, декодированные из значения параметра
+		const curves = Array.isArray(clipData?.curves) ? clipData.curves : []; //Кривые клипа
+		const curve = curves.find(c => String(c?.type || "").includes("WeaponHandPoints") && c?.path); //Кривая WeaponHandPoints с путём к оружию
+		if (!curve) return null;
+		const segments = String(curve.path).split("/").filter(Boolean); //Сегменты пути кривой
+		if (segments.length < 2) return null; //В пути нет сегмента-родителя
+		return {
+			weaponClipName: segments[segments.length - 1], //Имя оружия - последний сегмент пути
+			parentName: segments[segments.length - 2] //Родитель оружия - предпоследний сегмент пути
+		};
+	} catch (err) {
+		console.error("Не удалось разобрать клип для извлечения имён оружия:", err);
+		return null;
+	}
+}
+
+// Добавляет параметры weapon.WeaponHandPoints.parentName и weapon.WeaponHandPoints.weaponClipName через addParam,
+// если их нет у редактируемого оружия, и заполняет их значениями из кривой WeaponHandPoints клипа
+function ensureWeaponClipNames(clipValue) {
+	if (!clipValue || typeof addParam !== "function") return; //Клип пуст или addParam ещё не загружен
+	const parentFieldPath = "weapon.WeaponHandPoints.parentName"; //Путь параметра с именем родителя оружия
+	const clipNameFieldPath = "weapon.WeaponHandPoints.weaponClipName"; //Путь параметра с именем оружия в клипе
+	const hasParent = !!findByPath(parentFieldPath); //Параметр parentName уже есть у оружия
+	const hasClipName = !!findByPath(clipNameFieldPath); //Параметр weaponClipName уже есть у оружия
+	if (hasParent && hasClipName) return; //Оба параметра уже добавлены - ничего не делаем
+	const names = getWeaponNamesFromClip(clipValue); //Имена оружия и родителя из пути кривой клипа
+	if (!names) return;
+	if (!hasParent) addParam(parentFieldPath, true, false, false); //Добавить без перерисовки списка
+	if (!hasClipName) addParam(clipNameFieldPath, true, false, false); //Добавить без перерисовки списка
+	if (!hasParent) updateParam(parentFieldPath, names.parentName);
+	if (!hasClipName) updateParam(clipNameFieldPath, names.weaponClipName);
+	renderEditedParams(); //Одна перерисовка списка после всех изменений
+	//syncParamsToScene();
+}
+
+//Строит форму для поля клипа: текстовое поле в ширину, под ним строка кнопок Заменить, Сохранить (иконка), Код, Редактор
+function renderClipFieldHTML(param, index) {
+	const ext = fileType[param.type] || ".json"; //Расширение файла клипа
+	return `<input type="text" class="text-input drop-target" value="${textToInput(param.value)}" onchange="updateParam('${param.startFieldPath}', this.value)" placeholder="${ext}" style="margin-bottom: 2px;" id="${param.startFieldPath}" data-file-input-id="${param.startFieldPath}-file">
+	<div style="display: flex; gap: 4px; align-items: center;">
+		<label class="fileInputLabel">
+		<input type="file" class="fileInput" accept="${ext}" oninput="updateSprite(${index}, this)" id="${param.startFieldPath}-file">
+		<div class="fileInputButton" data-tooltip="Открыть другой файл" id="${param.startFieldPath}Rplc">Заменить</div>
+		</label>
+		<div class="iconButton" data-tooltip="${tr("Сохранить в файл")}" onclick="saveWeaponClipToFile('${param.startFieldPath}', '${idWeaponInput.value + "-" + param.fieldPath + ext}')"><img src="images/download.png"></div>
+		<div class="fileInputButton add" data-tooltip="Открыть панель для редактирования" onclick="openTextEditor('${param.startFieldPath}')">Код</div>
+		<div class="fileInputButton" style="background: var(--external-action-bg);" data-tooltip="Открыть редактор анимации" onclick="openAnimationEditor();">Редактор</div>
+	</div>`;
+}
+
+//Сохраняет значение клипа в JSON-файл (значение может быть объектом, JSON-текстом или base64)
+function saveWeaponClipToFile(fieldPath, filename) {
+	const value = findValueByPath(fieldPath); //Текущее значение параметра клипа
+	if (value === undefined || value === null || value === "") { alert(tr('Нет данных для сохранения в файл')); return; }
+	let jsonText; //JSON-текст клипа для записи в файл
+	try {
+		jsonText = decodeClipBase64ToJsonText(value); //Декодируем base64 или берём JSON-текст как есть
+	} catch (e) {
+		alert(tr('Не удалось декодировать клип') + ': ' + e.message);
+		return;
+	}
+	if (!jsonText) { alert(tr('Нет данных для сохранения в файл')); return; }
+	const blob = new Blob([jsonText], { type: "application/json" }); //Файл клипа в формате JSON
+	const url = URL.createObjectURL(blob); //Ссылка для скачивания
+	const a = document.createElement('a'); //Элемент ссылки для имитации клика
+	a.href = url; a.download = filename; document.body.appendChild(a);
+	a.click();
+	URL.revokeObjectURL(url);
+	document.body.removeChild(a);
+}
+
+
+const animationClipStorageKey = "weaponEditorAnimationClip"; // Ключ localStorage для передачи клипа в редактор анимации
+
+// Преобразует значение параметра в bool (поддерживает строки "true"/"false")
+function toBoolValue(value, defaultValue = true) {
+	if (value === undefined || value === null || value === "") return defaultValue;
+	return value === true || String(value).toLowerCase() === "true";
+}
+
+// Собирает массив newObjects из спрайтов оружия в editedParams
+function buildWeaponNewObjects(clipInfo) {
+	if (!clipInfo) return [];
+	const spriteSuffix = "SpriteRenderer.sprite"; // Суффикс параметров со спрайтами
+	const result = []; // Список объектов для newObjects
+	editedParams.forEach(param => {
+		const fullPath = param.startFieldPath || param.fieldPath; // Полный путь параметра (fieldPath может быть сокращён)
+		if (!fullPath || !fullPath.endsWith("." + spriteSuffix)) return;
+		if (!fullPath.startsWith("weapon.")) return;
+		if (!param.value || typeof param.value !== "string") return;
+		const prefix = fullPath.slice(0, fullPath.length - spriteSuffix.length - 1); // Путь объекта, например weapon.boltBox
+		const segments = prefix.split("."); // Сегменты пути объекта
+		const isRoot = segments.length === 1; // Корневой объект оружия
+		const objectName = isRoot ? clipInfo.weaponEditorName : segments[segments.length - 1]; // Имя объекта в редакторе анимации
+		let parentName = clipInfo.parentName; // Имя родителя в редакторе анимации
+		if (!isRoot) {
+			const parentSegment = segments[segments.length - 2]; // Предыдущий сегмент пути - родитель объекта
+			parentName = parentSegment === "weapon" ? clipInfo.weaponEditorName : parentSegment; // Сегмент "weapon" - это само оружие
+		}
+		let localPos; // Локальная позиция объекта
+		if (isRoot) {
+			localPos = { x: localWeaponPosition.x, y: localWeaponPosition.y }; // Копия позиции оружия
+			const fingerPoint = findValueByPath("weapon.WeaponHandPoints.fingerPoint"); // Точка пальца оружия
+			if (fingerPoint) {
+				const fp = parseVector(fingerPoint); // Вектор точки пальца
+				localPos.x -= fp[0] || 0;
+				localPos.y -= fp[1] || 0;
+			}
+		} else {
+			const v = parseVector(findValueByPath(prefix + ".Transform.localPosition")); // Вектор позиции из параметра
+			localPos = { x: v[0], y: v[1] };
+		}
+		const pivot = parseVector(findValueByPath(prefix + ".SpriteRenderer.sprite.pivotPoint", "(0.5, 0.5)")); // Точка вращения
+		const texture = param.value.startsWith("data:") ? param.value : "data:image/png;base64," + param.value; // Текстура в формате data URL
+		result.push({
+			name: objectName,
+			parent: parentName,
+			localPosition: { x: localPos.x, y: localPos.y },
+			localAngle: parseFloat(findValueByPath(prefix + ".Transform.localEulerAngles.z", 0)) || 0,
+			sortingOrder: parseInt(findValueByPath(prefix + ".SpriteRenderer.sortingOrder", 0)) || 0,
+			pixelPerUnit: parseFloat(findValueByPath(prefix + ".SpriteRenderer.sprite.pixelPerUnit", 100)) || 100,
+			pivotPoint: { x: pivot[0], y: pivot[1] },
+			texture: texture,
+			enabled: toBoolValue(findValueByPath(prefix + ".SpriteRenderer.enabled", true)),
+			isActive: toBoolValue(findValueByPath(prefix + ".gameObject.SetActive", true)),
+			canChangePivot: !isRoot,
+			canChangeLocalAngle: !isRoot,
+			canMove: !isRoot
+		});
+	});
+	// Угол наклона рендера по fingerAngle (в сцене объект уже есть, задаётся только имя и угол)
+	const fingerAngle = findValueByPath("weapon.WeaponHandPoints.fingerAngle"); // Угол пальца оружия
+	if (fingerAngle !== undefined && fingerAngle !== null && fingerAngle !== "" && !isNaN(parseFloat(fingerAngle))) {
+		result.push({
+			name: "tiltedRender",
+			localAngle: parseFloat(fingerAngle),
+			isActive: true,
+			enabled: true
+		});
+		result.push({
+			name: "fingers",
+			parent: "forearm",
+			enabled: false //скрыть ладонь, вместо неё будет отображаться tiltedRender под углом
+		});
+	}
+	// Второй магазин (во второй руке) использует ту же текстуру, что и магазин оружия
+	const magazine = result.find(o => o.name === "magazine" && o.parent === clipInfo.weaponEditorName); // Магазин оружия
+	if (clipInfo.useMagazine && magazine) {
+		result.push({
+			...magazine,
+			name: "magazine2",
+			parent: "fingers2",
+			localPosition: { x: 0.2, y: 0 }, // Положение в ладони второй руки
+			pivotPoint: { ...magazine.pivotPoint },
+			sortingOrder: 0,
+			isActive: false // Скрыт, показывается в процессе анимации
+		});
+	}
+
+	return result;
+}
+
+// Декодирует значение параметра клипа (base64 с data URI заголовком или чистый base64) в JSON-текст
+function decodeClipBase64ToJsonText(base64Value) {
+	if (base64Value !== null && typeof base64Value === "object") return JSON.stringify(base64Value); // Значение уже является объектом
+	const source = String(base64Value || "").trim(); // Исходная строка значения параметра
+	if (!source) return "";
+	if (source.startsWith("{")) return source; // Обычный JSON-текст без кодирования
+	const pureBase64 = source.replace(/^data:[^;]+;base64,/, ""); // Чистый base64 без data URI заголовка
+	const binary = atob(pureBase64); // Декодируем base64 в бинарную строку
+	const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0)); // Бинарная строка в байты
+	return new TextDecoder("utf-8").decode(bytes); // JSON-текст клипа
+}
+
+// Определяет настройки размещения оружия в анимации по путям кривых клипа
+function detectClipInfoFromCurves(clipData) {
+	const curves = Array.isArray(clipData?.curves) ? clipData.curves : []; // Кривые клипа
+	for (const curve of curves) {
+		const segments = String(curve?.path || "").split("/"); // Сегменты пути кривой, например man/body/.../fingers3/weapon3
+		const weaponIndex = segments.findIndex(seg => /^weapon\d*$/.test(seg)); // Индекс сегмента с именем оружия (weapon, weapon2, weapon3); weaponParent не подходит
+		if (weaponIndex < 1) continue; // Оружие не найдено в этом пути или у него нет сегмента-родителя
+		const parentName = segments[weaponIndex - 1]; // Ладонь, в которой лежит оружие (fingers, fingers2, fingers3)
+		if (!/^fingers\d*$/.test(parentName)) continue; // Родитель оружия должен быть ладонью
+		const weaponEditorName = segments[weaponIndex]; // Полное имя оружия в клипе (с числовым суффиксом)
+		const useMagazine = curves.some(c => { // Есть ли в клипе магазин как дочерний объект оружия
+			const parts = String(c?.path || "").split("/"); // Сегменты пути другой кривой
+			const magIndex = parts.indexOf("magazine"); // Индекс сегмента магазина
+			return magIndex > 0 && parts[magIndex - 1] === weaponEditorName; // Магазин - дочерний объект оружия
+		});
+		return { parentName, weaponEditorName, useMagazine };
+	}
+	return null;
+}
+
+// Упаковывает клип с текстурами оружия в localStorage и открывает редактор анимации
+async function openAnimationEditor() {
+	const clipValue = findValueByPath("weapon.WeaponHandPoints.clip"); // Сохранённый клип (base64), если он есть
+	const clipName = findValueByPath("weapon.WeaponHandPoints.weaponType"); // Имя выбранного клипа-шаблона
+	const editorWindow = window.open("", "_blank"); // Окно открываем сразу, чтобы браузер не заблокировал popup
+	try {
+		let clipData; // Данные клипа для редактора анимации
+		if (clipValue) {
+			// Клип сохранён в параметре оружия - берём его, а не файл шаблона (weaponType при этом пустой)
+			clipData = JSON.parse(decodeClipBase64ToJsonText(clipValue));
+		} else {
+			if (!clipName) {
+				throw new Error("Клип не выбран: укажите weaponType или загрузите клип в параметр clip");
+			}
+			const response = await fetch("animation/clips/" + encodeURIComponent(clipName) + ".json"); // Загрузка клипа (только чтение)
+			if (!response.ok) throw new Error("Файл клипа не найден: " + clipName + ".json");
+			clipData = await response.json();
+		}
+		const clipInfo = detectClipInfoFromCurves(clipData) || { parentName: "fingers", weaponEditorName: "weapon", useMagazine: true }; // Настройки размещения из путей кривых клипа или значения по умолчанию
+		const newObjects = buildWeaponNewObjects(clipInfo); // Объекты оружия с текстурами
+		const oldObjects = Array.isArray(clipData.newObjects) ? clipData.newObjects : []; // Объекты, уже имеющиеся в клипе
+		const names = new Set(newObjects.map(o => o.name)); // Имена добавляемых объектов
+		clipData.newObjects = oldObjects.filter(o => !names.has(o.name)).concat(newObjects);
+		localStorage.setItem(animationClipStorageKey, JSON.stringify(clipData));
+		if (editorWindow) editorWindow.location.href = "animation/index.html";
+		else window.open("animation/index.html", "_blank");
+	} catch (err) {
+		if (editorWindow) editorWindow.close();
+		console.error(err);
+		alert("Не удалось открыть редактор клипа: " + err.message + "\n(Для fetch нужен запуск через локальный http-сервер)");
+	}
+}
+
+const animationEditorClipStorageKey = "animationEditorClip"; // Ключ localStorage для приёма клипа из редактора анимации (должен совпадать с animation/animator.js)
+
+// Кодирует JSON-текст клипа в base64 с data URI заголовком (с поддержкой UTF-8)
+function encodeClipJsonToBase64(jsonText) {
+	const bytes = new TextEncoder().encode(jsonText); // JSON-текст в виде UTF-8 байтов
+	let binary = ''; // Бинарная строка для btoa
+	bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+	return "data:application/json;base64," + btoa(binary); // Клип в формате data URI, как у параметра типа JsonFile
+}
+
+// Считывает клип из localStorage и записывает его в параметр weapon.WeaponHandPoints.clip
+function importAnimationClipFromStorage() {
+	if (document.visibilityState !== "visible") return; // Страница должна быть открыта и видима
+	if (typeof addParam !== "function" || !idWeaponInput) return; // Редактор оружия ещё не инициализирован (onLoaded не выполнен)
+	const clipText = localStorage.getItem(animationEditorClipStorageKey); // JSON клипа, сохранённый редактором анимации
+	if (!clipText) return;
+	localStorage.removeItem(animationEditorClipStorageKey); // Клип одноразовый, чтобы не применяться повторно
+	try {
+		JSON.parse(clipText); // Проверяем, что сохранён корректный JSON
+	} catch (err) {
+		console.error("Некорректный JSON клипа из редактора анимации:", err);
+		alert("Не удалось загрузить клип из редактора анимации: некорректный JSON");
+		return;
+	}
+	const weaponTypeFieldPath = "weapon.WeaponHandPoints.weaponType"; // Путь параметра с именем клипа-шаблона
+	if (!editedParams.find(p => p.fieldPath === weaponTypeFieldPath || p.startFieldPath === weaponTypeFieldPath)) {
+		addParam(weaponTypeFieldPath); // Добавить раньше clip: его форма (renderWeaponClip) обращается к weaponType при рендере
+	}
+	const clipFieldPath = "weapon.WeaponHandPoints.clip"; // Путь параметра оружия, хранящего клип как base64
+	if (!editedParams.find(p => p.fieldPath === clipFieldPath || p.startFieldPath === clipFieldPath)) {
+		addParam(clipFieldPath); // Параметра нет в списке редактируемых - добавить через addParam()
+	}
+	updateParam(weaponTypeFieldPath, "", false); // Сбросить шаблон: клип теперь хранится в параметре clip
+	const base64Value = encodeClipJsonToBase64(clipText); // Клип, закодированный в base64
+	updateParam(clipFieldPath, base64Value, true); // Записать значение и обновить список параметров
+	console.log("Клип из редактора анимации применён к параметру " + clipFieldPath);
+}
+
+// Отлавливаем открытие/возврат на вкладку редактора оружия и забираем клип из localStorage
+window.addEventListener("focus", importAnimationClipFromStorage);
+window.addEventListener("pageshow", importAnimationClipFromStorage);
+document.addEventListener("visibilitychange", importAnimationClipFromStorage);
+window.addEventListener("load", importAnimationClipFromStorage); // Случай, когда редактор оружия открыт заново уже после сохранения клипа
+
+const localWeaponPosition = { x: 0.35, y: 0.13, z: 0 }; //Локальные координаты оружия в руке игрока, в объектах "fingers", "fingers2", "fingers3" у анимации
+
+
 
 
 const spriteArrayMetaData = [
@@ -471,8 +761,8 @@ var baseParams = [  //Список параметров, доступные дл
 	{ fieldPath: "weapon.Transform.localEulerAngles.z", comment: "Угол наклона", type: "float", value: 0 },
 	//{ fieldPath: "cartridgeList", comment: "Список разных видов патронов.<br>Создайте патрон в отдельном <a href='ammo/' target='_blank' title='Открыть в новой вкладке'>Редакторе патронов</a><br>В редакторе нажмите Экспорт файла и загрузите его в список:", type: "WeaponCartridge[]", value: "" },
 	{ fieldPath: "storeInfo.silencerGroup", comment: "Из какой категории брать глушители", type: "string", value: "", options: ["pistol", "rifle", "shotgun", "seg12", "mr27", "sniper"] },
-	{ fieldPath: "storeInfo.ammoListStep", comment: "Отступ в интерфейсе на экране со списком патронов", type: "int", value: 0 },
-	{ fieldPath: "storeInfo.ammoListLimit", comment: "Размер списка с патронами для двуствольного ружья", type: "int", value: 0 },
+	{ fieldPath: "storeInfo.ammoSlotsStep", comment: "Отступ в интерфейсе на экране со списком патронов", type: "int", value: 0 },
+	{ fieldPath: "storeInfo.ammoSlotsCapacity", comment: "Размер списка с патронами для двуствольного ружья", type: "int", value: 0 },
 	{ fieldPath: "storeInfo.Image.sprite", comment: "Фоновое изображение для кнопки в интерфейсе, 316x128px<br><span class=\"show-tooltip\" data-tooltip=\"Кнопка имеет переключение цвета и этот цвет накладывается на текстуру в режиме 'Умножение' - белые пиксели текустуры будут полностью окрашиваться в цвет кнопки.\">без альфа-канала.</span>", type: "TextureSprite", value: "" },
 	{ fieldPath: "storeInfo.iconBase64", comment: "Иконка оружия для интерфейса<br>320x120px", type: "Image", value: "" },
 	{ fieldPath: "storeInfo.silencerPosition", comment: "Координаты глушителя от верхнего угла.", type: "Vector2", value: "(0, 0)" },
@@ -653,6 +943,7 @@ var baseParams = [  //Список параметров, доступные дл
 			]
 	}
 ]
+
 
 
 var sampleParams = [ //Список всех параметров, относящиеся только к оружию в руках
@@ -945,8 +1236,8 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "weapon.WeaponHandPoints.clip", comment: "Базовая анимация для использования в качестве шаблона", type: "JsonFile", value: "" },
 	{ fieldPath: "weapon.WeaponHandPoints.weaponType", comment: "Тип анимации<br><br>Список точек для создания анимации перезарядки оружия:", type: "string", value: "", options: ['rifleAK', 'rifleLeftBolt', 'rifleAR15', 'shotgun', 'shotgunBullpupDP12', 'sniper', 'shotgun+magazine', 'shotgun+leftBolt', 'heavyRightBoltRifle', 'machinegun', 'aa12', 'ak12', 'ak74u', 'ak308', 'amb17', 'aug', 'axe', 'barretM107a', 'barrettM99', 'barrettMRAD', 'benelli-m4', 'bow', 'cougarms', 'czbren2', 'czEvo3A1', 'deagle', 'dp12', 'f2000', 'fd12', 'forigin12', 'g36c', 'galilace21', 'gm94', 'grizzly85', 'hk69', 'imbelai2', 'ksg', 'lr300', 'm110', 'm200', 'mossberg590', 'mp5', 'mr27', 'p90', 'pp19bizon', 'pp90m1', 'rem870dm', 'remR11rsass', 'rpk16', 'saiga12', 'scarh', 'scarlcqc', 'scarssr', 'shak12', 'sigmpx', 'six12', 'sr2veresk', 'sr3m', 'srm1212', 'sw686', 'ump45', 'vepr12', 'xtr12'] },
-	{ fieldPath: "weapon.WeaponHandPoints.parentName", comment: "Куда поместить оружие. Имя дочернего объекта, рядом с которым будет размещено новое оружие. Если оружие имеет свой готовый клип, то следует вручную указать куда поместить оружие", type: "string", value: "" },
-	{ fieldPath: "weapon.WeaponHandPoints.weaponClipName", comment: "Сменить имя объекта для работы анимации, если она была заранее указана в weapon.animationClip", type: "string", value: "" },
+	{ fieldPath: "weapon.WeaponHandPoints.parentName", comment: "Куда поместить оружие. Родительский объект для оружия.", type: "string", value: "",options: ["fingers", "fingers2", "fingers3"] },
+	{ fieldPath: "weapon.WeaponHandPoints.weaponClipName", comment: "Сменить имя объекта для работы анимации.", type: "string", value: "", options: ["weapon1", "weapon2", "weapon3"] },
 	{ fieldPath: "weapon.WeaponHandPoints.buttstockPoint", comment: "Приклад винтовки.<br>По этим координатам оружие будет прижато к плечам персонажа и таким образом размещаем объект в руках.<br>Локальные координаты относительно точки вращения", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "buttstockPoint" },
 	{ fieldPath: "weapon.WeaponHandPoints.buttstockReload", comment: "Приклад винтовки при перезарядке", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "buttstockReload" },
 	{ fieldPath: "weapon.WeaponHandPoints.handguardPoint", comment: "Цевьё. Локальные координаты относительно точки вращения", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "handguardPoint" },

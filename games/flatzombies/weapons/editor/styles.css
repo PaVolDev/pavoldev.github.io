@@ -14,7 +14,7 @@
 	--transition-speed: 0.2s;
 	--text-suffix: #3a3a3a;
 	--text: white;
-
+	--external-action-bg: #b871ff;
 }
 
 * {
@@ -461,6 +461,7 @@ input.num {
 	cursor: pointer;
 	white-space: nowrap;
 	text-align: center;
+	border-style: none;
 }
 
 .fileInputButton:hover {
