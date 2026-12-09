@@ -271,6 +271,40 @@ body.mobile {
 	box-sizing: border-box;
 }
 
+/* Кнопки действий выбранного свойства: справа поверх строки дорожки */
+.m-timeline-body.main-container {
+	position: relative;
+}
+
+.m-row-actions {
+	position: absolute;
+	right: 2px;
+	z-index: 130;
+	display: none;
+	align-items: center;
+	gap: 4px;
+	padding: 0 2px;
+	background: rgba(37, 37, 38, 0.9);
+	border-radius: 4px;
+	box-sizing: border-box;
+}
+
+.m-row-actions button {
+	min-width: 32px;
+	height: 26px;
+	padding: 0 4px;
+	font-size: 14px;
+	line-height: 1;
+	background: #3E77B8;
+	color: var(--text, #ddd);
+	border: none;
+	border-radius: 3px;
+}
+
+.m-timeline-body .track-row.m-row-active {
+	background: #000000;
+}
+
 /* Дорожки растут по содержимому вместе со списком свойств */
 .m-timeline-body .tracks-container {
 	flex: none;

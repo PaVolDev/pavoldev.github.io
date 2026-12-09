@@ -339,11 +339,11 @@ input[type="range"].mixed-value {
 }
 
 #property-list li:hover {
-	background: #3a3a3a;
+
 }
 
 #property-list li.selected {
-	background: #3E77B8;
+	background: #000000;
 	color: var(--text);
 	font-weight: normal;
 }

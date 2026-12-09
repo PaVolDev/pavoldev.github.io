@@ -303,6 +303,105 @@
 		timelinePanelEl.addEventListener('touchcancel', endTouch, { passive: true });
 	}
 
+	// Кнопки действий свойства (📈 кривая, 🛠 меню) справа от выбранной дорожки.
+	// Список свойств лежит под дорожками, поэтому его собственные кнопки недоступны для нажатия.
+	const timelineBodyEl = document.querySelector('.m-timeline-body'); // общий прокручиваемый контейнер списка и дорожек
+	const tracksElement = document.getElementById('tracks'); // контейнер строк с ключевыми кадрами
+	let activeTrackIndex = -1; // индекс кривой, для которой показаны кнопки (-1 — не показаны)
+
+	const rowActionsEl = document.createElement('div'); // плавающая панель кнопок справа от выбранной дорожки
+	rowActionsEl.className = 'm-row-actions';
+	rowActionsEl.style.display = 'none';
+	const curveBtn = document.createElement('button'); // кнопка открытия редактора кривой
+	curveBtn.type = 'button';
+	curveBtn.textContent = '📈';
+	const actionsBtn = document.createElement('button'); // кнопка меню действий со свойством
+	actionsBtn.type = 'button';
+	actionsBtn.textContent = '🛠';
+	rowActionsEl.append(actionsBtn, curveBtn);
+	if (timelineBodyEl) {
+		timelineBodyEl.appendChild(rowActionsEl);
+	}
+
+	// Возвращает кривую выбранной дорожки или null
+	function getActiveCurve() {
+		if (typeof animationData === 'undefined' || !animationData || !animationData.curves) {
+			return null;
+		}
+		return animationData.curves[activeTrackIndex] || null;
+	}
+
+	// Скрывает панель кнопок и снимает подсветку строки
+	function hideRowActions() {
+		activeTrackIndex = -1;
+		rowActionsEl.style.display = 'none';
+		tracksElement.querySelectorAll('.track-row.m-row-active').forEach((row) => row.classList.remove('m-row-active'));
+	}
+
+	// Ставит панель кнопок справа от строки выбранной дорожки (вызывается после каждой перерисовки дорожек)
+	function updateRowActions() {
+		if (activeTrackIndex < 0 || !timelineBodyEl) {
+			return;
+		}
+		const row = tracksElement.querySelector('.track-row[data-track-index="' + activeTrackIndex + '"]'); // строка выбранной дорожки
+		if (!row || (typeof timelineEventsMode !== 'undefined' && timelineEventsMode) || !getActiveCurve()) {
+			hideRowActions();
+			return;
+		}
+		row.classList.add('m-row-active');
+		const rowRect = row.getBoundingClientRect(); // положение строки на экране
+		const bodyRect = timelineBodyEl.getBoundingClientRect(); // положение контейнера на экране
+		rowActionsEl.style.display = 'flex';
+		rowActionsEl.style.top = (rowRect.top - bodyRect.top + timelineBodyEl.scrollTop) + 'px';
+		rowActionsEl.style.height = rowRect.height + 'px';
+	}
+
+	// Тап по дорожке выбирает её свойство и показывает кнопки только для него
+	tracksElement.addEventListener('click', (event) => {
+		const row = event.target.closest('.track-row'); // строка, по которой нажали
+		if (!row || row.dataset.trackIndex === undefined || (typeof timelineEventsMode !== 'undefined' && timelineEventsMode)) {
+			return;
+		}
+		const index = parseInt(row.dataset.trackIndex, 10); // индекс кривой нажатой строки
+		tracksElement.querySelectorAll('.track-row.m-row-active').forEach((el) => el.classList.remove('m-row-active'));
+		activeTrackIndex = index;
+		// Выделяем соответствующее свойство в списке, как на десктопе
+		document.querySelectorAll('#property-list li').forEach((li) => {
+			li.classList.toggle('selected', li.dataset.trackIndex === String(index));
+		});
+		updateRowActions();
+	});
+
+	curveBtn.addEventListener('click', (event) => {
+		event.stopPropagation();
+		const curve = getActiveCurve(); // кривая выбранного свойства
+		if (curve) {
+			openCurveEditor(curve);
+		}
+	});
+	actionsBtn.addEventListener('click', (event) => {
+		event.stopPropagation();
+		const curve = getActiveCurve(); // кривая выбранного свойства
+		if (curve) {
+			const rect = actionsBtn.getBoundingClientRect(); // положение кнопки для показа меню рядом
+			showPropertyActionsMenu(curve, rect.left, rect.bottom);
+		}
+	});
+	// Нажатия по панели кнопок не должны попадать в дорожки и перетаскивание таймлайна
+	['touchstart', 'touchmove', 'pointerdown', 'mousedown'].forEach((type) => {
+		rowActionsEl.addEventListener(type, (event) => event.stopPropagation());
+	});
+
+	// Обновляем положение кнопок после каждой перерисовки дорожек и при прокрутке/смене размера
+	if (typeof renderTracks === 'function') {
+		const renderTracksBase = renderTracks; // текущая (уже обёрнутая) функция отрисовки дорожек
+		renderTracks = function () {
+			renderTracksBase.apply(this, arguments);
+			updateRowActions();
+		};
+	}
+	window.addEventListener('resize', updateRowActions);
+
 	// Запрещаем масштабирование страницы жестом pinch вне сцены
 	document.addEventListener('gesturestart', (event) => event.preventDefault());
 })();
