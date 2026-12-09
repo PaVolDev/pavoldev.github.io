@@ -237,15 +237,6 @@ input.editor:focus {
 	color: var(--text);
 }
 
-#toggle-events-mode {
-	grid-column: 1 / -1;
-}
-
-#toggle-events-mode[aria-pressed="true"] {
-	background: #3E77B8;
-	box-shadow: inset 0 0 0 1px #6aa6ff;
-}
-
 /*должно учитывать высоту timeline-options-list и вместе они должны быть равны высоте timeline-options*/
 .timeline-search {
 	height: 28px;
@@ -258,15 +249,15 @@ input.editor:focus {
 	width: 100%;
 	grid-column: 1 / -1;
 	display: grid;
-	grid-template-columns: max-content max-content 1fr;
+	grid-template-columns: 1fr 1fr 1fr 1fr;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0px;
+	padding-bottom: 3px;
 }
 
 .timeline-actions button {
 	width: auto;
-	/* flex: 1; */
 }
 
 #toggle-selection-filter[aria-pressed="true"] {
@@ -276,6 +267,11 @@ input.editor:focus {
 
 /* Кости скрыты: кнопка-переключатель в нажатом состоянии */
 #toggle-bone-render[aria-pressed="true"] {
+	background: #3E77B8;
+	box-shadow: inset 0 0 0 1px #6aa6ff;
+}
+
+#toggle-events-mode[aria-pressed="true"] {
 	background: #3E77B8;
 	box-shadow: inset 0 0 0 1px #6aa6ff;
 }
@@ -603,6 +599,18 @@ input[type="range"].mixed-value {
 .event-function-row .event-marker {
 	top: 50%;
 	transform: translate(-50%, -50%);
+}
+
+/* Горизонтальная линия между парами меток события с drawLine: true (режим События). */
+.event-marker-line {
+	position: absolute;
+	top: 50%;
+	height: 2px;
+	transform: translateY(-50%);
+	background: #f00;
+	opacity: 0.6;
+	pointer-events: none; /* Линия не мешает кликам и перетаскиванию меток. */
+	z-index: 1; /* Под маркерами событий (z-index: 10). */
 }
 
 .event-inspector {
