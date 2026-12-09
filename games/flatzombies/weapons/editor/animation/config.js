@@ -1,29 +1,46 @@
-
 const eventFunctionsMetaData = [ //functionName - имя фукнций из класса C# в Unity Engine, parameterType - тип параметра, если есть, и какой ключ следует использовать из массива events в загруженной json-анимации
-	{ functionName: "PlaySound", parameterType: "objectReferenceParameter" }, //функция PlaySound(clip) имеет строковой параметр, значение которого записано в objectReferenceParameter
-	{ functionName: "WeaponMoveName", parameterType: "stringParameter" }, //функция WeaponMoveName(name) имеет строковой параметр, значение которого записано в stringParameter
-	{ functionName: "LabelMagazineReplace", parameterType: null }, //null - функция LabelMagazineReplace() не имеет параметров
-	{ functionName: "LabelMagazineMove", parameterType: null }, //null - функция LabelMagazineMove() не имеет параметров
-	{ functionName: "LabelMagazineEmpty", parameterType: null }, //null - функция LabelMagazineEmpty() не имеет параметров
-	{ functionName: "LabelMagazineNew", parameterType: null }, //null - функция LabelMagazineNew() не имеет параметров
-	{ functionName: "LeftHandOnMagazineReady", parameterType: null }, //null - функция LeftHandOnMagazineReady() не имеет параметров
-	{ functionName: "LeftHandOnMagazineOut", parameterType: null }, //null - функция LeftHandOnMagazineOut() не имеет параметров
-	{ functionName: "LeftHandOnMagazineInsert", parameterType: null }, //null - функция LeftHandOnMagazineInsert() не имеет параметров
-	{ functionName: "LeftHandOnMagazine", parameterType: null }, //null - функция LeftHandOnMagazine() не имеет параметров
-	{ functionName: "LeftHandOnHandguard", parameterType: null }, //null - функция LeftHandOnHandguard() не имеет параметров
-	{ functionName: "LeftHandOnGrip", parameterType: null }, //null - функция LeftHandOnGrip() не имеет параметров
-	{ functionName: "LeftHandOnBullet", parameterType: null }, //null - функция LeftHandOnBullet() не имеет параметров
-	{ functionName: "LeftHandOnBolt", parameterType: null }, //null - функция LeftHandOnBolt() не имеет параметров
-	{ functionName: "LeftHandSaveOriginal", parameterType: null }, //null - функция LeftHandSaveOriginal() не имеет параметров
-	{ functionName: "RightRifleToBody", parameterType: null }, //null - функция RightRifleToBody() не имеет параметров
-	{ functionName: "RightHandOnGrip", parameterType: null }, //null - функция RightHandOnGrip() не имеет параметров
-	{ functionName: "RightHandOnBoltMove", parameterType: null }, //null - функция RightHandOnBoltMove() не имеет параметров
-	{ functionName: "RightHandOnBolt", parameterType: null }, //null - функция RightHandOnBolt() не имеет параметров
-	{ functionName: "LabelReloadEmpty", parameterType: null }, //null - функция LabelReloadEmpty() не имеет параметров
-	{ functionName: "LabelReload", parameterType: null }, //null - функция LabelReload() не имеет параметров
-	{ functionName: "LabelShotFire", parameterType: null }, //null - функция LabelShotFire() не имеет параметров
-	{ functionName: "WeaponShellDrop", parameterType: null }, //null - функция WeaponShellDrop() не имеет параметров
+	{ functionName: "LabelReloadEmpty", parameterType: null, drawLine: true, comment: "Диапозон полной перезарядки<br>при пустом магазине и патроннике" },
+	{ functionName: "LabelReload", parameterType: null, drawLine: true, comment: "Диапозон тактической перезарядки" },
+	{ functionName: "LabelMagazineReplace", parameterType: null, drawLine: true, comment: "Диапозон движения магазина для тактической перезарядки.<br>Когда оружие переключается и анимация находится в этом диапазоне, то перезапускаем анимацию к крайнему левому ключевому кадру у этого события." },
+	{ functionName: "LabelMagazineMove", parameterType: null, drawLine: true, comment: "Диапозон движения магазина для тактической перезарядки.<br>Когда оружие переключается и анимация находится в этом диапазоне, то перезапускаем анимацию к крайнему левому ключевому кадру у этого события." },
+	{ functionName: "LabelMagazineEmpty", parameterType: null, drawLine: true, comment: "Диапозон извлечения пустого магазина.<br>Когда оружие переключается и анимация находится в этом диапазоне, то перезапускаем анимацию к крайнему левому ключевому кадру у этого события." },
+	{ functionName: "LabelMagazineNew", parameterType: null, drawLine: true, comment: "Диапозон вставки магазина.<br>Когда оружие переключается и анимация находится в этом диапазоне, то перезапускаем анимацию к крайнему левому ключевому кадру у этого события." },
+	{ functionName: "LabelShotFire", parameterType: null, drawLine: true, comment: "Метка момента выстрела" },
+	{ functionName: "PlaySound", parameterType: "objectReferenceParameter", comment: "Воспроизводит звуковой клип, переданный в objectReferenceParameter" },
+	{ functionName: "WeaponMoveName", parameterType: "stringParameter", comment: "Задает имя движения или состояния оружия из stringParameter" },
+	{ functionName: "LeftHandOnMagazineReady", displayName: "LeftHand-magazineInsertedPoint", parameterType: null, comment: "Новый магазин вставлен в оружие, а его рендер в руке отключён" },
+	{ functionName: "LeftHandOnMagazineOut", displayName: "LeftHand-magazineOutPoint", parameterType: null, comment: "Использованный магазин извлечён из оружия и вышел из корпуса" },
+	{ functionName: "LeftHandOnMagazineInsert", displayName: "LeftHand-handInsertPoint", parameterType: null, comment: "Новый магазин плотно поднесён к оружию и готов для резкой вставки" },
+	{ functionName: "LeftHandOnMagazine", displayName: "LeftHand-magazinePoint", parameterType: null, comment: "Левая рука находится на магазине; оценка анимаций и создание ключевого кадра для руки" },
+	{ functionName: "LeftHandOnHandguard", displayName: "LeftHand-handguardPoint", parameterType: null, comment: "Привязывает левую руку к цевью оружия" },
+	{ functionName: "LeftHandOnGrip", displayName: "LeftHand-gripPoint", parameterType: null, comment: "Привязывает левую руку к рукоятке" },
+	{ functionName: "LeftHandOnBullet", displayName: "LeftHand-bulletPoint", parameterType: null, comment: "Привязывает левую руку к патрону" },
+	{ functionName: "LeftHandOnBolt", displayName: "LeftHand-boltPoint", parameterType: null, comment: "Привязывает левую руку к затвору" },
+	{ functionName: "LeftHandOnBoltMove", displayName: "LeftHand-boltMovePoint", parameterType: null, comment: "Перемещает левую руку вместе с движением затвора" },
+	{ functionName: "LeftHandOnClosedCover", displayName: "LeftHand-closedCoverPoint", parameterType: null, comment: "Привязывает левую руку к закрытой крышке ствольной коробки" },
+	{ functionName: "LeftHandOnOpenCover", displayName: "LeftHand-openCoverPoint", parameterType: null, comment: "Привязывает левую руку к открытой крышке ствольной коробки" },
+	{ functionName: "LeftHandSaveOriginal", parameterType: null, comment: "Сохраняет кадр левой руки без изменений, пропуская смешивание и взвешивание клипов" },
+	{ functionName: "RightRifleToBody", parameterType: null, comment: "Переводит привязку оружия от правой руки к корпусу" },
+	{ functionName: "RightHandOnGrip", displayName: "RightHand-gripPoint", parameterType: null, comment: "Привязывает правую руку к пистолетной рукоятке" },
+	{ functionName: "RightHandOnBoltMove", displayName: "RightHand-boltMovePoint", parameterType: null, comment: "Перемещает правую руку вместе с движением затвора" },
+	{ functionName: "RightHandOnBolt", displayName: "RightHand-boltPoint", parameterType: null, comment: "Привязывает правую руку к затвору" },
+	{ functionName: "RightHandOnBullet", displayName: "RightHand-bulletPoint", parameterType: null, comment: "Привязывает правую руку к патрону" },
+	{ functionName: "WeaponShellDrop", parameterType: null, comment: "Выброс стреляной гильзы из оружия" },
 ]
+
+// Находит метаинформацию события по functionName или displayName (displayName уникален и служит вторым ключом поиска).
+function findEventFunctionMeta(name) {
+	if (typeof name !== "string" || !name) return undefined;
+	return eventFunctionsMetaData.find(meta => meta.functionName === name || meta.displayName === name);
+}
+
+// Возвращает имя события для отображения пользователю: displayName, если он задан, иначе functionName.
+function getEventDisplayName(functionName) {
+	const meta = findEventFunctionMeta(functionName); // метаинформация события из конфигурации
+	return meta && typeof meta.displayName === "string" && meta.displayName ? meta.displayName : (functionName || "");
+}
+
+
 
 const saveSceneObjects = ["оружие", "оружие2", "оружие3", "magazine", "magazine2", "magazine3"];
 
