@@ -150,11 +150,13 @@ function copySelectedKeyframes() {
 	const selectedEvents = getSelectedEventsForInspector(); // выделенные события для копирования
 	if (selectedEvents.length > 0) {
 		const anchorTime = Math.min(...selectedEvents.map(entry => snapTimeToFrame(Number(entry.event.time)))); // крайнее левое выделенное событие — начало группы
+		const functionOrder = getEventFunctionTracks().map(group => group.name); // порядок функций в списке для переноса вставки по Y (как дорожки у ключей)
 		keyframeClipboard = {
 			kind: "events",
 			anchorTime,
 			events: selectedEvents.map(entry => ({
 				offset: snapTimeToFrame(Number(entry.event.time)) - anchorTime,
+				rowIndex: Math.max(0, functionOrder.indexOf(entry.event.functionName || "")), // позиция функции события в отображаемом списке
 				event: { ...entry.event }
 			}))
 		};
@@ -279,20 +281,38 @@ function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride 
 
 	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("events"); // точка вставки событий по X: группа раскладывается вправо
 	if (!Array.isArray(animationData.events)) animationData.events = [];
-	const insertedIndexes = []; // индексы новых событий для выделения
 	const hasFunctionOverride = typeof targetFunctionNameOverride === "string"; // признак переноса вставки в другую функцию события
+	const functionGroups = getEventFunctionTracks(); // отображаемый список функций для раскладки группы по Y
+	const overrideBaseIndex = hasFunctionOverride
+		? functionGroups.findIndex(group => group.name === targetFunctionNameOverride)
+		: -1; // индекс функции назначения в списке (-1 — перенос без раскладки по строкам)
+	const minRow = Math.min(...keyframeClipboard.events.map(item => item.rowIndex ?? 0)); // верхняя функция буфера для нормализации смещений по Y
 
-	keyframeClipboard.events.forEach(item => {
+	// Сначала собираем всю группу: вставка по одному событию с filter на каждой итерации
+	// сдвигала индексы уже вставленных событий и могла удалять их при переносе в одну функцию.
+	const pastedEvents = keyframeClipboard.events.map(item => {
 		const newTime = snapTimeToFrame(anchorTime + item.offset); // время вставляемого события: якорь + смещение вправо
 		const pastedEvent = { ...item.event, time: newTime }; // вставляемое событие с новым временем
-		if (hasFunctionOverride) pastedEvent.functionName = targetFunctionNameOverride; // перенос в функцию события назначения
-		// Вставка поверх: удаляем события той же функции в том же кадре.
-		animationData.events = animationData.events.filter(event =>
-			!(Math.abs(snapTimeToFrame(Number(event.time)) - newTime) < 0.001 && (event.functionName || "") === (pastedEvent.functionName || ""))
-		);
-		animationData.events.push(pastedEvent);
-		insertedIndexes.push(animationData.events.length - 1);
+		// Как у ключей: группа раскладывается по строкам от функции назначения,
+		// сохраняя относительные позиции функций, а не сливаясь в одну.
+		if (hasFunctionOverride) {
+			if (overrideBaseIndex >= 0 && functionGroups.length > 0) {
+				const targetIndex = Math.min(functionGroups.length - 1, Math.max(0, overrideBaseIndex + ((item.rowIndex ?? 0) - minRow))); // строка функции назначения с учётом смещения
+				pastedEvent.functionName = functionGroups[targetIndex].name;
+			} else {
+				pastedEvent.functionName = targetFunctionNameOverride; // запасной вариант: список функций недоступен
+			}
+		}
+		return pastedEvent;
 	});
+	// Вставка поверх: одним проходом удаляем старые события тех же функций в тех же кадрах.
+	animationData.events = animationData.events.filter(event => !pastedEvents.some(pasted =>
+		Math.abs(snapTimeToFrame(Number(event.time)) - snapTimeToFrame(Number(pasted.time))) < 0.001 &&
+		(event.functionName || "") === (pasted.functionName || "")
+	));
+	animationData.events.push(...pastedEvents);
+	// Индексы определяем по ссылкам на объекты после всех изменений массива.
+	const insertedIndexes = pastedEvents.map(pasted => animationData.events.indexOf(pasted)); // индексы новых событий для выделения
 
 	selectedKeyframes = [];
 	selectedMasterTimes = [];
