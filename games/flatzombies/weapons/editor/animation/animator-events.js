@@ -17,8 +17,8 @@ function addEventAtTimelinePosition(clickClientX, timelineElement = eventsTrackE
 	});
 	selectedKeyframes = [];
 	selectedMasterTimes = [];
-	// Поиск не должен скрывать только что созданный вызов без имени.
-	if (timelineEventsMode && !functionName.toLowerCase().includes(currentTimelineSearchText.trim().toLowerCase())) {
+	// Поиск не должен скрывать только что созданный вызов без имени (сравниваем отображаемое имя).
+	if (timelineEventsMode && !getEventDisplayName(functionName).toLowerCase().includes(currentTimelineSearchText.trim().toLowerCase())) {
 		applyTimelineSearchFilter("");
 	}
 	selectedEventIndexes = [animationData.events.length - 1];
@@ -28,7 +28,7 @@ function addEventAtTimelinePosition(clickClientX, timelineElement = eventsTrackE
 }
 
 function getEventParameterFieldsHtml(eventIndex, event) { // Возвращает HTML полей параметров для выбранной функции события.
-	const functionMeta = eventFunctionsMetaData?.find(meta => meta.functionName === event.functionName); // метаинформация о выбранной функции события
+	const functionMeta = findEventFunctionMeta(event.functionName); // метаинформация о выбранной функции события (поиск по functionName или displayName)
 
 	if (functionMeta === undefined) {
 		return buildAllParameterFields(eventIndex, event);
@@ -58,10 +58,10 @@ function showEventDetails(eventsInFrame) {
 	eventInspectorPanelEl.style.display = "block"; // Показываем инспектор
 	eventDetailsContentEl.innerHTML = ""; // Очищаем содержимое инспектора
 
-	// Формируем опции для выпадающего списка из eventFunctionsMetaData
+	// Формируем опции для выпадающего списка из eventFunctionsMetaData (пользователю показываем displayName)
 	let functionOptionsHtml = ''; // HTML для опций выпадающего списка функций
 	eventFunctionsMetaData.forEach(meta => {
-		functionOptionsHtml += `<option value="${escapeHtml(meta.functionName)}">${escapeHtml(meta.functionName)}</option>`;
+		functionOptionsHtml += `<option value="${escapeHtml(meta.functionName)}">${escapeHtml(getEventDisplayName(meta.functionName))}</option>`;
 	});
 
 	eventsInFrame.forEach((eventEntry, idx) => {
@@ -77,7 +77,7 @@ function showEventDetails(eventsInFrame) {
 				<button class="remove-btn" data-original-index="${eventIndex}">⨉</button>
 			</div>
 			<div class="input-list">
-				<input type="text" id="functionName-${eventIndex}" value="${escapeHtml(event.functionName)}" data-original-index="${eventIndex}" data-field="functionName">
+				<input type="text" id="functionName-${eventIndex}" value="${escapeHtml(getEventDisplayName(event.functionName))}" data-original-index="${eventIndex}" data-field="functionName">
 				<select id="event-list-${eventIndex}">
 					${functionOptionsHtml}
 				</select>
@@ -108,8 +108,8 @@ function showEventDetails(eventsInFrame) {
 		eventSelect.value = event.functionName || "";
 		eventSelect.addEventListener("change", () => {
 			const functionNameInput = eventDiv.querySelector(`#functionName-${eventIndex}`);
-			const selectedFunctionName = eventSelect.value; // выбранное имя функции из списка
-			functionNameInput.value = selectedFunctionName; // Устанавливаем выбранное значение в input
+			const selectedFunctionName = eventSelect.value; // выбранное имя функции из списка (functionName)
+			functionNameInput.value = getEventDisplayName(selectedFunctionName); // Пользователю показываем displayName
 			functionNameInput.dispatchEvent(new Event("change", { bubbles: true }));
 			renderEventParameterFields(eventDiv, eventIndex);
 		});
@@ -230,7 +230,7 @@ function addNewEvent() {
 		functionNames.add(name);
 		const option = document.createElement("option");
 		option.value = name;
-		option.textContent = name;
+		option.textContent = getEventDisplayName(name); // пользователю показываем displayName
 		functionSelect.appendChild(option);
 	});
 	if (functionNames.has(selectedEventFunctionName)) functionSelect.value = selectedEventFunctionName;
@@ -281,8 +281,8 @@ function confirmNewEvent() {
 	});
 	selectedKeyframes = [];
 	selectedMasterTimes = [];
-	// Новый вызов должен быть виден даже при поиске другой функции.
-	if (timelineEventsMode && !functionName.toLowerCase().includes(currentTimelineSearchText.trim().toLowerCase())) {
+	// Новый вызов должен быть виден даже при поиске другой функции (сравниваем отображаемое имя).
+	if (timelineEventsMode && !getEventDisplayName(functionName).toLowerCase().includes(currentTimelineSearchText.trim().toLowerCase())) {
 		applyTimelineSearchFilter("");
 	}
 	selectedEventIndexes = [animationData.events.length - 1];
@@ -326,12 +326,20 @@ function updateEventData(e) {
 			if (timeInput) timeInput.value = time;
 			if (frameInput) frameInput.value = frame;
 		} else {
+			if (field === "functionName") {
+				const meta = findEventFunctionMeta(value); // метаданные по введённому имени (пользователь вводит displayName)
+				if (meta) value = meta.functionName; // в данные анимации всегда записываем functionName
+			}
 			animationData.events[originalIndex][field] = value;
 		}
 		// Не сортируем events: инспектор и выделение ссылаются на исходные индексы.
 		if (field === "functionName") {
 			selectedEventFunctionName = value;
-			renderEventParameterFields(input.closest(".event-detail-item"), originalIndex);
+			const eventDiv = input.closest(".event-detail-item"); // блок инспектора текущего события
+			input.value = getEventDisplayName(value); // нормализуем поле к отображаемому имени
+			const eventSelect = eventDiv?.querySelector(`#event-list-${originalIndex}`); // выпадающий список функций этого события
+			if (eventSelect) eventSelect.value = value;
+			renderEventParameterFields(eventDiv, originalIndex);
 		}
 		refreshTimelineAfterEventChange();
 	}
