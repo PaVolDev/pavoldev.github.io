@@ -1,0 +1,308 @@
+/* Мобильная раскладка редактора: три горизонтальные зоны (вьюпорт / иерархия+инспектор / свойства+таймлайн) */
+html,
+body.mobile {
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+	touch-action: manipulation;
+}
+
+.m-app {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	width: 100%;
+}
+
+.m-cell {
+	min-width: 0;
+	min-height: 0;
+	position: relative;
+	overflow: hidden;
+	border: 1px solid #3c3c3c;
+	box-sizing: border-box;
+}
+
+.m-viewport {
+	flex: 0 0 38%;
+	background: #e0e0e0;
+	touch-action: none;
+	margin-bottom: 4px;
+}
+
+.m-viewport #scene {
+	width: 100%;
+	height: 100%;
+	display: block;
+	touch-action: none;
+}
+
+.m-row {
+	display: flex;
+	min-height: 0;
+}
+
+.m-middle {
+	flex: 0 0 22%;
+}
+
+.m-middle .m-cell {
+	flex: 1 1 50%;
+	display: flex;
+	flex-direction: column;
+}
+
+.m-bottom {
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.m-splitter {
+	flex: 0 0 10px;
+	background: #3c3c3c;
+	cursor: row-resize;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	position: relative;
+	z-index: 999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Видимая "ручка" разделителя */
+.m-splitter::before {
+	content: "";
+	width: 48px;
+	height: 4px;
+	border-radius: 2px;
+	background: #888;
+	pointer-events: none;
+}
+
+.m-splitter.dragging {
+	background: #3E77B8;
+}
+
+.m-title {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 2px 6px;
+	font-size: 12px;
+	font-weight: bold;
+	background: #2a2a2a;
+	flex-shrink: 0;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.m-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	-webkit-overflow-scrolling: touch;
+	padding: 4px;
+}
+
+.m-hierarchy.objectList {
+	padding: 0;
+}
+
+#hierarchy {
+	margin-left: 4px;
+	max-height: none;
+}
+
+#properties {
+	max-height: none;
+	overflow: visible;
+	padding-right: 0;
+}
+
+.m-inspector input[type="number"],
+.m-inspector input[type="text"] {
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 28px;
+}
+
+/* Панель управления таймлайном: компактная, с горизонтальной прокруткой */
+.m-controls-bar {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 4px;
+	overflow-x: auto;
+	flex-shrink: 0;
+	background: #2a2a2a;
+	white-space: nowrap;
+}
+
+.m-controls-bar button {
+	min-width: 36px;
+	min-height: 32px;
+	padding: 0 6px;
+	background: #727274;
+	color: var(--text, #ddd);
+	flex-shrink: 0;
+}
+
+.m-controls-bar input[type="number"] {
+	width: 48px;
+}
+
+.m-controls-bar .timeline-search {
+	width: 110px;
+	height: 28px;
+	flex-shrink: 0;
+}
+
+.m-controls-bar label {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	font-size: 12px;
+	flex-shrink: 0;
+}
+
+.m-controls-bar #current-time {
+	font-size: 12px;
+	flex-shrink: 0;
+}
+
+/* Свойства (слева) + дорожки (справа): общий родитель с единым вертикальным скроллом */
+.m-timeline-body.main-container {
+	flex: 1;
+	min-height: 0;
+	padding-bottom: 0;
+	grid-template-columns: 1fr;
+	grid-template-rows: auto;
+	align-items: start;
+	overflow-x: hidden;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.m-timeline-body .m-cell {
+	overflow: visible;
+	border: none;
+}
+
+/* Список свойств и дорожки лежат в одной ячейке сетки: ключи поверх имён свойств */
+.m-timeline-body .properties-panel,
+.m-timeline-body .timeline-panel {
+	grid-area: 1 / 1;
+	width: 100%;
+}
+
+.m-timeline-body .properties-panel {
+	z-index: 1;
+	background: #1e1e1e;
+}
+
+.m-timeline-body .timeline-panel {
+	z-index: 2;
+	background: transparent;
+}
+
+/* Имя свойства выводится мелким шрифтом внизу строки, под метками ключей */
+.m-timeline-body #property-list li {
+	align-items: flex-end;
+	padding: 0 0 2px 4px;
+	font-size: 10px;
+	color: #aaa;
+	box-sizing: border-box;
+	border-bottom: 1px solid #2a2a2a;
+	pointer-events: none;
+}
+
+.m-timeline-body #property-list li .property-name {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+
+.m-timeline-body #property-list li .curve-open-button {
+	display: none !important;
+}
+
+.m-timeline-body .keyframe {
+	top: 35%;
+}
+
+.m-timeline-body .timeline-panel {
+	margin-left: 0;
+	height: auto;
+	min-width: 0;
+	/* вертикально листает общий родитель, горизонталь обрабатывает JS редактора */
+	touch-action: pan-y;
+}
+
+.m-timeline-body .timeline-scroller {
+	height: auto;
+}
+
+.m-timeline-body .properties-panel {
+	font-size: 12px;
+	min-width: 0;
+}
+
+/* Шапка таймлайна (линейки + общие ключи) остаётся на месте при вертикальной прокрутке */
+.m-sticky-head {
+	position: sticky;
+	top: 0;
+	z-index: 120;
+	background: #1e1e1e;
+}
+
+.m-head-spacer {
+	position: sticky;
+	top: 0;
+	z-index: 120;
+	background: #252526;
+	border-bottom: 1px solid #3c3c3c;
+	box-sizing: border-box;
+}
+
+/* Дорожки растут по содержимому вместе со списком свойств */
+.m-timeline-body .tracks-container {
+	flex: none;
+	height: auto;
+}
+
+.m-timeline-body .tracks {
+	position: relative;
+	height: auto;
+}
+
+.m-timeline-body .playhead {
+	top: 0;
+}
+
+.m-timeline-body #property-list {
+	flex: none;
+}
+
+/* Модальные окна не шире экрана */
+.dialog-window,
+.add-property-window {
+	max-width: 92vw;
+	box-sizing: border-box;
+}
+
+.curve-editor-window {
+	width: 98vw;
+	max-height: 96dvh;
+	overflow: auto;
+}
+
+.curve-editor-content {
+	flex-direction: column;
+}
