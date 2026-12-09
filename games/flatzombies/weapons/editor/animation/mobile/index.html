@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+	<title>Animation Editor (Mobile)</title>
+	<!-- Все относительные пути (скрипты, картинки, клипы) считаются от корня редактора -->
+	<base href="../" />
+	<link rel="stylesheet" href="style.css" />
+	<link rel="stylesheet" href="mobile/mobile.css" />
+</head>
+
+<body class="mobile">
+	<input type="file" id="json-file-input" accept=".json" style="display: none;" />
+
+	<div class="m-app" id="m-app">
+		<!-- 1. Окно предпросмотра -->
+		<section class="m-cell m-viewport" id="m-viewport">
+			<canvas id="scene" width="900" height="400"></canvas>
+		</section>
+
+		<div class="m-splitter" id="m-splitter-top" data-target="m-viewport" title="Потяните, чтобы изменить высоту"></div>
+
+		<!-- 2. Иерархия и инспектор -->
+		<section class="m-row m-middle" id="m-middle">
+			<div class="m-cell m-hierarchy objectList">
+				<div class="m-title">
+					<span>Иерархия</span>
+					<img onclick="addNewObject()" src="images/add.png" width="24" height="24" alt="+">
+				</div>
+				<div class="m-scroll"><div id="hierarchy"></div></div>
+			</div>
+			<div class="m-cell m-inspector" id="sceneObjectInspector">
+				<div class="m-title"><span>Инспектор</span><span id="propName"></span></div>
+				<div class="m-scroll">
+					<div id="properties">
+						<div style="display: grid; grid-template-columns: 20% 30% 20% 30%; align-items: center;">
+							<span style="text-align: center;">X:</span><input type="number" id="propPosX" step="0.01" class="animate">
+							<span style="text-align: center;">Y:</span><input type="number" id="propPosY" step="0.01" class="animate">
+						</div>
+						<div>
+							<label for="propAngle">Local Angle:</label>
+							<div style="display: grid; grid-template-columns: 60% 35%; justify-content: space-between; align-items: center;">
+								<input type="range" min="-180" max="180" step="1" id="propAngleSlider">
+								<input type="number" min="-180" max="180" step="0.01" id="propAngle" class="animate">
+							</div>
+						</div>
+						<div style="display: grid; grid-template-columns: 20% 30% 20% 30%; align-items: center;">
+							<label for="propSortingOrder" style="text-align: center;">Sort:</label>
+							<input type="number" id="propSortingOrder" step="1">
+							<label for="propPixelsPerUnit" style="text-align: center;">PPU:</label>
+							<input type="number" id="propPixelsPerUnit" step="5" min="10" max="300" onfocusout="inputMinMax(this)">
+						</div>
+						<div>
+							<span>Pivot point:</span>
+							<div style="display: grid; grid-template-columns: 20% 30% 20% 30%; align-items: center;">
+								<span style="text-align: center;">X:</span><input type="number" id="propPivotX" step="0.01">
+								<span style="text-align: center;">Y:</span><input type="number" id="propPivotY" step="0.01">
+							</div>
+						</div>
+						<div>
+							<label for="propTexture">Текстура:</label>
+							<input type="text" id="propTexture">
+							<label class="fileInputLabel">
+								<input type="file" class="fileInput" id="sceneFileInput" accept=".png">
+								<span class="fileInputButton">Заменить</span>
+							</label>
+						</div>
+						<div style="display: flex; align-items: center; margin-top: 10px;">
+							<input type="checkbox" id="propRenderEnabled" class="animate">
+							<input type="checkbox" id="propGameObjActive" class="animate">
+							<span>Показать</span>
+							<span style="margin-left: auto;">
+								<img onclick="addNewProperty()" src="images/add.png" width="24" height="24" alt="+" style="cursor: pointer;">
+							</span>
+						</div>
+						<div id="component-properties" style="display: grid; gap: 0.4em; margin-top: 0.7em;"></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div class="m-splitter" id="m-splitter-bottom" data-target="m-middle" title="Потяните, чтобы изменить высоту"></div>
+
+		<!-- 3. Свойства и таймлайн -->
+		<section class="m-row m-bottom" id="m-bottom">
+			<div class="m-controls-bar">
+				<button id="load-json-btn">📁</button>
+				<button id="save-json-btn">💾</button>
+				<button id="play-btn">▶️</button>
+				<button id="undo-btn" disabled>↩</button>
+				<button id="redo-btn" disabled>↪</button>
+				<button type="button" id="toggle-events-mode" aria-pressed="false" aria-controls="property-list tracks events-track">Событ.</button>
+				<button type="button" id="toggle-selection-filter" aria-pressed="false">🎯</button>
+				<button type="button" id="toggle-bone-render" aria-pressed="false">🦴</button>
+				<img onclick="addNewEvent()" src="images/add.png" width="24" height="24" alt="+">
+				<label>FPS <input type="number" id="fps-input" min="1" max="120" value="30" /></label>
+				<label>×<select id="playback-speed">
+						<option value="0.25">0.25</option>
+						<option value="0.5">0.5</option>
+						<option value="1" selected>1</option>
+						<option value="1.5">1.5</option>
+						<option value="2">2</option>
+					</select></label>
+				<label class="loop-label"><input type="checkbox" id="loop-playback" checked>⟳</label>
+				<input class="timeline-search editor" type="text" id="timeline-search" placeholder="Поиск">
+				<span id="current-time">Frame: 0 • Time: 0.00s</span>
+			</div>
+
+			<div class="m-timeline-body main-container">
+				<div class="properties-panel m-cell">
+					<!-- Заглушка под шапку таймлайна: высота синхронизируется в mobile.js -->
+					<div class="m-head-spacer" id="m-head-spacer"></div>
+					<ul id="property-list"></ul>
+				</div>
+				<div class="timeline-panel m-cell" id="timeline-panel">
+					<div class="timeline-scroller">
+						<div class="m-sticky-head" id="m-sticky-head">
+							<div class="timeline-header">
+								<div class="frame-ruler" id="frame-ruler"></div>
+								<div class="time-ruler" id="time-ruler"></div>
+							</div>
+							<div class="master-track" id="master-track"></div>
+							<div class="events-track" id="events-track"></div>
+						</div>
+						<div class="tracks-container">
+							<div class="tracks" id="tracks"></div>
+						</div>
+						<div class="playhead" id="playhead"></div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<!-- Диалоги (те же id, что и в десктопной версии) -->
+	<div id="add-object-panel" class="dialog-window">
+		<h3 style="margin-bottom: 12px;">Добавить объект</h3>
+		<label for="new-object-parent">Родительский объект:</label>
+		<select id="new-object-parent" style="width: 100%; margin: 6px 0 12px;"></select>
+		<label for="new-object-name">Имя нового объекта:</label>
+		<input type="text" id="new-object-name" autocomplete="off" style="margin: 6px 0 12px;" />
+		<div style="display: flex; justify-content: flex-end; gap: 8px;">
+			<button type="button" onclick="closeAddNewObjectPanel()">Закрыть</button>
+			<button type="submit" onclick="createNewObject()">Создать</button>
+		</div>
+	</div>
+	<div id="add-event-panel" class="dialog-window">
+		<h3 style="margin-bottom: 12px;">Добавить вызов функции</h3>
+		<div style="display: grid; grid-template-columns: 1fr 1fr; align-items: baseline;">
+			<label for="new-event-function-name">Функция:</label>
+			<select id="new-event-function-name" style="width: 100%; margin: 6px 0 12px;"></select>
+			<label for="new-event-time">Время [сек.]:</label>
+			<input type="number" id="new-event-time" autocomplete="off" style="margin: 6px 0 12px;" />
+		</div>
+		<div style="display: flex; justify-content: flex-end; gap: 8px;">
+			<button type="button" onclick="closeNewEventPanel()">Закрыть</button>
+			<button type="submit" onclick="confirmNewEvent()">Добавить</button>
+		</div>
+	</div>
+	<div id="add-property-modal" class="add-property-modal" aria-hidden="true">
+		<form id="add-property-form" class="add-property-window" aria-modal="true" aria-labelledby="add-property-title">
+			<div class="add-property-titlebar">
+				<strong id="add-property-title">Добавить анимируемое свойство</strong>
+			</div>
+			<label for="new-property-name">Имя свойства Unity</label>
+			<input type="text" id="new-property-name" autocomplete="off" required />
+			<label for="new-property-type">Тип компонента Unity</label>
+			<input type="text" id="new-property-type" autocomplete="off" required />
+			<div class="add-property-actions">
+				<button type="button" id="add-property-cancel">Отмена</button>
+				<button type="submit">Создать</button>
+			</div>
+		</form>
+	</div>
+	<div id="curve-editor-modal" class="curve-editor-modal" aria-hidden="true">
+		<div class="curve-editor-window" role="dialog" aria-modal="true" aria-labelledby="curve-editor-title">
+			<div class="curve-editor-titlebar">
+				<strong id="curve-editor-title">AnimationCurve</strong>
+				<button type="button" id="curve-editor-close">×</button>
+			</div>
+			<div class="curve-editor-content">
+				<div class="curve-canvas-wrap"><canvas id="curve-editor-canvas" width="800" height="420"></canvas></div>
+				<aside class="curve-inspector">
+					<h3>Выбранная точка</h3>
+					<label>Время <input type="number" id="curve-key-time" step="0.001" disabled></label>
+					<label>Значение <input type="number" id="curve-key-value" step="0.001" disabled></label>
+					<label>Связь рычагов
+						<select id="curve-key-mode" disabled>
+							<option value="">- -</option>
+							<option value="auto">Clamped Auto / Auto</option>
+							<option value="free-smooth">Free Smooth</option>
+							<option value="flat">Flat</option>
+							<option value="broken">Broken</option>
+						</select>
+					</label>
+					<label>Левый рычаг
+						<select id="curve-key-in-mode" disabled>
+							<option value="">- -</option>
+							<option value="free">Free</option>
+							<option value="linear">Linear</option>
+							<option value="constant">Constant</option>
+							<option value="weighted">Weighted</option>
+						</select>
+					</label>
+					<label>Правый рычаг
+						<select id="curve-key-out-mode" disabled>
+							<option value="">- -</option>
+							<option value="free">Free</option>
+							<option value="linear">Linear</option>
+							<option value="constant">Constant</option>
+							<option value="weighted">Weighted</option>
+						</select>
+					</label>
+					<label>Оба рычага
+						<select id="curve-key-both-mode" disabled>
+							<option value="">- -</option>
+							<option value="free">Free</option>
+							<option value="linear">Linear</option>
+							<option value="constant">Constant</option>
+							<option value="weighted">Weighted</option>
+						</select>
+					</label>
+					<button type="button" id="curve-delete-key" disabled>Удалить</button>
+				</aside>
+			</div>
+		</div>
+	</div>
+	<div class="event-inspector" id="event-inspector" style="display: none;">
+		<h3>Event Details</h3>
+		<div id="event-details-content"></div>
+	</div>
+
+	<script src="config.js"></script>
+	<script src="animator.js"></script>
+	<script src="animator-events.js"></script>
+	<script src="animator-curve-editor.js"></script>
+	<script src="animator-tools.js"></script>
+	<script src="render.js"></script>
+	<script src="hero.js"></script>
+	<script src="animation-scene-binding.js"></script>
+	<script src="tooltip.js"></script>
+	<script src="clip-loader.js"></script>
+	<script src="mobile/mobile.js"></script>
+</body>
+
+</html>
