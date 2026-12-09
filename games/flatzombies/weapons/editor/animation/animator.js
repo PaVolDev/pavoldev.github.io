@@ -705,16 +705,22 @@ function setTimelineEventsMode(enabled) {
 }
 
 // Индексы всегда относятся к исходному events: фильтр и группировка не меняют данные.
+// Сортировка выполняется только на уровне групп: исходный массив events не трогаем,
+// чтобы не сломать selectedEventIndexes и data-original-index инспектора.
 function getEventFunctionTracks() {
 	const groups = new Map();
 	const search = currentTimelineSearchText.trim().toLowerCase();
 	(animationData.events || []).forEach((event, index) => {
 		const name = event.functionName || "";
-		if (search && !name.toLowerCase().includes(search)) return;
+		// Поиск ведётся по отображаемому имени (displayName), functionName остаётся внутренним ключом группы.
+		if (search && !getEventDisplayName(name).toLowerCase().includes(search)) return;
 		if (!groups.has(name)) groups.set(name, { name, entries: [] });
 		groups.get(name).entries.push({ event, index });
 	});
-	return Array.from(groups.values());
+	// Список функций и дорожки сортируются по отображаемому имени (displayName).
+	return Array.from(groups.values()).sort((a, b) =>
+		getEventDisplayName(a.name).localeCompare(getEventDisplayName(b.name))
+	);
 }
 
 function renderEventFunctionList() {
@@ -725,10 +731,12 @@ function renderEventFunctionList() {
 	groups.forEach(group => {
 		const li = document.createElement("li");
 		li.dataset.functionName = group.name;
+		const meta = findEventFunctionMeta(group.name); // метаинформация функции события из eventFunctionsMetaData
+		if (meta && meta.comment) li.dataset.tooltip = meta.comment;
 		li.classList.toggle("selected", group.name === selectedEventFunctionName);
 		const nameEl = document.createElement("span");
 		nameEl.className = "property-name";
-		nameEl.textContent = group.name || "(Без имени)";
+		nameEl.textContent = getEventDisplayName(group.name) || "(Без имени)";
 		li.title = `${nameEl.textContent} — вызовов: ${group.entries.length}`;
 		li.appendChild(nameEl);
 		li.addEventListener("click", () => {
@@ -744,9 +752,32 @@ function renderEventFunctionTracks() {
 		const row = document.createElement("div");
 		row.className = "track-row event-function-row";
 		row.dataset.functionName = group.name;
+		appendEventMarkerLines(row, group); // Линии рисуем до маркеров, чтобы маркеры были поверх линий.
 		appendEventMarkers(row, group.entries);
 		tracksEl.appendChild(row);
 	});
+}
+
+// Рисует горизонтальные линии между парами ключевых кадров функции с ключом drawLine в eventFunctionsMetaData.
+// Метки сортируются по времени и берутся парами: 2 метки — одна линия, 3 — одна линия (третья игнорируется),
+// 4 — две отдельные независимые линии и т.д.
+function appendEventMarkerLines(row, group) {
+	const meta = findEventFunctionMeta(group.name); // Метаинформация функции события из конфигурации.
+	if (!meta || meta.drawLine !== true) return;
+
+	const times = Array.from(new Set(group.entries.map(entry => snapTimeToFrame(Number(entry.event.time) || 0))))
+		.sort((a, b) => a - b); // Уникальные временные метки функции, отсортированные по возрастанию.
+
+	for (let i = 0; i + 1 < times.length; i += 2) {
+		const leftPx = timeToPx(times[i]); // Позиция начала линии в пикселях.
+		const widthPx = timeToPx(times[i + 1]) - leftPx; // Длина линии между метками пары в пикселях.
+		const line = document.createElement("div"); // DOM-элемент горизонтальной линии между парой меток.
+		line.className = "event-marker-line";
+		line.style.left = `${leftPx}px`;
+		line.style.width = `${widthPx}px`;
+		line.title = `${times[i].toFixed(3)}s → ${times[i + 1].toFixed(3)}s`;
+		row.appendChild(line);
+	}
 }
 
 // Рендер списка свойств ( треков)
@@ -994,7 +1025,7 @@ function appendEventMarkers(container, entries) {
 		marker.dataset.time = time;
 		const indexes = eventsInFrame.map(entry => entry.index);
 		marker.dataset.eventIndexes = indexes.join(",");
-		marker.title = `Кадр: ${Math.round(time * getTimelineFrameRate())} • ${time.toFixed(3)}s\n${eventsInFrame.map(entry => entry.event.functionName || "(Без имени)").join(", ")}`;
+		marker.title = `Кадр: ${Math.round(time * getTimelineFrameRate())} • ${time.toFixed(3)}s\n${eventsInFrame.map(entry => getEventDisplayName(entry.event.functionName) || "(Без имени)").join(", ")}`;
 		marker.classList.toggle("selected", indexes.some(index => selectedEventIndexes.includes(index)));
 		marker.addEventListener("mousedown", e => {
 			if (e.button !== 0) return;
@@ -2204,6 +2235,12 @@ function initializeFromJson() {
 	animationData.curves = Array.isArray(animationData.curves) ? animationData.curves : [];
 	animationData.events = Array.isArray(animationData.events) ? animationData.events : [];
 	animationData.newObjects = Array.isArray(animationData.newObjects) ? animationData.newObjects : [];
+	// Однократная сортировка events при загрузке: выделение и буфер обмена ещё пусты,
+	// поэтому перестановка индексов безопасна. Порядок: displayName по алфавиту, затем время.
+	animationData.events.sort((a, b) => {
+		const nameCompare = getEventDisplayName(a.functionName).localeCompare(getEventDisplayName(b.functionName)); // сравнение отображаемых имён
+		return nameCompare !== 0 ? nameCompare : (Number(a.time) || 0) - (Number(b.time) || 0);
+	});
 	sourceAnimationCurves = Array.isArray(sourceAnimationCurves) && sourceAnimationCurves.length > 0
 		? sourceAnimationCurves
 		: animationData.curves.map(curve => curve instanceof AnimationCurve ? curve : new AnimationCurve(curve));
