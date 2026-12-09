@@ -192,7 +192,7 @@ function openCurveEditor(curve) {
 	}
 	selectedCurveKeyIndex = -1;
 	selectedCurveKeyIndexes = [];
-	curveEditorTitle.textContent = `AnimationCurve — ${curve.path}.${curve.propertyName}`;
+	curveEditorTitle.textContent = `${curve.path}.${curve.propertyName}`;
 	curveEditorModal.classList.add("visible"); curveEditorModal.setAttribute("aria-hidden", "false");
 	fitCurveEditorViewToKeys();
 	updateCurveKeyInspector(); drawCurveEditor();
@@ -323,6 +323,40 @@ curveEditorCanvas?.addEventListener("wheel", event => {
 	}
 	curveEditorView.offsetX = mouse.x - fixed.time * curveEditorView.scaleX; curveEditorView.offsetY = mouse.y + fixed.value * curveEditorView.scaleY; drawCurveEditor();
 }, { passive: false });
+
+let curveEditorPinch = null; // Состояние масштабирования двумя пальцами.
+
+// Возвращает центр и расстояние между двумя первыми касаниями.
+function getCurveTouchesInfo(touches) {
+	const dx = touches[1].clientX - touches[0].clientX; // Разница касаний по X.
+	const dy = touches[1].clientY - touches[0].clientY; // Разница касаний по Y.
+	return { clientX: (touches[0].clientX + touches[1].clientX) / 2, clientY: (touches[0].clientY + touches[1].clientY) / 2, distance: Math.max(1, Math.hypot(dx, dy)) };
+}
+
+curveEditorCanvas?.addEventListener("touchstart", event => {
+	if (event.touches.length !== 2) return;
+	event.preventDefault();
+	curveEditorDrag = null; // Отменяем drag, пока идёт pinch.
+	const info = getCurveTouchesInfo(event.touches); // Данные начальных касаний.
+	curveEditorPinch = { distance: info.distance, scaleX: curveEditorView.scaleX, scaleY: curveEditorView.scaleY, fixed: canvasToCurve(getCurveCanvasMousePosition(info).x, getCurveCanvasMousePosition(info).y) };
+}, { passive: false });
+
+curveEditorCanvas?.addEventListener("touchmove", event => {
+	if (!curveEditorPinch || event.touches.length !== 2) return;
+	event.preventDefault();
+	const info = getCurveTouchesInfo(event.touches); // Текущие данные касаний.
+	const center = getCurveCanvasMousePosition(info); // Центр касаний на Canvas.
+	const factor = info.distance / curveEditorPinch.distance; // Коэффициент масштаба относительно начала жеста.
+	curveEditorView.scaleX = curveEditorPinch.scaleX * factor;
+	curveEditorView.scaleY = curveEditorPinch.scaleY * factor;
+	curveEditorView.offsetX = center.x - curveEditorPinch.fixed.time * curveEditorView.scaleX;
+	curveEditorView.offsetY = center.y + curveEditorPinch.fixed.value * curveEditorView.scaleY;
+	drawCurveEditor();
+}, { passive: false });
+
+const endCurvePinch = event => { if (curveEditorPinch && event.touches.length < 2) curveEditorPinch = null; }; // Завершает pinch-жест.
+curveEditorCanvas?.addEventListener("touchend", endCurvePinch);
+curveEditorCanvas?.addEventListener("touchcancel", endCurvePinch);
 
 // Блокирует масштаб страницы Ctrl+колесом, пока курсор находится в Canvas редактора.
 window.addEventListener("wheel", event => {

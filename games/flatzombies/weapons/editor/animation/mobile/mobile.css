@@ -340,3 +340,40 @@ body.mobile {
 .curve-editor-content {
 	flex-direction: column;
 }
+
+/* Инспектор точки: ровная сетка из двух колонок */
+.curve-inspector {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 10px;
+	align-items: end;
+	box-sizing: border-box;
+}
+
+.curve-inspector h3,
+.curve-inspector p {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.curve-inspector label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	min-width: 0;
+}
+
+.curve-inspector input,
+.curve-inspector select,
+.curve-inspector button {
+	box-sizing: border-box;
+	margin: 0;
+	height: 36px;
+	min-width: 0;
+}
+
+/* Кнопка "Удалить" занимает всю строку */
+.curve-inspector button {
+	grid-column: 1 / -1;
+}
