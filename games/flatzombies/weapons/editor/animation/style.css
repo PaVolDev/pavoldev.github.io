@@ -541,7 +541,7 @@ input[type="range"].mixed-value {
 	bottom: 0;
 	width: 2px;
 	background: red;
-	z-index: 100;
+	z-index: 999;
 	pointer-events: none;
 	transform: translateX(-1px);
 }
