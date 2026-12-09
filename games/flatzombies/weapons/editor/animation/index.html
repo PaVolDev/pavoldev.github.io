@@ -5,6 +5,26 @@
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>Animation Editor for Unity Engine</title>
+	<script>
+		// Автопереход на мобильную версию: выполняется до загрузки остальных скриптов и клипа из localStorage
+		(function () {
+			const params = new URLSearchParams(location.search); // параметры адресной строки
+			if (params.get('desktop') === '1') {
+				sessionStorage.setItem('forceDesktop', '1'); // пользователь явно выбрал десктопную версию
+			}
+			if (params.get('mobile') === '1') {
+				sessionStorage.removeItem('forceDesktop');
+			}
+			if (sessionStorage.getItem('forceDesktop') === '1') {
+				return;
+			}
+			const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent); // мобильный User-Agent
+			const isTouchSmall = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820; // сенсорный экран малого размера
+			if (isMobileUA || isTouchSmall) {
+				location.replace('mobile/index.html' + location.search + location.hash);
+			}
+		})();
+	</script>
 	<link rel="stylesheet" href="style.css" />
 </head>
 
