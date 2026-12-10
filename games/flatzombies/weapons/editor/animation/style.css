@@ -684,29 +684,41 @@ input[type="range"].mixed-value {
 
 #hierarchy {
 	margin-left: 14px;
-	max-height: 370px;
 }
 
 #properties {
 	display: none;
 	margin-top: 0.5em;
-	overflow-y: scroll;
-	max-height: 440px;
+	flex: 1; /* Занимает всё оставшееся место инспектора под именем объекта */
+	min-height: 0; /* Разрешает сжиматься ниже высоты контента, иначе скролл не появится */
+	overflow-y: auto;
 	padding-right: 10px;
-	overflow-y: scroll;
 }
 
 .scene-info {
 	width: 100%;
+	height: 400px; /* Фиксированная высота: max-height не ограничивал auto-строку грида */
 	word-break: break-all;
 	display: grid;
 	grid-template-columns: 40% 55%;
+	grid-template-rows: minmax(0, 1fr); /* Строка не растёт выше контейнера, дочерние скроллятся */
 	margin-top: 10px;
 	gap: 10px;
 }
 
+/* Промежуточная обёртка инспектора: flex-колонка, чтобы #properties сжимался под высоту .scene-info */
+#sceneObjectInspector {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+
 .objectList {
+	height: 100%;
+	min-height: 0; /* Позволяет элементу сжиматься внутри строки грида */
 	overflow-x: hidden;
+	overflow-y: auto;
 	text-wrap-mode: nowrap;
 	padding: 0 8px;
 }
