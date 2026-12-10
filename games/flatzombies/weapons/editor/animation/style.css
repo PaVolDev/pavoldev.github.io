@@ -339,7 +339,7 @@ input[type="range"].mixed-value {
 }
 
 #property-list li:hover {
-
+	background: #000000;
 }
 
 #property-list li.selected {
@@ -609,8 +609,10 @@ input[type="range"].mixed-value {
 	transform: translateY(-50%);
 	background: #f00;
 	opacity: 0.6;
-	pointer-events: none; /* Линия не мешает кликам и перетаскиванию меток. */
-	z-index: 1; /* Под маркерами событий (z-index: 10). */
+	pointer-events: none;
+	/* Линия не мешает кликам и перетаскиванию меток. */
+	z-index: 1;
+	/* Под маркерами событий (z-index: 10). */
 }
 
 .event-inspector {
