@@ -2042,6 +2042,45 @@ window.addEventListener("keydown", e => {
 // Кнопка воспроизведения
 playBtn.addEventListener("click", togglePlayback);
 
+const EVENT_KEY_TIME_EPSILON = 0.002; // Максимальная дистанция в секундах, на которой время события притягивается к ближайшему ключу кривой.
+
+// Привязывает время событий к ближайшим ключам кривых, чтобы в Unity событие и ключ имели одинаковый time.
+// Для каждого события ищется ключ любой кривой на дистанции не больше maxDistance, и время события заменяется временем этого ключа.
+// Возвращает количество событий, у которых время было изменено.
+function alignEventTimesToCurveKeys(exportData, maxDistance = EVENT_KEY_TIME_EPSILON) {
+	if (!Array.isArray(exportData?.events) || !Array.isArray(exportData?.curves)) return 0;
+	const keyTimes = new Set(); // Уникальные времена ключей всех кривых.
+	exportData.curves.forEach(curve => {
+		(curve?.keys || []).forEach(key => {
+			const keyTime = Number(key?.time); // Время ключа кривой.
+			if (Number.isFinite(keyTime)) keyTimes.add(keyTime);
+		});
+	});
+	const sortedKeyTimes = Array.from(keyTimes).sort((a, b) => a - b); // Отсортированные времена ключей для поиска ближайшего значения.
+	if (sortedKeyTimes.length === 0) return 0;
+	let changedCount = 0; // Количество событий с изменённым временем.
+	exportData.events.forEach(event => {
+		const eventTime = Number(event?.time); // Исходное время события.
+		if (!Number.isFinite(eventTime)) return;
+		let nearestTime = null; // Ближайшее время ключа в пределах допустимой дистанции.
+		let nearestDistance = maxDistance; // Лучшая найденная дистанция до ключа.
+		for (const keyTime of sortedKeyTimes) {
+			if (keyTime < eventTime - maxDistance) continue;
+			if (keyTime > eventTime + maxDistance) break;
+			const distance = Math.abs(keyTime - eventTime); // Дистанция между событием и ключом.
+			if (distance <= nearestDistance) {
+				nearestDistance = distance;
+				nearestTime = keyTime;
+			}
+		}
+		if (nearestTime === null || nearestTime === eventTime) return;
+		console.log(`Событие "${event.functionName}": время ${eventTime} → ${nearestTime} (ключ кривой)`);
+		event.time = nearestTime;
+		changedCount++;
+	});
+	return changedCount;
+}
+
 // Собирает данные клипа для экспорта: общая логика для сохранения в файл и в редактор оружия
 function buildAnimationExportData() {
 	if (!animationData) {
@@ -2103,6 +2142,7 @@ function buildAnimationExportData() {
 		events: Array.isArray(events) ? events : [],
 		...(newObjects !== undefined ? { newObjects } : {})
 	};
+	alignEventTimesToCurveKeys(exportData); // Время события должно совпадать со временем ключа кривой, иначе Unity не найдёт ключ в кадре события
 	onSaveFile(exportData);
 	return exportData;
 }
