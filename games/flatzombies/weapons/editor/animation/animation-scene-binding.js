@@ -214,6 +214,7 @@
 		if (selectedObjectControlRefs.angleSlider) {
 			selectedObjectControlRefs.angleSlider.value = `${Math.round(numericAngle)}`;
 		}
+		window.refreshGlobalAngleField?.(); // Глобальный угол зависит от родителей, пересчитываем его целиком.
 	}
 
 	function syncSelectedEnabledControl(nextValue) { // Синхронизирует чекбокс видимости рендера выбранного объекта.
@@ -509,6 +510,8 @@
 		if (typeof window.renderScene === 'function') {
 			window.renderScene();
 		}
+		// Углы родителей могли измениться: обновляем глобальный угол выбранного объекта даже если его собственные кривые не менялись.
+		if (sceneChanged) window.refreshGlobalAngleField?.();
 
 	}
 

@@ -136,7 +136,7 @@ body.mobile {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
-	gap: 4px;
+	gap: 0px;
 	padding: 3px 4px;
 	overflow-x: auto;
 	flex-shrink: 0;
@@ -151,6 +151,15 @@ body.mobile {
 	background: #727274;
 	color: var(--text, #ddd);
 	flex-shrink: 0;
+}
+
+/* Кнопки покадровой и поключевой навигации выделяются акцентным цветом */
+#play-btn,
+#prev-keyframe-btn,
+#next-keyframe-btn,
+#prev-frame-btn,
+#next-frame-btn {
+	background: var(--accent);
 }
 
 .m-controls-bar input[type="number"] {

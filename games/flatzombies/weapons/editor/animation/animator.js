@@ -331,6 +331,10 @@ let displayFrames = 0; // Будет вычислено из displaySeconds * fp
 const timelinePanel = document.getElementById("timeline-panel"); // Основная панель таймлайна, содержит все элементы управления
 const fpsInput = document.getElementById("fps-input"); // Поле ввода для установки FPS (кадров в секунду)
 const playBtn = document.getElementById("play-btn"); // Кнопка воспроизведения/паузы анимации
+const prevKeyframeBtn = document.getElementById("prev-keyframe-btn"); // Кнопка перехода к предыдущему ключевому кадру
+const nextKeyframeBtn = document.getElementById("next-keyframe-btn"); // Кнопка перехода к следующему ключевому кадру
+const prevFrameBtn = document.getElementById("prev-frame-btn"); // Кнопка шага на один кадр назад
+const nextFrameBtn = document.getElementById("next-frame-btn"); // Кнопка шага на один кадр вперёд
 const currentTimeEl = document.getElementById("current-time"); // Элемент отображения текущего времени и номера кадра
 const playheadEl = document.getElementById("playhead"); // Вертикальная линия (указатель) текущей позиции воспроизведения, указатель-курсор для таймлайна
 const propertyListEl = document.getElementById("property-list"); // Список свойств/треков для выбора
@@ -1858,7 +1862,7 @@ function togglePlayback() {
 	}
 
 	config.playing = !config.playing;
-	playBtn.textContent = config.playing ? "⏸️ Pause" : "▶️ Play";
+	playBtn.textContent = config.playing ? "⏸" : "▶";
 
 	if (config.playing) {
 		const playbackStartTimestamp = performance.now(); // время старта текущего цикла воспроизведения
@@ -2039,8 +2043,64 @@ window.addEventListener("keydown", e => {
 	deleteSelectedKeyframes();
 });
 
+// Останавливает воспроизведение перед ручной навигацией playhead по кадрам и ключам.
+function stopPlaybackForNavigation() {
+	if (config.playing) togglePlayback();
+}
+
+// Перемещает playhead на заданное количество кадров (отрицательное значение — назад).
+function stepPlayheadFrames(frameDelta) {
+	stopPlaybackForNavigation();
+	const currentFrame = Math.round(timeToFrame(config.currentTime)); // текущий кадр playhead
+	const nextFrame = Math.max(0, currentFrame + frameDelta); // целевой кадр без ухода в отрицательное время
+	config.currentTime = frameToTime(nextFrame);
+	updatePlayhead();
+}
+
+// Собирает уникальные времена ключевых кадров всех кривых клипа, отсортированные по возрастанию.
+function getSortedKeyframeTimes() {
+	const times = new Set(); // уникальные времена ключей без дубликатов
+	getFullAnimationCurves().forEach(curve => {
+		if (!Array.isArray(curve?.keys)) return;
+		curve.keys.forEach(key => {
+			const keyTime = Number(key.time); // время ключевого кадра
+			if (Number.isFinite(keyTime)) times.add(keyTime);
+		});
+	});
+	return [...times].sort((a, b) => a - b);
+}
+
+// Перемещает playhead к ближайшему ключевому кадру в заданном направлении (1 — вперёд, -1 — назад).
+function gotoAdjacentKeyframe(direction) {
+	stopPlaybackForNavigation();
+	const keyTimes = getSortedKeyframeTimes(); // отсортированные времена всех ключей клипа
+	if (keyTimes.length === 0) return;
+	const epsilon = 1e-6; // допуск сравнения времён, чтобы ключ на текущей позиции не выбирался повторно
+	const currentTime = Number(config.currentTime) || 0; // текущая позиция playhead в секундах
+	let targetTime = null; // время целевого ключа, null если дальше ключей нет
+	if (direction > 0) {
+		targetTime = keyTimes.find(time => time > currentTime + epsilon) ?? null;
+	} else {
+		for (let index = keyTimes.length - 1; index >= 0; index--) {
+			if (keyTimes[index] < currentTime - epsilon) {
+				targetTime = keyTimes[index];
+				break;
+			}
+		}
+	}
+	if (targetTime === null) return;
+	config.currentTime = targetTime;
+	updatePlayhead();
+}
+
 // Кнопка воспроизведения
 playBtn.addEventListener("click", togglePlayback);
+
+// Кнопки покадровой и поключевой навигации
+prevKeyframeBtn?.addEventListener("click", () => gotoAdjacentKeyframe(-1));
+nextKeyframeBtn?.addEventListener("click", () => gotoAdjacentKeyframe(1));
+prevFrameBtn?.addEventListener("click", () => stepPlayheadFrames(-1));
+nextFrameBtn?.addEventListener("click", () => stepPlayheadFrames(1));
 
 const EVENT_KEY_TIME_EPSILON = 0.002; // Максимальная дистанция в секундах, на которой время события притягивается к ближайшему ключу кривой.
 
@@ -2324,7 +2384,10 @@ const fileInput = document.getElementById("json-file-input"); // Скрытый 
 
 if (loadJsonBtn && fileInput) {
 	loadJsonBtn.addEventListener("click", () => fileInput.click());
+}
 
+// Обработчик выбора файла не зависит от кнопки: файл может открываться и через меню "Файл".
+if (fileInput) {
 	fileInput.addEventListener("change", e => {
 		const file = e.target.files[0];
 		if (file) {
@@ -2350,16 +2413,21 @@ function saveAnimationToWeaponEditor() {
 	window.showEditorToast?.("Клип сохранён. Откройте вкладку редактора оружия, чтобы применить его.");
 }
 
+// Возвращает список опций сохранения клипа: подпись и действие (используется меню сохранения и меню "Файл")
+function getSaveOptions() {
+	return [ // Пункты меню: подпись и действие
+		{ label: "Сохранить в оружие", action: saveAnimationToWeaponEditor },
+		{ label: "Сохранить в файлы...", action: () => saveAnimationJson((animationData.clipName || "animation") + "_edited.json") }
+	];
+}
+
 // Создаёт (при первом вызове) меню с опциями сохранения клипа
 function getSaveOptionsMenu() {
 	if (saveOptionsMenuEl) return saveOptionsMenuEl;
 	saveOptionsMenuEl = document.createElement("div"); // Контейнер меню опций сохранения
 	saveOptionsMenuEl.className = "timeline-context-menu";
 	saveOptionsMenuEl.style.display = "none";
-	const options = [ // Пункты меню: подпись и действие
-		{ label: "Сохранить в оружие", action: saveAnimationToWeaponEditor },
-		{ label: "Сохранить в файлы...", action: () => saveAnimationJson((animationData.clipName || "animation") + "_edited.json") }
-	];
+	const options = getSaveOptions(); // Пункты меню сохранения из общего списка опций
 	options.forEach(option => {
 		const button = document.createElement("button"); // Кнопка пункта меню сохранения
 		button.type = "button";

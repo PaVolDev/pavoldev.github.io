@@ -967,27 +967,231 @@ function showEditorToast(message) {
 }
 
 // --- Управление воспроизведением: скорость и зацикливание ---
-const undoBtn = document.getElementById("undo-btn"); // кнопка отмены последней правки
-const redoBtn = document.getElementById("redo-btn"); // кнопка повтора отменённой правки
-const playbackSpeedSelect = document.getElementById("playback-speed"); // выбор множителя скорости воспроизведения
-const loopPlaybackCheckbox = document.getElementById("loop-playback"); // переключатель зацикливания воспроизведения
+const undoBtn = document.getElementById("undo-btn"); // кнопка отмены последней правки (устаревшая, может отсутствовать)
+const redoBtn = document.getElementById("redo-btn"); // кнопка повтора отменённой правки (устаревшая, может отсутствовать)
+const playbackSpeedSelect = document.getElementById("playback-speed"); // выбор множителя скорости (устаревший, может отсутствовать)
+const loopPlaybackCheckbox = document.getElementById("loop-playback"); // переключатель зацикливания (устаревший, может отсутствовать)
 
-undoBtn?.addEventListener("click", undoHistory);
-redoBtn?.addEventListener("click", redoHistory);
-playbackSpeedSelect?.addEventListener("change", () => {
-	const speed = Number(playbackSpeedSelect.value); // выбранный множитель скорости
+// Применяет множитель скорости воспроизведения и перезапускает плеер при необходимости.
+function setPlaybackSpeed(value) {
+	const speed = Number(value); // выбранный множитель скорости
 	config.playbackSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1;
 	if (config.playing) {
 		// Перезапуск нужен, чтобы новая скорость применялась от текущей позиции.
 		togglePlayback();
 		togglePlayback();
 	}
-});
+}
+
+undoBtn?.addEventListener("click", undoHistory);
+redoBtn?.addEventListener("click", redoHistory);
+playbackSpeedSelect?.addEventListener("change", () => setPlaybackSpeed(playbackSpeedSelect.value));
 loopPlaybackCheckbox?.addEventListener("change", () => {
 	config.loopPlayback = loopPlaybackCheckbox.checked;
 });
 if (playbackSpeedSelect) config.playbackSpeed = Number(playbackSpeedSelect.value) || 1;
 if (loopPlaybackCheckbox) config.loopPlayback = loopPlaybackCheckbox.checked;
+
+// --- Выпадающие меню верхней панели ("Файл" и "Меню") ---
+const fileMenuBtn = document.getElementById("file-menu-btn"); // кнопка открытия меню "Файл"
+const editMenuBtn = document.getElementById("edit-menu-btn"); // кнопка открытия меню правок и настроек плеера
+const playbackSpeedOptions = [0.25, 0.5, 1, 1.5, 2]; // доступные множители скорости воспроизведения
+let fileMenuEl = null; // контейнер выпадающего меню "Файл"
+let editMenuEl = null; // контейнер выпадающего меню "Меню"
+let speedSubmenuEl = null; // подменю выбора скорости воспроизведения
+let loopMenuItemEl = null; // пункт-переключатель "Зациклить воспроизведение"
+let speedMenuItemEl = null; // пункт, открывающий подменю скорости
+let speedSubmenuHideTimer = null; // таймер отложенного скрытия подменю скорости
+
+// Создаёт кнопку-пункт выпадающего меню с подписью и действием.
+function createMenuButtonItem(label, action) {
+	const item = document.createElement("button"); // кнопка пункта меню
+	item.type = "button";
+	item.textContent = label;
+	item.addEventListener("click", () => {
+		hideTopMenus();
+		action();
+	});
+	return item;
+}
+
+// Размещает выпадающее меню под кнопкой с ограничением по краям экрана.
+function positionTopMenu(menu, anchorBtn) {
+	const rect = anchorBtn.getBoundingClientRect(); // позиция кнопки, открывшей меню
+	menu.style.display = "block";
+	const menuRect = menu.getBoundingClientRect(); // размеры меню для ограничения по краям экрана
+	menu.style.left = `${Math.max(4, Math.min(rect.left, window.innerWidth - menuRect.width - 8))}px`;
+	menu.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - menuRect.height - 8)}px`;
+}
+
+// Скрывает подменю скорости воспроизведения.
+function hideSpeedSubmenu() {
+	if (speedSubmenuEl) speedSubmenuEl.style.display = "none";
+}
+
+// Скрывает оба выпадающих меню верхней панели и подменю скорости.
+function hideTopMenus() {
+	if (fileMenuEl) fileMenuEl.style.display = "none";
+	if (editMenuEl) editMenuEl.style.display = "none";
+	hideSpeedSubmenu();
+}
+
+// Обновляет галочки и подписи пунктов меню "Меню" по текущему состоянию конфига.
+function refreshEditMenuState() {
+	if (loopMenuItemEl) {
+		const loopEnabled = config.loopPlayback !== false; // текущее состояние зацикливания
+		loopMenuItemEl.textContent = `${loopEnabled ? "✔" : "　"} Зациклить воспроизведение`;
+		loopMenuItemEl.classList.toggle("checked", loopEnabled);
+	}
+	if (speedMenuItemEl) {
+		speedMenuItemEl.textContent = `Скорость воспроизведения: ×${config.playbackSpeed} ▸`;
+	}
+	if (speedSubmenuEl) {
+		speedSubmenuEl.querySelectorAll("button").forEach(item => {
+			const isActive = Number(item.dataset.speed) === Number(config.playbackSpeed); // выбран ли этот множитель скорости
+			item.textContent = `${isActive ? "✔" : "　"} ×${item.dataset.speed}`;
+			item.classList.toggle("checked", isActive);
+		});
+	}
+}
+
+// Показывает подменю скорости рядом с пунктом "Скорость воспроизведения".
+function showSpeedSubmenu() {
+	if (!speedSubmenuEl || !speedMenuItemEl) return;
+	const rect = speedMenuItemEl.getBoundingClientRect(); // позиция пункта-родителя подменю
+	speedSubmenuEl.style.display = "block";
+	const subRect = speedSubmenuEl.getBoundingClientRect(); // размеры подменю для ограничения по краям экрана
+	const openToLeft = rect.right + subRect.width + 8 > window.innerWidth; // не помещается справа — открываем слева
+	speedSubmenuEl.style.left = `${Math.max(4, openToLeft ? rect.left - subRect.width - 4 : rect.right + 4)}px`;
+	speedSubmenuEl.style.top = `${Math.max(4, Math.min(rect.top - 4, window.innerHeight - subRect.height - 8))}px`;
+	refreshEditMenuState();
+}
+
+// Создаёт (при первом вызове) выпадающее меню "Файл": Открыть + опции сохранения из getSaveOptions().
+function getFileMenu() {
+	if (fileMenuEl) return fileMenuEl;
+	fileMenuEl = document.createElement("div"); // контейнер меню "Файл"
+	fileMenuEl.className = "timeline-context-menu top-menu";
+	fileMenuEl.style.display = "none";
+	fileMenuEl.appendChild(createMenuButtonItem("Открыть", () => {
+		const input = document.getElementById("json-file-input"); // скрытый input выбора файла анимации
+		input?.click();
+	}));
+	getSaveOptions().forEach(option => {
+		fileMenuEl.appendChild(createMenuButtonItem(option.label, option.action));
+	});
+	document.body.appendChild(fileMenuEl);
+	return fileMenuEl;
+}
+
+// Создаёт (при первом вызове) выпадающее меню "Меню": отмена/повтор, зацикливание и скорость.
+function getEditMenu() {
+	if (editMenuEl) return editMenuEl;
+	editMenuEl = document.createElement("div"); // контейнер меню "Меню"
+	editMenuEl.className = "timeline-context-menu top-menu";
+	editMenuEl.style.display = "none";
+	editMenuEl.appendChild(createMenuButtonItem("Отмена Ctrl+Z", undoHistory));
+	editMenuEl.appendChild(createMenuButtonItem("Повторить Ctrl+Y", redoHistory));
+
+	loopMenuItemEl = document.createElement("button"); // пункт-переключатель зацикливания воспроизведения
+	loopMenuItemEl.type = "button";
+	loopMenuItemEl.className = "menu-check-item";
+	loopMenuItemEl.addEventListener("click", () => {
+		config.loopPlayback = config.loopPlayback === false; // инвертируем текущее состояние зацикливания
+		if (loopPlaybackCheckbox) loopPlaybackCheckbox.checked = config.loopPlayback;
+		refreshEditMenuState();
+	});
+	editMenuEl.appendChild(loopMenuItemEl);
+
+	speedMenuItemEl = document.createElement("button"); // пункт, открывающий подменю скорости
+	speedMenuItemEl.type = "button";
+	speedMenuItemEl.className = "menu-submenu-item";
+	speedMenuItemEl.addEventListener("click", () => {
+		if (speedSubmenuEl && speedSubmenuEl.style.display !== "none") {
+			hideSpeedSubmenu(); // повторный клик (тап на мобильном) закрывает подменю
+			return;
+		}
+		showSpeedSubmenu();
+	});
+	// Наведение открывает подменю только на устройствах с мышью: на тач-экранах
+	// эмулируемый mouseenter иначе конфликтовал бы с кликом (открыл бы и сразу закрыл).
+	if (window.matchMedia("(hover: hover)").matches) {
+		speedMenuItemEl.addEventListener("mouseenter", showSpeedSubmenu); // на десктопе подменю открывается наведением
+	}
+	editMenuEl.appendChild(speedMenuItemEl);
+
+	speedSubmenuEl = document.createElement("div"); // контейнер подменю выбора скорости
+	speedSubmenuEl.className = "timeline-context-menu top-menu-speed-submenu";
+	speedSubmenuEl.style.display = "none";
+	playbackSpeedOptions.forEach(speedValue => {
+		const item = document.createElement("button"); // пункт выбора множителя скорости
+		item.type = "button";
+		item.className = "menu-check-item";
+		item.dataset.speed = String(speedValue);
+		item.addEventListener("click", () => {
+			setPlaybackSpeed(speedValue);
+			if (playbackSpeedSelect) playbackSpeedSelect.value = String(speedValue);
+			hideTopMenus();
+		});
+		speedSubmenuEl.appendChild(item);
+	});
+	document.body.appendChild(editMenuEl); // меню должно быть в DOM, иначе display:block не покажет его на экране
+	document.body.appendChild(speedSubmenuEl);
+
+	// Подменю остаётся открытым, пока курсор над пунктом-родителем или самим подменю.
+	const keepSubmenuAlive = () => {
+		clearTimeout(speedSubmenuHideTimer);
+	};
+	speedMenuItemEl.addEventListener("mouseenter", keepSubmenuAlive);
+	speedSubmenuEl.addEventListener("mouseenter", keepSubmenuAlive);
+	editMenuEl.addEventListener("mouseleave", () => {
+		clearTimeout(speedSubmenuHideTimer);
+		speedSubmenuHideTimer = setTimeout(hideSpeedSubmenu, 250);
+	});
+	speedSubmenuEl.addEventListener("mouseleave", () => {
+		clearTimeout(speedSubmenuHideTimer);
+		speedSubmenuHideTimer = setTimeout(hideSpeedSubmenu, 250);
+	});
+
+	refreshEditMenuState();
+	return editMenuEl;
+}
+
+// Переключает видимость выпадающего меню по клику на его кнопку.
+function toggleTopMenu(menu, anchorBtn) {
+	const wasVisible = menu.style.display !== "none"; // было ли меню открыто до клика
+	hideTopMenus();
+	if (wasVisible) return;
+	refreshEditMenuState(); // обновляем галочки ДО показа: размеры меню считаются уже с финальными подписями
+	positionTopMenu(menu, anchorBtn);
+}
+
+if (fileMenuBtn) {
+	fileMenuBtn.addEventListener("click", e => {
+		e.stopPropagation();
+		toggleTopMenu(getFileMenu(), fileMenuBtn);
+	});
+}
+if (editMenuBtn) {
+	editMenuBtn.addEventListener("click", e => {
+		e.stopPropagation();
+		toggleTopMenu(getEditMenu(), editMenuBtn);
+	});
+}
+
+// Клик вне меню и его кнопок закрывает выпадающие меню.
+// Слушаем на window в фазе всплытия: stopPropagation на самой кнопке больше не мешает логике,
+// а сторонние обработчики document не могут перехватить клик раньше закрытия.
+window.addEventListener("click", e => {
+	if (fileMenuEl?.contains(e.target) || editMenuEl?.contains(e.target) || speedSubmenuEl?.contains(e.target)) return;
+	if (fileMenuBtn?.contains(e.target) || editMenuBtn?.contains(e.target)) return;
+	hideTopMenus();
+});
+document.addEventListener("keydown", e => {
+	if (e.key === "Escape") hideTopMenus();
+});
+window.addEventListener("resize", hideTopMenus);
+window.addEventListener("blur", hideTopMenus);
 
 // Первичный снимок истории и фиксация последующих правок из сцены.
 recordHistory("Исходное состояние");

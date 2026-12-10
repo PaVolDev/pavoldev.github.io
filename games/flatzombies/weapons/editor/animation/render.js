@@ -832,6 +832,8 @@ const propertyInputs = {
 	posY: document.getElementById('propPosY'),
 	angle: document.getElementById('propAngle'),
 	angleSlider: document.getElementById('propAngleSlider'),
+	globalAngle: document.getElementById('propGlobalAngle'), // поле глобального (мирового) угла выбранного объекта
+	globalAngleSlider: document.getElementById('propGlobalAngleSlider'), // слайдер глобального угла выбранного объекта
 	sortingOrder: document.getElementById('propSortingOrder'),
 	pixelsPerUnit: document.getElementById('propPixelsPerUnit'),
 	pivotX: document.getElementById('propPivotX'),
@@ -912,6 +914,12 @@ function refreshInspectorFields() {
 	propertyInputs.angleSlider.classList.toggle('mixed-value', sharedAngle.mixed);
 	propertyInputs.angleSlider.value = sharedAngle.mixed ? 0 : Math.round(sharedAngle.value);
 	propertyInputs.angleSlider.disabled = objects.every(obj => !obj.canChangeLocalAngle);
+	const sharedGlobalAngle = getSharedSelectionValue(obj => normalizeAngleDegrees(getWorldAngle(obj.name))); // Общее значение глобального угла выбранных объектов в диапазоне (-180, 180].
+	setMixedInputValue(propertyInputs.globalAngle, sharedGlobalAngle, value => Math.round(value * 100) / 100);
+	propertyInputs.globalAngle.disabled = objects.every(obj => !obj.canChangeLocalAngle);
+	propertyInputs.globalAngleSlider?.classList.toggle('mixed-value', sharedGlobalAngle.mixed);
+	if (propertyInputs.globalAngleSlider) propertyInputs.globalAngleSlider.value = sharedGlobalAngle.mixed ? 0 : Math.round(sharedGlobalAngle.value);
+	if (propertyInputs.globalAngleSlider) propertyInputs.globalAngleSlider.disabled = objects.every(obj => !obj.canChangeLocalAngle);
 	setMixedInputValue(propertyInputs.sortingOrder, getSharedSelectionValue(obj => obj.sortingOrder || 0));
 	setMixedInputValue(propertyInputs.pixelsPerUnit, getSharedSelectionValue(obj => obj.pixelPerUnit || 100));
 	setMixedInputValue(propertyInputs.pivotX, getSharedSelectionValue(obj => obj.pivotPoint?.x || 0));
@@ -984,6 +992,44 @@ function renderComponentProperties(sceneObj) {
 	});
 }
 
+// Нормализует угол к диапазону (-180, 180] градусов для полей инспектора.
+function normalizeAngleDegrees(angle) {
+	let normalized = angle % 360; // остаток от полного оборота
+	if (normalized > 180) normalized -= 360;
+	if (normalized <= -180) normalized += 360;
+	return normalized;
+}
+
+// Обновляет поле и слайдер Global Angle инспектора по текущему выбору объектов.
+function refreshGlobalAngleField(forceUpdate = false) {
+	if (!propertyInputs.globalAngle) return;
+	const shared = getSharedSelectionValue(obj => normalizeAngleDegrees(getWorldAngle(obj.name))); // Общее нормализованное значение глобального угла.
+	if (propertyInputs.globalAngleSlider && document.activeElement !== propertyInputs.globalAngleSlider) { // Не трогаем слайдер, который двигает пользователь.
+		propertyInputs.globalAngleSlider.classList.toggle('mixed-value', shared.mixed);
+		propertyInputs.globalAngleSlider.value = shared.mixed ? 0 : Math.round(shared.value);
+	}
+	if (!forceUpdate && document.activeElement === propertyInputs.globalAngle) return; // Не перезаписываем поле, которое редактирует пользователь.
+	propertyInputs.globalAngle.classList.toggle('mixed-value', shared.mixed);
+	propertyInputs.globalAngle.placeholder = shared.mixed ? '--' : '';
+	propertyInputs.globalAngle.value = shared.mixed ? '' : Math.round(shared.value * 100) / 100;
+}
+
+// Применяет глобальный угол ко всем выбранным объектам: конвертирует в локальный и записывает ключи анимации.
+function applyGlobalAngleToSelection(nextGlobalAngle) {
+	applyInspectorValueToSelection(obj => {
+		const parentWorldAngle = getWorldAngle(obj.parent); // Глобальный угол родительской цепочки.
+		const nextLocalAngle = normalizeAngleDegrees(nextGlobalAngle - parentWorldAngle); // Локальный угол, дающий заданный глобальный.
+		obj.localAngle = nextLocalAngle;
+		return nextLocalAngle;
+	}, 'localAngle', 'canChangeLocalAngle');
+	const sharedLocalAngle = getSharedSelectionValue(obj => Number(obj.localAngle) || 0); // Общее локальное значение после пересчёта.
+	setMixedInputValue(propertyInputs.angle, sharedLocalAngle);
+	propertyInputs.angleSlider.classList.toggle('mixed-value', sharedLocalAngle.mixed);
+	propertyInputs.angleSlider.value = sharedLocalAngle.mixed ? 0 : Math.round(sharedLocalAngle.value);
+	clearMixedValueState(propertyInputs.globalAngle);
+	clearMixedValueState(propertyInputs.globalAngleSlider);
+}
+
 // Настройка обработчиков событий один раз
 let objectId = -1;
 
@@ -1022,6 +1068,7 @@ propertyInputs.angle.addEventListener('input', () => {
 	propertyInputs.angleSlider.value = nextValue;
 	clearMixedValueState(propertyInputs.angle);
 	clearMixedValueState(propertyInputs.angleSlider);
+	refreshGlobalAngleField();
 });
 propertyInputs.angleSlider.addEventListener('input', () => {
 	const nextValue = Math.round(parseFloat(propertyInputs.angleSlider.value)); // Новое значение угла из слайдера инспектора.
@@ -1030,6 +1077,22 @@ propertyInputs.angleSlider.addEventListener('input', () => {
 	propertyInputs.angle.value = nextValue;
 	clearMixedValueState(propertyInputs.angle);
 	clearMixedValueState(propertyInputs.angleSlider);
+	refreshGlobalAngleField();
+});
+propertyInputs.globalAngle?.addEventListener('input', () => { // Переводит введённый глобальный угол в локальный и записывает его в объект и анимацию.
+	const nextGlobalAngle = parseFloat(propertyInputs.globalAngle.value); // Новое значение глобального угла из поля инспектора.
+	if (!Number.isFinite(nextGlobalAngle)) return;
+	applyGlobalAngleToSelection(nextGlobalAngle);
+	refreshGlobalAngleField(); // Обновляем слайдер, числовое поле остаётся нетронутым пока в фокусе.
+});
+propertyInputs.globalAngle?.addEventListener('change', () => { // Нормализует введённое число после завершения редактирования (blur/Enter).
+	refreshGlobalAngleField(true);
+});
+propertyInputs.globalAngleSlider?.addEventListener('input', () => { // Переводит глобальный угол из слайдера в локальный и записывает его в объект и анимацию.
+	const nextGlobalAngle = Math.round(parseFloat(propertyInputs.globalAngleSlider.value)); // Новое значение глобального угла из слайдера инспектора.
+	if (!Number.isFinite(nextGlobalAngle)) return;
+	applyGlobalAngleToSelection(nextGlobalAngle);
+	propertyInputs.globalAngle.value = nextGlobalAngle;
 });
 propertyInputs.sortingOrder.addEventListener('input', () => {
 	const nextValue = parseInt(propertyInputs.sortingOrder.value); // Новое значение порядка сортировки.
@@ -1654,6 +1717,7 @@ window.renderComponentProperties = renderComponentProperties;
 window.updateImageCache = updateImageCache;
 window.getSelectedObjects = getSelectedObjects;
 window.refreshInspectorFields = refreshInspectorFields;
+window.refreshGlobalAngleField = refreshGlobalAngleField;
 window.SceneObject = SceneObject;
 
 refreshHierarchy();

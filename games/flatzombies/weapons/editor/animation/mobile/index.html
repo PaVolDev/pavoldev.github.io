@@ -46,6 +46,13 @@
 								<input type="number" min="-180" max="180" step="0.01" id="propAngle" class="animate">
 							</div>
 						</div>
+						<div>
+							<label for="propGlobalAngle">Global Angle:</label>
+							<div style="display: grid; grid-template-columns: 60% 35%; justify-content: space-between; align-items: center;">
+								<input type="range" min="-180" max="180" step="1" id="propGlobalAngleSlider">
+								<input type="number" step="0.01" id="propGlobalAngle" class="animate">
+							</div>
+						</div>
 						<div style="display: grid; grid-template-columns: 20% 30% 20% 30%; align-items: center;">
 							<label for="propSortingOrder" style="text-align: center;">Sort:</label>
 							<input type="number" id="propSortingOrder" step="1">
@@ -86,24 +93,18 @@
 		<!-- 3. Свойства и таймлайн -->
 		<section class="m-row m-bottom" id="m-bottom">
 			<div class="m-controls-bar">
-				<button id="load-json-btn">📁</button>
-				<button id="save-json-btn">💾</button>
-				<button id="play-btn">▶️</button>
-				<button id="undo-btn" disabled>↩</button>
-				<button id="redo-btn" disabled>↪</button>
+				<button id="file-menu-btn">☰ Файл</button>
+				<button id="edit-menu-btn">☰ Меню</button>
+				<button type="button" id="prev-keyframe-btn" aria-label="Предыдущий ключевой кадр">⏮</button>
+				<button type="button" id="prev-frame-btn" aria-label="Назад на один кадр">↤</button>
+				<button id="play-btn">▶</button>
+				<button type="button" id="next-frame-btn" aria-label="Вперёд на один кадр">⇥</button>
+				<button type="button" id="next-keyframe-btn" aria-label="Следующий ключевой кадр">⏭</button>
 				<button type="button" id="toggle-events-mode" aria-pressed="false" aria-controls="property-list tracks events-track">Событ.</button>
 				<button type="button" id="toggle-selection-filter" aria-pressed="false">🎯</button>
 				<button type="button" id="toggle-bone-render" aria-pressed="false">🦴</button>
 				<img onclick="addNewEvent()" src="images/add.png" width="24" height="24" alt="+">
 				<label>FPS <input type="number" id="fps-input" min="1" max="120" value="30" /></label>
-				<label>×<select id="playback-speed">
-						<option value="0.25">0.25</option>
-						<option value="0.5">0.5</option>
-						<option value="1" selected>1</option>
-						<option value="1.5">1.5</option>
-						<option value="2">2</option>
-					</select></label>
-				<label class="loop-label"><input type="checkbox" id="loop-playback" checked>⟳</label>
 				<input class="timeline-search editor" type="text" id="timeline-search" placeholder="Поиск">
 				<span id="current-time">Frame: 0 • Time: 0.00s</span>
 			</div>

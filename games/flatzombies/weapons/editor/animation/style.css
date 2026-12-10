@@ -350,7 +350,7 @@ input[type="range"].mixed-value {
 
 
 .timeline-controls {
-	height: 30px;
+	height: 34px;
 	flex-shrink: 0;
 	background: #252526;
 	padding: 0 10px;
@@ -376,13 +376,11 @@ input[type="range"].mixed-value {
 }
 
 .timeline-controls button {
-	padding: 2px 8px;
 	background: #3E77B8;
 	color: var(--text);
 	border: none;
 	border-radius: 3px;
 	cursor: pointer;
-	font-size: 12px;
 }
 
 .timeline-controls button:hover {
@@ -448,7 +446,7 @@ input[type="range"].mixed-value {
 .master-track,
 .events-track {
 	width: 100%;
-	height: 30px;
+	height: 28px;
 	border-bottom: 1px solid #3c3c3c;
 	position: relative;
 	background: #252526;
@@ -851,6 +849,15 @@ button:hover {
 	opacity: 0.95;
 }
 
+/* Кнопки покадровой и поключевой навигации выделяются акцентным цветом */
+#play-btn,
+#prev-keyframe-btn,
+#next-keyframe-btn,
+#prev-frame-btn,
+#next-frame-btn {
+	width: 40px;
+}
+
 .curve-editor-modal {
 	display: none;
 	position: fixed;
@@ -1058,6 +1065,22 @@ button:hover {
 
 .timeline-context-menu-separator.separator-disabled {
 	color: #666;
+}
+
+/* Выпадающие меню верхней панели ("Файл", "Меню") и подменю скорости */
+.top-menu,
+.top-menu-speed-submenu {
+	min-width: 200px;
+}
+
+/* Активный пункт-переключатель (галочка) в выпадающем меню */
+.timeline-context-menu button.menu-check-item.checked {
+	color: #7ec8ff;
+}
+
+/* Пункт, открывающий вложенное подменю */
+.timeline-context-menu button.menu-submenu-item {
+	white-space: nowrap;
 }
 
 /* Всплывающие уведомления редактора */
