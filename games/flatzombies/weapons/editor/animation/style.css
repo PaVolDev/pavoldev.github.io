@@ -757,6 +757,30 @@ ul {
 	font-weight: bold;
 }
 
+/* Квадратная кнопка-справка с описанием объекта (data-tooltip) справа от имени в иерархии */
+#hierarchy .objectCommentButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	margin-left: 24px;
+	border-radius: 3px;
+	background: #474747;
+	color: #ffffff;
+	font-size: 10px;
+	line-height: 1;
+	cursor: help;
+	user-select: none;
+	vertical-align: middle;
+}
+
+#hierarchy .objectCommentButton:hover {
+	background: #d0e4ff;
+	border-color: #5a8fd6;
+	color: #1a4f9c;
+}
+
 
 .event-detail-item {
 	margin-bottom: 1em;

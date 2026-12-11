@@ -18,7 +18,8 @@ class SceneObject {
 		canChangePivot = true, // Можно ли менять точку вращения
 		canChangeLocalAngle = true, // Можно ли менять угол
 		canMove = true, // Можно ли двигать объект мышью и менять у него раположение
-		componentProperties = []
+		componentProperties = [],
+		comment = ""
 	) {
 		this.name = name;
 		this.parent = parent;
@@ -34,6 +35,7 @@ class SceneObject {
 		this.canChangeLocalAngle = canChangeLocalAngle;
 		this.canMove = canMove;
 		this.componentProperties = componentProperties;
+		this.comment = comment;
 	}
 }
 
@@ -773,6 +775,14 @@ function buildHierarchyUL(nodes) {
 		span.addEventListener('click', event => selectObject(node, event.ctrlKey || event.metaKey));// Ctrl+клик добавляет/убирает объект из множественного выбора
 		// Добавляем span в li
 		li.appendChild(span);
+		if (node.comment) {
+			const commentButton = document.createElement('span');// Квадратная кнопка просмотра описания объекта
+			commentButton.className = "objectCommentButton";
+			commentButton.textContent = "?";
+			commentButton.setAttribute('data-tooltip', node.comment);// Описание показывается через tooltip.js
+			commentButton.addEventListener('click', event => event.stopPropagation());// Клик по справке не должен выбирать объект
+			li.appendChild(commentButton);
+		}
 		if (selectedObjects.some(item => item.name === node.name)) {
 			span.classList.add('selected'); // Выделяем только имя объекта, без наследования вложенными элементами.
 		}

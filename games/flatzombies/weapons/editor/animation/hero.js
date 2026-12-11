@@ -114,8 +114,9 @@ tiltedRender.pivotPoint = { x: 0.2, y: 0.4 };
 tiltedRender.enabled = true;
 tiltedRender.isActive = false;
 tiltedRender.canChangePivot = false;
-tiltedRender.canChangeLocalAngle = true;
+tiltedRender.canChangeLocalAngle = false;
 tiltedRender.canMove = false;
+tiltedRender.comment = "Дополнительная кисть под наклоном,<br>чтобы показать кисть под наклоном для ружья"
 scene.addObject(tiltedRender);
 
 
