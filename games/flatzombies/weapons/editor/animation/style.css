@@ -212,6 +212,8 @@ input.editor:focus {
 	grid-template-columns: 200px 1fr;
 	grid-template-rows: 1fr;
 	overflow-x: hidden;
+	/* clip не создаёт scroll-контейнер, поэтому sticky у полосы прокрутки работает относительно окна */
+	overflow-x: clip;
 	padding-bottom: 10em;
 }
 
@@ -301,12 +303,54 @@ input[type="range"].mixed-value {
 	position: relative;
 	min-height: 0;
 	margin-left: 1em;
+	display: flex;
+	flex-direction: column;
 }
 
 .timeline-scroller {
 	height: 100%;
 	display: flex;
 	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+}
+
+/* Горизонтальная полоса прокрутки внизу таймлайна: показывается из JS, когда кадры не помещаются по ширине.
+   Фиксируется у нижнего края окна, координаты left/width выставляет updateTimelineScrollbar() */
+.timeline-hscroll {
+	display: none;
+	position: fixed;
+	bottom: 0;
+	overflow-x: scroll;
+	overflow-y: hidden;
+	background: #252526;
+	scrollbar-color: var(--accent) var(--panel);
+	scrollbar-width: inherit;
+	z-index: 160;
+}
+
+.timeline-hscroll:hover {
+	scrollbar-color: #555;
+}
+
+.timeline-hscroll.visible {
+	display: block;
+}
+
+.timeline-hscroll-content {
+	height: 1px;
+}
+
+.timeline-hscroll::-webkit-scrollbar {
+	height: 12px;
+}
+
+
+/* Пока полоса прокрутки видна, увеличиваем высоту панели через отступ у списка свойств:
+   строка грида растёт, дорожкам хватает места, и под полосой остаётся зазор 8px,
+   чтобы она не перекрывала последний трек с ключевыми кадрами */
+.main-container.hscroll-active .properties-panel {
+	padding-bottom: 22px;
 }
 
 .properties-panel h3 {
@@ -539,7 +583,7 @@ input[type="range"].mixed-value {
 	bottom: 0;
 	width: 2px;
 	background: red;
-	z-index: 999;
+	z-index: 140;
 	pointer-events: none;
 	transform: translateX(-1px);
 }
@@ -689,19 +733,23 @@ input[type="range"].mixed-value {
 #properties {
 	display: none;
 	margin-top: 0.5em;
-	flex: 1; /* Занимает всё оставшееся место инспектора под именем объекта */
-	min-height: 0; /* Разрешает сжиматься ниже высоты контента, иначе скролл не появится */
+	flex: 1;
+	/* Занимает всё оставшееся место инспектора под именем объекта */
+	min-height: 0;
+	/* Разрешает сжиматься ниже высоты контента, иначе скролл не появится */
 	overflow-y: auto;
 	padding-right: 10px;
 }
 
 .scene-info {
 	width: 100%;
-	height: 400px; /* Фиксированная высота: max-height не ограничивал auto-строку грида */
+	height: 400px;
+	/* Фиксированная высота: max-height не ограничивал auto-строку грида */
 	word-break: break-all;
 	display: grid;
 	grid-template-columns: 40% 55%;
-	grid-template-rows: minmax(0, 1fr); /* Строка не растёт выше контейнера, дочерние скроллятся */
+	grid-template-rows: minmax(0, 1fr);
+	/* Строка не растёт выше контейнера, дочерние скроллятся */
 	margin-top: 10px;
 	gap: 10px;
 }
@@ -716,7 +764,8 @@ input[type="range"].mixed-value {
 
 .objectList {
 	height: 100%;
-	min-height: 0; /* Позволяет элементу сжиматься внутри строки грида */
+	min-height: 0;
+	/* Позволяет элементу сжиматься внутри строки грида */
 	overflow-x: hidden;
 	overflow-y: auto;
 	text-wrap-mode: nowrap;
