@@ -5,8 +5,8 @@
     "weapon.caliber": "5.56x45",
     "storeInfo.nameFull": "M16A1",
     "storeInfo.magazineSize": "20",
-    "weapon.reloadScaleTime": "1.79",
-    "weapon.reloadBoltStop": false,
+    "weapon.reloadScaleTime": "0.85",
+    "weapon.reloadBoltStop": true,
     "weapon.addedGameObjects": "boltRender,background",
     "weapon.addedComponents": "boltRender.SpriteRenderer,background.SpriteRenderer",
     "weapon.boltRender.SpriteRenderer.sprite": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADsAAAAUCAYAAAAz30VQAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAO6ADAAQAAAABAAAAFAAAAABa/PHSAAAATUlEQVRYCe3SsREAIAzDQGB6bw131J5AEWU6+dlJ7hryzpDOn2ksVVtZZQEL+I0BiDVB2ToL4KgsALEmKFtnARyVBSDWBGXrLIDjKNkHdGMCv3Q/zMMAAAAASUVORK5CYII=",
@@ -78,7 +78,7 @@
     "weapon.gunFlash.Transform.localPosition": "(2.2, 0.23, 0)",
     "weapon.gunFlash.gameObject.SetActive": true,
     "weapon.gunFlash.Transform.localEulerAngles.z": 0,
-    "weapon.shotAnimations[0].animation": "LabelShotFire",
+    "weapon.shotAnimations[0].animation": "fire",
     "weapon.magazineMax": "20",
     "weapon.magazineStep": 0,
     "weapon.chamberAnimationStep": 1,
@@ -103,6 +103,6 @@
     "weapon.background.SpriteRenderer.sortingOrder": 16,
     "weapon.background.SpriteRenderer.sprite.pixelPerUnit": 165,
     "weapon.background.SpriteRenderer.sprite.pivotPoint": "(0.33, 0.38)",
-    "version": 9,
+    "version": 10,
     "targetVersion": 209
 }
