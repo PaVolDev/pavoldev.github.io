@@ -1978,17 +1978,16 @@ timelineHeaderEl.addEventListener("wheel", e => {
 		renderTracks();
 		updatePlayhead();
 	} else {
-		// Zoom
-		const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
-		const mouseX = e.clientX - timelinePanel.getBoundingClientRect().left;
-		const timeAtMouse = pxToTime(mouseX);
+		// Zoom с якорем под курсором: кадр под мышью остаётся примерно на месте
+		const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1; // множитель масштаба: колесо вниз — отдаление, вверх — приближение
+		const mouseX = e.clientX - timelineHeaderEl.getBoundingClientRect().left; // X курсора относительно начала шкалы (система координат timeToPx)
+		const timeAtMouse = pxToTime(mouseX); // время анимации под курсором до изменения масштаба
 
 		config.scale *= zoomFactor;
 		config.scale = Math.min(10000, Math.max(5, config.scale));
-		console.log(config.scale);
 
-		const newMouseX = (timeAtMouse - config.offsetSeconds) * config.scale;
-		config.offsetSeconds = timeAtMouse - newMouseX / config.scale;
+		// Подбираем offset так, чтобы timeAtMouse после зума снова отображался в точку mouseX
+		config.offsetSeconds = timeAtMouse - mouseX / config.scale;
 		if (config.offsetSeconds < 0) config.offsetSeconds = 0;
 
 		updateRulers();
