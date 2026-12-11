@@ -7,7 +7,7 @@
     "storeInfo.magazineSize": "20",
     "weapon.WeaponHandPoints.boltStop": true,
     "weapon.playEmptyBoltAnimation": true,
-    "weapon.magazineEmptyStep": false,
+    "weapon.magazineEmptyStep": true,
     "weapon.reloadScaleTime": 0.97999999999999998,
     "weapon.reloadBoltStop": false,
     "weapon.addedGameObjects": "boltRender,background",
@@ -106,6 +106,6 @@
     "weapon.background.SpriteRenderer.sortingOrder": 16,
     "weapon.background.SpriteRenderer.sprite.pixelPerUnit": 165,
     "weapon.background.SpriteRenderer.sprite.pivotPoint": "(0.33, 0.38)",
-    "version": 14,
+    "version": 15,
     "targetVersion": 209
 }
