@@ -209,7 +209,7 @@ input.editor:focus {
 
 .main-container {
 	display: grid;
-	grid-template-columns: 200px 1fr;
+	grid-template-columns: var(--properties-width, 200px) 4px minmax(0, 1fr);
 	grid-template-rows: 1fr;
 	overflow-x: hidden;
 	/* clip не создаёт scroll-контейнер, поэтому sticky у полосы прокрутки работает относительно окна */
@@ -724,6 +724,56 @@ input[type="range"].mixed-value {
 #scene {
 	background-color: #e0e0e0;
 	width: 100%;
+	height: var(--scene-height, 400px);
+	display: block;
+}
+
+/* Верхняя зона: сцена + разделитель + список объектов/инспектор */
+.scene {
+	display: grid;
+	grid-template-columns: var(--scene-width, 60%) 4px minmax(0, 1fr);
+	align-items: flex-start;
+}
+
+/* Полоски-разделители панелей: 4px, подсветка ярко-зелёным при наведении и перетаскивании */
+.panel-resizer {
+	background: #3a3a3d;
+	transition: background var(--transition-speed), box-shadow var(--transition-speed);
+	touch-action: none;
+	user-select: none;
+	z-index: 170;
+}
+
+.panel-resizer:hover,
+.panel-resizer.dragging {
+	background: var(--action);
+	box-shadow: 0 0 8px var(--action);
+}
+
+.resizer-v {
+	width: 4px;
+	height: 100%;
+	align-self: stretch;
+	cursor: col-resize;
+}
+
+.resizer-h {
+	width: 100%;
+	height: 4px;
+	cursor: row-resize;
+}
+
+/* Пока тянем разделитель, запрещаем выделение текста и случайные hover-эффекты */
+body.panel-resizing {
+	user-select: none;
+}
+
+body.panel-resizing.resizing-x {
+	cursor: col-resize;
+}
+
+body.panel-resizing.resizing-y {
+	cursor: row-resize;
 }
 
 #hierarchy {
@@ -743,15 +793,15 @@ input[type="range"].mixed-value {
 
 .scene-info {
 	width: 100%;
-	height: 400px;
+	height: var(--scene-height, 400px);
 	/* Фиксированная высота: max-height не ограничивал auto-строку грида */
 	word-break: break-all;
 	display: grid;
-	grid-template-columns: 40% 55%;
+	grid-template-columns: var(--object-list-width, 40%) 4px minmax(0, 1fr);
 	grid-template-rows: minmax(0, 1fr);
 	/* Строка не растёт выше контейнера, дочерние скроллятся */
 	margin-top: 10px;
-	gap: 10px;
+	gap: 6px;
 }
 
 /* Промежуточная обёртка инспектора: flex-колонка, чтобы #properties сжимался под высоту .scene-info */
@@ -840,6 +890,7 @@ ul {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	padding: 0.4em 0;
 }
 
 .curve-open-button {

@@ -30,11 +30,12 @@
 
 <body>
 	<input type="file" id="json-file-input" accept=".json" style="display: none;" />
-	<div class="scene" style="display: grid; grid-template-columns: 60% 40%; align-items: flex-start; ">
-		<span>
+	<div class="scene">
+		<div id="scene-panel">
 			<img src="images/mouse.png" style="position: absolute; top: 16px; left: 16px; z-index: 100; height: 26px; cursor: help;" data-tooltip="Используйте кнопки мыши<br><b>ЛКМ</b> - выбрать спрайт и переместить, при нажатии в пустую область двигать всю область предпросмотра.<br>Для выбора заднего объекта следует несколько раз нажать в одной точке и объекты будут переключаться по очереди.<br><b>Колесо мыши</b> - увеличить/уменьшить предпросмотр<br><b>Нажатие на колесо</b> - двигать область предпросмотра<br><b>ЛКМ+Shift</b> - вращать только выбранный объект.<br><b>ЛКМ+Ctrl</b> - сохранять угол для выбранного объекта. Например выберите объект 'fingers' и можете двигать его по экрану">
 			<canvas id="scene" width="900" height="400"></canvas>
-		</span>
+		</div>
+		<div class="panel-resizer resizer-v" id="resizer-scene" data-tooltip="Перетащите, чтобы изменить ширину панели сцены.<br>Двойной клик — сброс размера"></div>
 		<div class="scene-info">
 			<div class="objectList">
 				<div style="display: flex; justify-content: space-between; align-items: center;">
@@ -45,6 +46,7 @@
 				</div>
 				<div id="hierarchy"></div>
 			</div>
+			<div class="panel-resizer resizer-v" id="resizer-object-list" data-tooltip="Перетащите, чтобы изменить ширину списка объектов и инспектора.<br>Двойной клик — сброс размера"></div>
 			<div id="sceneObjectInspector">
 				<span id="propName" style="overflow: hidden; text-wrap-mode: nowrap;"></span>
 				<div id="properties">
@@ -106,6 +108,7 @@
 			</div>
 		</div>
 	</div>
+	<div class="panel-resizer resizer-h" id="resizer-scene-height" data-tooltip="Перетащите, чтобы изменить высоту области сцены.<br>Двойной клик — сброс размера"></div>
 	<div id="add-object-panel" class="dialog-window">
 		<h3 style="margin-bottom: 12px;">Добавить объект</h3>
 		<label for="new-object-parent">Родительский объект:</label>
@@ -168,6 +171,7 @@
 			</div>
 			<ul id="property-list"></ul>
 		</div>
+		<div class="panel-resizer resizer-v" id="resizer-properties" data-tooltip="Перетащите, чтобы изменить ширину списка свойств.<br>Двойной клик — сброс размера"></div>
 		<div class="timeline-panel" id="timeline-panel">
 			<div class="timeline-scroller">
 				<!-- FPS + Play Controls -->
@@ -275,6 +279,7 @@
 	<script src="hero.js"></script>
 	<script src="animation-scene-binding.js"></script>
 	<script src="tooltip.js"></script>
+	<script src="panel-resizer.js"></script>
 	<script src="clip-loader.js"></script>
 
 </body>
