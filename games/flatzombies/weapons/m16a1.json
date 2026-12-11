@@ -5,8 +5,9 @@
     "weapon.caliber": "5.56x45",
     "storeInfo.nameFull": "M16A1",
     "storeInfo.magazineSize": "20",
-    "weapon.reloadScaleTime": "0.85",
-    "weapon.reloadBoltStop": true,
+    "weapon.magazineEmptyStep": true,
+    "weapon.reloadScaleTime": 0.97999999999999998,
+    "weapon.reloadBoltStop": false,
     "weapon.addedGameObjects": "boltRender,background",
     "weapon.addedComponents": "boltRender.SpriteRenderer,background.SpriteRenderer",
     "weapon.boltRender.Transform.localPosition": "(0.15, 0.23, 0)",
@@ -72,7 +73,7 @@
     "weapon.gunFlash.Transform.localPosition": "(2.2, 0.23, 0)",
     "weapon.gunFlash.gameObject.SetActive": true,
     "weapon.gunFlash.Transform.localEulerAngles.z": 0,
-    "weapon.shotAnimations[0].animation": "fire",
+    "weapon.shotAnimations[0].animation": "LabelShotFire",
     "weapon.magazineMax": "20",
     "weapon.magazineStep": 0,
     "weapon.chamberAnimationStep": 1,
@@ -96,6 +97,6 @@
     "weapon.background.SpriteRenderer.sortingOrder": 16,
     "weapon.background.SpriteRenderer.sprite.pixelPerUnit": 165,
     "weapon.background.SpriteRenderer.sprite.pivotPoint": "(0.33, 0.38)",
-    "version": 10,
+    "version": 11,
     "targetVersion": 209
 }
