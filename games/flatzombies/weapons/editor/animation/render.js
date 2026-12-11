@@ -916,10 +916,11 @@ function refreshInspectorFields() {
 	propertyInputs.angleSlider.disabled = objects.every(obj => !obj.canChangeLocalAngle);
 	const sharedGlobalAngle = getSharedSelectionValue(obj => normalizeAngleDegrees(getWorldAngle(obj.name))); // Общее значение глобального угла выбранных объектов в диапазоне (-180, 180].
 	setMixedInputValue(propertyInputs.globalAngle, sharedGlobalAngle, value => Math.round(value * 100) / 100);
-	propertyInputs.globalAngle.disabled = objects.every(obj => !obj.canChangeLocalAngle);
+	// Глобальный угол доступен, пока есть хоть один вращаемый объект в цепочке родителей (угол уйдёт родителю).
+	propertyInputs.globalAngle.disabled = objects.every(obj => !resolveSceneDragObject(obj, true));
 	propertyInputs.globalAngleSlider?.classList.toggle('mixed-value', sharedGlobalAngle.mixed);
 	if (propertyInputs.globalAngleSlider) propertyInputs.globalAngleSlider.value = sharedGlobalAngle.mixed ? 0 : Math.round(sharedGlobalAngle.value);
-	if (propertyInputs.globalAngleSlider) propertyInputs.globalAngleSlider.disabled = objects.every(obj => !obj.canChangeLocalAngle);
+	if (propertyInputs.globalAngleSlider) propertyInputs.globalAngleSlider.disabled = objects.every(obj => !resolveSceneDragObject(obj, true));
 	setMixedInputValue(propertyInputs.sortingOrder, getSharedSelectionValue(obj => obj.sortingOrder || 0));
 	setMixedInputValue(propertyInputs.pixelsPerUnit, getSharedSelectionValue(obj => obj.pixelPerUnit || 100));
 	setMixedInputValue(propertyInputs.pivotX, getSharedSelectionValue(obj => obj.pivotPoint?.x || 0));
@@ -1015,13 +1016,22 @@ function refreshGlobalAngleField(forceUpdate = false) {
 }
 
 // Применяет глобальный угол ко всем выбранным объектам: конвертирует в локальный и записывает ключи анимации.
+// Если объекту запрещено вращаться (canChangeLocalAngle == false), угол передаётся ближайшему
+// разрешённому родителю — так же, как при вращении мышью через resolveSceneDragObject.
 function applyGlobalAngleToSelection(nextGlobalAngle) {
-	applyInspectorValueToSelection(obj => {
-		const parentWorldAngle = getWorldAngle(obj.parent); // Глобальный угол родительской цепочки.
+	let changed = false; // Признак того, что хотя бы один объект был изменён.
+	const processedTargets = new Set(); // Уже повёрнутые объекты: несколько выбранных детей могут иметь общего родителя.
+	getSelectedObjects().forEach(obj => {
+		const rotationTarget = resolveSceneDragObject(obj, true); // Фактически вращаемый объект: сам объект или разрешённый родитель.
+		if (!rotationTarget || processedTargets.has(rotationTarget.name)) return;
+		processedTargets.add(rotationTarget.name);
+		const parentWorldAngle = getWorldAngle(rotationTarget.parent); // Глобальный угол родительской цепочки вращаемого объекта.
 		const nextLocalAngle = normalizeAngleDegrees(nextGlobalAngle - parentWorldAngle); // Локальный угол, дающий заданный глобальный.
-		obj.localAngle = nextLocalAngle;
-		return nextLocalAngle;
-	}, 'localAngle', 'canChangeLocalAngle');
+		rotationTarget.localAngle = nextLocalAngle;
+		changed = true;
+		emitSceneObjectChange(rotationTarget, 'localAngle', nextLocalAngle, 'properties-panel');
+	});
+	if (changed) renderScene();
 	const sharedLocalAngle = getSharedSelectionValue(obj => Number(obj.localAngle) || 0); // Общее локальное значение после пересчёта.
 	setMixedInputValue(propertyInputs.angle, sharedLocalAngle);
 	propertyInputs.angleSlider.classList.toggle('mixed-value', sharedLocalAngle.mixed);

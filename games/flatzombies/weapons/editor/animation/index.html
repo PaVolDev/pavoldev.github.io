@@ -62,7 +62,7 @@
 						</div>
 					</div>
 					<div>
-						<label for="propGlobalAngle" data-tooltip="Глобальный угол поворота в градусах с учётом углов всех родителей.<br>При вводе нового значения пересчитывается в локальный угол и записывается в анимацию">Global Angle:</label>
+						<label for="propGlobalAngle" data-tooltip="Глобальный угол поворота в градусах с учётом углов всех родителей.<br>При вводе нового значения пересчитывается в локальный угол и записывается в анимацию.<br>Если объекту запрещено вращаться, угол передаётся ближайшему родителю, которому разрешено вращение.">Global Angle:</label>
 						<div style="display: grid; grid-template-columns: 65% 30%; align-items: center; justify-content: space-between;">
 							<input type="range" min="-180" max="180" step="1" id="propGlobalAngleSlider">
 							<input type="number" step="0.01" placeholder="float" id="propGlobalAngle" data-tooltip="Глобальный угол поворота в градусах с учётом углов всех родителей" class="animate">
