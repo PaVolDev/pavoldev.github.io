@@ -455,6 +455,7 @@ function getWeaponNamesFromClip(clipValue) {
 
 // Добавляет параметры weapon.WeaponHandPoints.parentName и weapon.WeaponHandPoints.weaponClipName через addParam,
 // если их нет у редактируемого оружия, и заполняет их значениями из кривой WeaponHandPoints клипа
+// У меня есть weapon.WeaponHandPoints.clip, он в renderWeaponClip->ensureWeaponClipNames добавляет параметры parentFieldPath и clipNameFieldPath через addParam. 
 function ensureWeaponClipNames(clipValue) {
 	if (!clipValue || typeof addParam !== "function") return; //Клип пуст или addParam ещё не загружен
 	const parentFieldPath = "weapon.WeaponHandPoints.parentName"; //Путь параметра с именем родителя оружия
@@ -569,7 +570,7 @@ function buildWeaponNewObjects(clipInfo) {
 	});
 	// Угол наклона рендера по fingerAngle (в сцене объект уже есть, задаётся только имя и угол)
 	const fingerAngle = findValueByPath("weapon.WeaponHandPoints.fingerAngle"); // Угол пальца оружия
-	if (fingerAngle !== undefined && fingerAngle !== null && fingerAngle !== "" && !isNaN(parseFloat(fingerAngle))) {
+	if (fingerAngle !== undefined && fingerAngle !== null && fingerAngle !== "" && !isNaN(parseFloat(fingerAngle)) && fingerAngle != 0) {
 		result.push({
 			name: "tiltedRender",
 			localAngle: parseFloat(fingerAngle),
