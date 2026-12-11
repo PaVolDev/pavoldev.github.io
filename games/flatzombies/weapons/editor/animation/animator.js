@@ -345,8 +345,12 @@ const eventInspectorPanelEl = document.getElementById("event-inspector"); // П�
 const eventDetailsContentEl = document.getElementById("event-details-content"); // Контейнер содержимого деталей событий
 const frameRulerEl = document.getElementById("frame-ruler"); // Шкала отображения номеров кадров
 const timeRulerEl = document.getElementById("time-ruler"); // Шкала отображения времени в секундах
-const timelineHeaderEl = document.querySelector(".timeline-header"); // Заголовок таймлайна для перемещения playhead
+const timelineHeaderEl = document.querySelector(".timeline-header"); // Панель над таймлайном для перемещения playhead
 const tracksContainerEl = document.querySelector(".tracks-container"); // Контейнер для всех треков
+const timelineHScrollEl = document.getElementById("timeline-hscroll"); // Горизонтальная полоса прокрутки внизу таймлайна
+const timelineHScrollContentEl = document.getElementById("timeline-hscroll-content"); // Внутренний контент полосы прокрутки, задаёт полную ширину таймлайна в пикселях
+const timelineScrollerEl = document.querySelector(".timeline-scroller"); // Прокручиваемая область таймлайна (шапка + дорожки)
+const timelineMainContainerEl = document.querySelector(".main-container"); // Общий контейнер списка свойств и таймлайна (строка грида растягивается под полосу прокрутки)
 const timelineSearchInput = document.getElementById("timeline-search"); // Поле поиска и фильтрации списка свойств таймлайна.
 const toggleEventsModeBtn = document.getElementById("toggle-events-mode"); // Переключатель свойств и функций событий.
 const toggleSelectionFilterBtn = document.getElementById("toggle-selection-filter"); // Кнопка показа свойств только выбранных объектов сцены.
@@ -511,7 +515,6 @@ function applyTimelineSearchFilter(searchText = "") { // Применяет по
 	cleanupSelectionState();
 	renderPropertyList();
 	renderTracks();
-	updatePlayhead();
 }
 
 // Запись из сцены изменяет полный список кривых, включая скрытые поиском кости.
@@ -623,6 +626,41 @@ function updateRulers() {
 		frameSpan.textContent = frameNum;
 		frameSpan.style.left = `${leftPx}px`;
 		frameRulerEl.appendChild(frameSpan);
+	}
+
+	updateTimelineScrollbar();
+}
+
+// Показывает горизонтальную полосу прокрутки, когда кадры уходят за пределы timeline-panel,
+// и синхронизирует позицию бегунка с текущим смещением таймлайна (config.offsetSeconds).
+// Полоса фиксирована у нижнего края окна, поэтому её координаты пересчитываются из позиции панели.
+function updateTimelineScrollbar() {
+	if (!timelineHScrollEl || !timelineHScrollContentEl) return;
+	const panelRect = timelinePanel.getBoundingClientRect(); // границы панели таймлайна в координатах окна
+	const panelWidth = panelRect.width; // видимая ширина панели таймлайна
+	const viewportHeight = window.innerHeight; // высота видимой области окна
+	// Панель не видна на экране (например, прокрутили к предпросмотру сцены) — прячем полосу
+	if (!panelWidth || panelRect.bottom <= 0 || panelRect.top >= viewportHeight) {
+		timelineHScrollEl.classList.remove("visible");
+		if (timelineScrollerEl) timelineScrollerEl.classList.remove("hscroll-active");
+		if (timelineMainContainerEl) timelineMainContainerEl.classList.remove("hscroll-active");
+		return;
+	}
+	if (!Number.isFinite(config.scale) || config.scale <= 0) return;
+	const totalWidth = Math.max(displaySeconds, config.offsetSeconds + panelWidth / config.scale) * config.scale; // полная ширина контента с учётом прокрутки вправо за конец клипа
+	timelineHScrollContentEl.style.width = `${Math.ceil(totalWidth)}px`;
+	const overflow = totalWidth > panelWidth + 1; // кадры не помещаются в панель по ширине
+	timelineHScrollEl.classList.toggle("visible", overflow);
+	if (timelineScrollerEl) timelineScrollerEl.classList.toggle("hscroll-active", overflow);
+	if (timelineMainContainerEl) timelineMainContainerEl.classList.toggle("hscroll-active", overflow);
+	if (!overflow) return;
+	// Прижимаем полосу к низу окна или к низу панели, если панель заканчивается выше
+	timelineHScrollEl.style.left = `${panelRect.left}px`;
+	timelineHScrollEl.style.width = `${panelWidth}px`;
+	timelineHScrollEl.style.bottom = `${Math.max(0, viewportHeight - panelRect.bottom)}px`;
+	const targetScrollLeft = Math.max(0, config.offsetSeconds * config.scale); // позиция бегунка, соответствующая смещению таймлайна
+	if (Math.abs(timelineHScrollEl.scrollLeft - targetScrollLeft) > 1) {
+		timelineHScrollEl.scrollLeft = targetScrollLeft;
 	}
 }
 
@@ -1000,6 +1038,8 @@ function renderTracks() {
 	// Рендер master-track (общие ключи по времени)
 	renderMasterTrack();
 	renderEventsTrack();
+	updateTimelineScrollbar();
+	updatePlayhead();
 }
 
 // Создаём обработчик клика
@@ -1996,6 +2036,27 @@ timelineHeaderEl.addEventListener("wheel", e => {
 	}
 });
 
+// Прокрутка таймлайна горизонтальным scrollbar: смещаем видимую область и перерисовываем
+if (timelineHScrollEl) {
+	timelineHScrollEl.addEventListener("scroll", () => {
+		const newOffset = Math.max(0, timelineHScrollEl.scrollLeft / config.scale); // смещение таймлайна из позиции бегунка
+		const expectedScrollLeft = Math.max(0, config.offsetSeconds * config.scale); // позиция бегунка для текущего смещения (с учётом clamp в 0)
+		// Игнорируем "эхо" от программной установки scrollLeft в updateTimelineScrollbar
+		if (Math.abs(timelineHScrollEl.scrollLeft - expectedScrollLeft) <= 1) return;
+		config.offsetSeconds = newOffset;
+		updateRulers();
+		renderTracks();
+		updatePlayhead();
+	});
+	window.addEventListener("resize", updateTimelineScrollbar);
+	// Полоса фиксирована у низа окна: при вертикальной прокрутке страницы её координаты нужно обновлять.
+	// События от самой полосы игнорируем, иначе capture-обработчик сбросил бы scrollLeft до ввода нового offset.
+	window.addEventListener("scroll", (event) => {
+		if (event.target === timelineHScrollEl) return;
+		updateTimelineScrollbar();
+	}, { passive: true, capture: true });
+}
+
 // Обработка FPS
 fpsInput.addEventListener("change", () => {
 	const previousFps = getTimelineFrameRate(); // FPS клипа до изменения
@@ -2361,6 +2422,8 @@ function initializeFromJson() {
 
 	applyTimelineSearchFilter(currentTimelineSearchText);
 	renderEventsTrack();
+	updateRulers();
+	updatePlayhead();
 
 	// Новый клип начинает собственную историю правок.
 	historyUndoStack = [];
