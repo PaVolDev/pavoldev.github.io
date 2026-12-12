@@ -824,10 +824,12 @@ function appendEventMarkerLines(row, group) {
 
 // Рендер списка свойств ( треков)
 function renderPropertyList() {
+	const savedScrollTop = propertyListEl.scrollTop; // позиция вертикальной прокрутки до перерисовки списка
 	propertyListEl.innerHTML = "";
 
 	if (timelineEventsMode) {
 		renderEventFunctionList();
+		propertyListEl.scrollTop = savedScrollTop;
 		return;
 	}
 	if (!animationData || !animationData.curves) {
@@ -893,6 +895,7 @@ function renderPropertyList() {
 	if (propertyListEl.firstElementChild) {
 		propertyListEl.firstElementChild.classList.add("selected");
 	}
+	propertyListEl.scrollTop = savedScrollTop;
 }
 
 // --- Контекстное меню действий свойства (список #property-list) ---
@@ -957,8 +960,25 @@ function getAllPaths() {
 	return Object.keys(paths);
 }
 
+// Визуально приглушает выделенное (.selected) свойство на время hover-подсветки дорожки,
+// чтобы одновременно не отображались два выделенных свойства. Класс .selected не снимается,
+// чтобы не ломать логику, которая ищет выделенное свойство через li.selected.
+function suppressPropertySelectionForHover() {
+	const selectedLi = propertyListEl.querySelector("li.selected"); // текущий выделенный элемент списка свойств
+	if (selectedLi) selectedLi.classList.add("selection-muted");
+}
+
+// Снимает визуальное приглушение выделения после ухода курсора с дорожки.
+function restoreSuppressedPropertySelection() {
+	propertyListEl.querySelectorAll("li.selection-muted").forEach(li => li.classList.remove("selection-muted"));
+}
+
 // Рендер треков
 function renderTracks() {
+	const savedScrollTop = tracksContainerEl.scrollTop; // позиция вертикальной прокрутки дорожек до перерисовки
+	// Снимаем hover-подсветку и возвращаем скрытое выделение: при перерисовке mouseleave может не сработать
+	propertyListEl.querySelectorAll("li.hover-highlight").forEach(li => li.classList.remove("hover-highlight"));
+	restoreSuppressedPropertySelection();
 	tracksEl.innerHTML = "";
 	//tracksEl.style.width = `${displaySeconds * config.scale}px`;
 
@@ -985,6 +1005,22 @@ function renderTracks() {
 		row.className = "track-row";
 		row.dataset.trackId = trackId;
 		row.dataset.trackIndex = trackIndex;
+
+		// При наведении на дорожку подсвечиваем связанное свойство в #property-list
+		row.addEventListener("mouseenter", () => {
+			const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
+			if (!propLi) return;
+			// Если подсвечиваем не выделенное свойство — временно скрываем текущее выделение
+			if (!propLi.classList.contains("selected")) {
+				suppressPropertySelectionForHover();
+			}
+			propLi.classList.add("hover-highlight");
+		});
+		row.addEventListener("mouseleave", () => {
+			const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
+			if (propLi) propLi.classList.remove("hover-highlight");
+			restoreSuppressedPropertySelection();
+		});
 
 		// Отображаем только пути с ключами, отличными от дефолтных (по желанию)
 		const hasActiveKeys = curve.keys.some(k =>
@@ -1034,6 +1070,7 @@ function renderTracks() {
 		animationData.length = config.duration;
 	}
 	displaySeconds = config.duration + 1;
+	tracksContainerEl.scrollTop = savedScrollTop;
 
 	// Рендер master-track (общие ключи по времени)
 	renderMasterTrack();
@@ -1251,6 +1288,8 @@ let selectionHadDrag = false; // Флаг наличия значимого пе
 function startRectSelection(e, containerEl, mode) {
 	if (e.button !== 0) return; // Только ЛКМ
 	if (e.target.closest('.event-marker, .object-summary-keyframe')) return;
+	// Клик по вертикальной полосе прокрутки дорожек не должен начинать выделение рамкой
+	if (e.clientX - containerEl.getBoundingClientRect().left > containerEl.clientWidth) return;
 	if (timelineEventsMode && mode === 'tracks') mode = 'event-functions';
 	if (timelineEventsMode && mode === 'events') mode = 'object-summary';
 	if (isDraggingKeyframe || isPanning || isDraggingPlayhead) return;
@@ -1262,6 +1301,11 @@ function startRectSelection(e, containerEl, mode) {
 	const rect = containerEl.getBoundingClientRect();
 	selectStartX = e.clientX - rect.left;
 	selectStartY = e.clientY - rect.top;
+	if (containerEl === tracksContainerEl) {
+		// Дорожки прокручиваются: рамка живёт в системе координат контента, а не видимой области
+		selectStartX += containerEl.scrollLeft;
+		selectStartY += containerEl.scrollTop;
+	}
 	isSelecting = true;
 	selectionHadDrag = false;
 	selectionContext = { containerEl, mode };
@@ -1403,8 +1447,12 @@ window.addEventListener("mousemove", e => {
 
 	const { containerEl, mode } = selectionContext;
 	const rect = containerEl.getBoundingClientRect();
-	const currentX = e.clientX - rect.left;
-	const currentY = e.clientY - rect.top;
+	let currentX = e.clientX - rect.left; // координата курсора в системе контента контейнера
+	let currentY = e.clientY - rect.top; // координата курсора в системе контента контейнера
+	if (containerEl === tracksContainerEl) {
+		currentX += containerEl.scrollLeft;
+		currentY += containerEl.scrollTop;
+	}
 
 	const hasMeaningfulMove = mode === 'tracks' || mode === 'event-functions'
 		? (Math.abs(currentX - selectStartX) > 5 || Math.abs(currentY - selectStartY) > 5)
@@ -1975,14 +2023,18 @@ function updatePlayheadFromMouse(e, options = {}) {
 // Zoom и панорамирование
 let isPanning = false; // Флаг активного панорамирования — true во время перемещения таймлайна средней кнопкой мыши
 let panStartX = 0; // Начальная X-координата курсора при начале панорамирования — используется для вычисления смещения
+let panStartY = 0; // Начальная Y-координата курсора при начале панорамирования — используется для вычисления вертикального смещения
 let panStartOffset = 0; // Начальное смещение (offsetSeconds) при начале панорамирования — базовое значение для расчёта нового offset
+let panStartScrollTop = 0; // Начальная вертикальная прокрутка дорожек при начале панорамирования — базовое значение для расчёта нового scrollTop
 
 timelinePanel.addEventListener("mousedown", e => {
 	if (isPanning || isDraggingPlayhead || isSelecting) return;
 	if (e.button === 1 || (e.button === 0 && e.shiftKey)) {
 		isPanning = true;
 		panStartX = e.clientX;
+		panStartY = e.clientY;
 		panStartOffset = config.offsetSeconds;
+		panStartScrollTop = tracksContainerEl.scrollTop;
 		timelinePanel.style.cursor = "grabbing";
 		e.preventDefault();
 	}
@@ -1991,9 +2043,12 @@ timelinePanel.addEventListener("mousedown", e => {
 window.addEventListener("mousemove", e => {
 	if (isPanning) {
 		const deltaX = e.clientX - panStartX;
+		const deltaY = e.clientY - panStartY; // вертикальное смещение курсора от точки начала панорамирования
 		const deltaSeconds = -deltaX / config.scale;
 		config.offsetSeconds = panStartOffset + deltaSeconds;
 		if (config.offsetSeconds < 0) config.offsetSeconds = 0;
+		// Вертикальное панорамирование: прокручиваем дорожки, список свойств синхронизируется через syncVerticalScroll
+		tracksContainerEl.scrollTop = panStartScrollTop - deltaY;
 		updateRulers();
 		renderTracks();
 		updatePlayhead();
@@ -2006,7 +2061,7 @@ window.addEventListener("mouseup", () => {
 		timelinePanel.style.cursor = "";
 	}
 });
-timelineHeaderEl.addEventListener("wheel", e => {
+timelinePanel.addEventListener("wheel", e => {
 	e.preventDefault();
 
 	if (e.shiftKey) {
@@ -2056,6 +2111,20 @@ if (timelineHScrollEl) {
 		updateTimelineScrollbar();
 	}, { passive: true, capture: true });
 }
+
+// Синхронная вертикальная прокрутка списка свойств и дорожек ключевых кадров (как в Unity Animation Window):
+// строки обоих контейнеров одинаковой высоты (30px), поэтому scrollTop копируется напрямую.
+// Проверка неравенства значений гасит "эхо" встречного scroll-события и предотвращает зацикливание.
+function syncVerticalScroll(sourceEl, targetEl) {
+	if (!sourceEl || !targetEl) return;
+	sourceEl.addEventListener("scroll", () => {
+		if (Math.abs(targetEl.scrollTop - sourceEl.scrollTop) > 0.5) {
+			targetEl.scrollTop = sourceEl.scrollTop;
+		}
+	}, { passive: true });
+}
+syncVerticalScroll(propertyListEl, tracksContainerEl);
+syncVerticalScroll(tracksContainerEl, propertyListEl);
 
 // Обработка FPS
 fpsInput.addEventListener("change", () => {

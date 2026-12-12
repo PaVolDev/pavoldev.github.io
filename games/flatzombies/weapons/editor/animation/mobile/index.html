@@ -29,7 +29,9 @@
 					<span>Иерархия</span>
 					<img onclick="addNewObject()" src="images/add.png" width="24" height="24" alt="+">
 				</div>
-				<div class="m-scroll"><div id="hierarchy"></div></div>
+				<div class="m-scroll">
+					<div id="hierarchy"></div>
+				</div>
 			</div>
 			<div class="m-cell m-inspector" id="sceneObjectInspector">
 				<div class="m-title"><span>Инспектор</span><span id="propName"></span></div>
@@ -122,8 +124,8 @@
 								<div class="frame-ruler" id="frame-ruler"></div>
 								<div class="time-ruler" id="time-ruler"></div>
 							</div>
-							<div class="master-track" id="master-track"></div>
-							<div class="events-track" id="events-track"></div>
+							<div class="base-timeline-track master-track " id="master-track"></div>
+							<div class="base-timeline-track events-track" id="events-track"></div>
 						</div>
 						<div class="tracks-container">
 							<div class="tracks" id="tracks"></div>

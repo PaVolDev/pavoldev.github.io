@@ -213,6 +213,9 @@ body.mobile {
 .m-timeline-body .properties-panel {
 	z-index: 1;
 	background: #1e1e1e;
+	/* В мобильной раскладке вертикально листает общий родитель, внутренние скроллы отключены */
+	display: block;
+	overflow: visible;
 }
 
 .m-timeline-body .timeline-panel {
@@ -318,6 +321,7 @@ body.mobile {
 .m-timeline-body .tracks-container {
 	flex: none;
 	height: auto;
+	overflow: visible;
 }
 
 .m-timeline-body .tracks {
@@ -331,6 +335,7 @@ body.mobile {
 
 .m-timeline-body #property-list {
 	flex: none;
+	overflow: visible;
 }
 
 /* Модальные окна не шире экрана */

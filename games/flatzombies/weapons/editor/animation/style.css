@@ -52,6 +52,12 @@ body {
 	padding: 0;
 	scrollbar-width: thin;
 	scrollbar-color: var(--accent) var(--panel);
+	/* Страница не прокручивается: все панели размещаются в пределах окна */
+	height: 100vh;
+	height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 input {
@@ -210,17 +216,18 @@ input.editor:focus {
 .main-container {
 	display: grid;
 	grid-template-columns: var(--properties-width, 200px) 4px minmax(0, 1fr);
-	grid-template-rows: 1fr;
-	overflow-x: hidden;
-	/* clip не создаёт scroll-контейнер, поэтому sticky у полосы прокрутки работает относительно окна */
-	overflow-x: clip;
-	padding-bottom: 10em;
+	grid-template-rows: minmax(0, 1fr);
+	overflow: hidden;
+	/* Таймлайн занимает всё оставшееся по высоте место под сценой */
+	flex: 1 1 auto;
+	min-height: 0;
 }
 
 .timeline-options {
-	height: 140px;
+	height: 114px;
 	width: 100%;
 	padding: 0 4px;
+	flex-shrink: 0;
 }
 
 .timeline-options-list {
@@ -295,6 +302,11 @@ input[type="range"].mixed-value {
 .properties-panel {
 	background: #252526;
 	z-index: 150;
+	/* Flex-колонка: шапка фиксирована, список свойств прокручивается внутри оставшегося места */
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
 }
 
 .timeline-panel {
@@ -346,12 +358,8 @@ input[type="range"].mixed-value {
 }
 
 
-/* Пока полоса прокрутки видна, увеличиваем высоту панели через отступ у списка свойств:
-   строка грида растёт, дорожкам хватает места, и под полосой остаётся зазор 8px,
-   чтобы она не перекрывала последний трек с ключевыми кадрами */
-.main-container.hscroll-active .properties-panel {
-	padding-bottom: 22px;
-}
+/* Полоса прокрутки — оверлей поверх нижнего края панелей: место под неё не резервируется,
+   чтобы её появление/исчезновение не сдвигало списки свойств и дорожки */
 
 .properties-panel h3 {
 	margin: 0;
@@ -366,7 +374,18 @@ input[type="range"].mixed-value {
 	list-style: none;
 	margin: 0;
 	padding: 0;
+	padding-bottom: 3em;
 	flex: 1;
+	min-height: 0;
+	/* Собственная вертикальная полоса прокрутки списка свойств, как в Unity */
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: inherit;
+	scrollbar-color: var(--accent) var(--panel);
+}
+
+#property-list::-webkit-scrollbar {
+	width: 12px;
 }
 
 #property-list li {
@@ -390,6 +409,17 @@ input[type="range"].mixed-value {
 	background: #000000;
 	color: var(--text);
 	font-weight: normal;
+}
+
+/* Подсветка свойства при наведении на связанную дорожку ключевых кадров в #tracks */
+#property-list li.hover-highlight {
+	background: #000000;
+	color: var(--text);
+}
+
+/* Временно скрываем фон активного выделения, пока подсвечено другое свойство через hover */
+#property-list li.selected.selection-muted {
+	background: transparent;
 }
 
 
@@ -437,7 +467,7 @@ input[type="range"].mixed-value {
 }
 
 .timeline-header {
-	height: 50px;
+	height: 40px;
 	border-bottom: 1px solid #3c3c3c;
 	overflow: hidden;
 	position: relative;
@@ -454,7 +484,7 @@ input[type="range"].mixed-value {
 	position: absolute;
 	top: 0;
 	left: 0;
-	height: 25px;
+	height: 20px;
 	width: 100%;
 	display: block;
 	/* вместо flex */
@@ -462,7 +492,7 @@ input[type="range"].mixed-value {
 }
 
 .time-ruler {
-	top: 25px;
+	top: 20px;
 }
 
 .frame-ruler span,
@@ -476,7 +506,7 @@ input[type="range"].mixed-value {
 	padding-left: 4px;
 	height: 100%;
 	text-align: left;
-	line-height: 25px;
+	line-height: 20px;
 	transform: translateX(0);
 	/* будет обновляться через JS */
 }
@@ -487,10 +517,10 @@ input[type="range"].mixed-value {
 	font-weight: bold;
 }
 
-.master-track,
-.events-track {
+
+.base-timeline-track {
 	width: 100%;
-	height: 28px;
+	height: 24px;
 	border-bottom: 1px solid #3c3c3c;
 	position: relative;
 	background: #252526;
@@ -498,6 +528,14 @@ input[type="range"].mixed-value {
 	-webkit-user-select: none;
 	-moz-user-select: none;
 	-ms-user-select: none;
+}
+
+.master-track {
+	height: 24px;
+}
+
+.events-track {
+	height: 17px;
 }
 
 .master-keyframe {
@@ -526,13 +564,21 @@ input[type="range"].mixed-value {
 	position: relative;
 	min-height: 0;
 	width: 100%;
+	/* Вторая вертикальная полоса прокрутки — для дорожек ключевых кадров */
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: inherit;
+	scrollbar-color: var(--accent) var(--panel);
+	padding-bottom: 3em;
+}
+
+.tracks-container::-webkit-scrollbar {
+	width: 12px;
 }
 
 .tracks {
-	position: absolute;
-	top: 0;
-	left: 0;
-	height: 100%;
+	position: relative;
+	min-height: 100%;
 	width: 100%;
 }
 
@@ -541,6 +587,8 @@ input[type="range"].mixed-value {
 	position: relative;
 	border-bottom: 1px solid #2a2a2a;
 	cursor: pointer;
+	/* Строки не сжимаются внутри прокручиваемого контейнера */
+	flex-shrink: 0;
 }
 
 .keyframe,
@@ -733,6 +781,7 @@ input[type="range"].mixed-value {
 	display: grid;
 	grid-template-columns: var(--scene-width, 60%) 4px minmax(0, 1fr);
 	align-items: flex-start;
+	flex-shrink: 0;
 }
 
 /* Полоски-разделители панелей: 4px, подсветка ярко-зелёным при наведении и перетаскивании */
@@ -761,6 +810,7 @@ input[type="range"].mixed-value {
 	width: 100%;
 	height: 4px;
 	cursor: row-resize;
+	flex-shrink: 0;
 }
 
 /* Пока тянем разделитель, запрещаем выделение текста и случайные hover-эффекты */
