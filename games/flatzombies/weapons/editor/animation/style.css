@@ -570,6 +570,8 @@ input[type="range"].mixed-value {
 	scrollbar-width: inherit;
 	scrollbar-color: var(--accent) var(--panel);
 	padding-bottom: 3em;
+	padding-left: 1em;
+	margin-left: -1em;
 }
 
 .tracks-container::-webkit-scrollbar {
@@ -673,7 +675,7 @@ input[type="range"].mixed-value {
 	transform: translateX(-50%);
 	top: 5px;
 	cursor: pointer;
-	z-index: 10;
+	z-index: 50;
 }
 
 .event-marker:hover {
