@@ -154,16 +154,7 @@ const propertyNameIgnoreFilter = ["localEulerAnglesRaw.y", "localEulerAnglesRaw.
 const propertyNameGroupFilter = ["localEulerAnglesRaw.z", "m_LocalPosition.x", "m_LocalPosition.y"];
 const propertyGroupingStorageKey = "animationEditorPropertyGrouping"; // Ключ localStorage для сохранения режима группировки свойств.
 
-// Читает сохранённый режим группировки из localStorage: по умолчанию (при первом запуске или ошибке чтения) группировка отключена.
-function loadPropertyGroupingEnabled() {
-	try {
-		return localStorage.getItem(propertyGroupingStorageKey) === "true"; // Только явно сохранённое включение режима ("true") включает группировку.
-	} catch (error) {
-		return false; // localStorage недоступен — работаем без группировки по умолчанию.
-	}
-}
-
-let propertyGroupingEnabled = loadPropertyGroupingEnabled(); // Режим группировки свойств: true — свойства из propertyNameGroupFilter скрыты под общей дорожкой объекта.
+let propertyGroupingEnabled = (localStorage.getItem(propertyGroupingStorageKey) ?? "true") === "true"; // Режим группировки свойств: true — свойства из propertyNameGroupFilter скрыты под общей дорожкой объекта.
 const expandedGroupPaths = new Set(); // Пути объектов, чьи групповые свойства развёрнуты в обычный список (кнопка «Развернуть свойства»).
 let sourceAnimationCurves = []; // Полный список кривых анимации без фильтра поиска.
 let filteredAnimationCurves = []; // Временный список кривых, подходящих под текущий поиск.
