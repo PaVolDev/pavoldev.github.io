@@ -513,8 +513,6 @@ function saveWeaponClipToFile(fieldPath, filename) {
 }
 
 
-const animationClipStorageKey = "weaponEditorAnimationClip"; // Ключ localStorage для передачи клипа в редактор анимации
-
 // Преобразует значение параметра в bool (поддерживает строки "true"/"false")
 function toBoolValue(value, defaultValue = true) {
 	if (value === undefined || value === null || value === "") return defaultValue;
@@ -668,7 +666,6 @@ async function openAnimationEditor() {
 	}
 }
 
-const animationEditorClipStorageKey = "animationEditorClip"; // Ключ localStorage для приёма клипа из редактора анимации (должен совпадать с animation/animator.js)
 
 // Кодирует JSON-текст клипа в base64 с data URI заголовком (с поддержкой UTF-8)
 function encodeClipJsonToBase64(jsonText) {
@@ -678,10 +675,13 @@ function encodeClipJsonToBase64(jsonText) {
 	return "data:application/json;base64," + btoa(binary); // Клип в формате data URI, как у параметра типа JsonFile
 }
 
+const animationEditorClipStorageKey = "animationEditorClip"; // Ключ localStorage для приёма клипа из редактора анимации (должен совпадать с animation/animator.js)
+const animationClipStorageKey = "weaponEditorAnimationClip"; // Ключ localStorage для передачи клипа в редактор анимации
 // Считывает клип из localStorage и записывает его в параметр weapon.WeaponHandPoints.clip
 function importAnimationClipFromStorage() {
 	if (document.visibilityState !== "visible") return; // Страница должна быть открыта и видима
 	if (typeof addParam !== "function" || !idWeaponInput) return; // Редактор оружия ещё не инициализирован (onLoaded не выполнен)
+	if (typeof selectedWeapon === "undefined" || !selectedWeapon) return; // В редакторе не выбрано оружие - клип не применяем и оставляем его в localStorage до выбора оружия
 	const clipText = localStorage.getItem(animationEditorClipStorageKey); // JSON клипа, сохранённый редактором анимации
 	if (!clipText) return;
 	localStorage.removeItem(animationEditorClipStorageKey); // Клип одноразовый, чтобы не применяться повторно

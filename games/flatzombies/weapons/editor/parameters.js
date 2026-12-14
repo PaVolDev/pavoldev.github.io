@@ -179,6 +179,7 @@ async function onSelectWeapon(event) {
 		editedParams.sort((a, b) => (b.type === 'Sprite') - (a.type === 'Sprite'));
 		renderEditedParams();
 		syncParamsToScene();
+		if (typeof importAnimationClipFromStorage === "function") importAnimationClipFromStorage(); // Применить отложенный клип из редактора анимации, если он ждал выбора оружия
 		resetHistoryChanges();
 	}).catch(err => {
 		// Можно логировать или игнорировать — но промис будет отклонён
