@@ -47,6 +47,9 @@ function onSaveJson(json) {
 	if (json["idTemplate"] == "sv98") {
 		json["weapon.boltHandle.Transform.localScale"] = "(1, 1, 1)";
 	}
+	if (Object.hasOwn(json, 'magazineMax') && (json["magazineMax"] == '' || json["magazineMax"] < 0)) {
+		json["magazineMax"] = 1;
+	}
 	return json;
 }
 
@@ -292,7 +295,7 @@ const typeDependencies = { //Для параметров указаного ти
 		'storeInfo.silencerPosition',
 	],
 
-	'weapon.WeaponHandPoints.clip':[
+	'weapon.WeaponHandPoints.clip': [
 		'weapon.WeaponHandPoints.weaponClipName',
 		'weapon.WeaponHandPoints.parentName'
 	]
@@ -1237,8 +1240,8 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "weapon.WeaponHandPoints.clip", comment: "Базовая анимация для использования в качестве шаблона", type: "JsonFile", value: "" },
 	{ fieldPath: "weapon.WeaponHandPoints.weaponType", comment: "Тип анимации<br><br>Список точек для создания анимации перезарядки оружия:", type: "string", value: "", options: ['rifleAK', 'rifleLeftBolt', 'rifleAR15', 'shotgun', 'shotgunBullpupDP12', 'sniper', 'shotgun+magazine', 'shotgun+leftBolt', 'heavyRightBoltRifle', 'machinegun', 'aa12', 'ak12', 'ak74u', 'ak308', 'amb17', 'aug', 'axe', 'barretM107a', 'barrettM99', 'barrettMRAD', 'benelli-m4', 'bow', 'cougarms', 'czbren2', 'czEvo3A1', 'deagle', 'dp12', 'f2000', 'fd12', 'forigin12', 'g36c', 'galilace21', 'gm94', 'grizzly85', 'hk69', 'imbelai2', 'ksg', 'lr300', 'm110', 'm200', 'mossberg590', 'mp5', 'mr27', 'p90', 'pp19bizon', 'pp90m1', 'rem870dm', 'remR11rsass', 'rpk16', 'saiga12', 'scarh', 'scarlcqc', 'scarssr', 'shak12', 'sigmpx', 'six12', 'sr2veresk', 'sr3m', 'srm1212', 'sw686', 'ump45', 'vepr12', 'xtr12'] },
-	{ fieldPath: "weapon.WeaponHandPoints.parentName", comment: "Куда поместить оружие. Родительский объект для оружия.", type: "string", value: "",options: ["fingers", "fingers2", "fingers3"] },
-	{ fieldPath: "weapon.WeaponHandPoints.weaponClipName", comment: "Сменить имя объекта для работы анимации.", type: "string", value: "", options: ["weapon1", "weapon2", "weapon3"] },
+	{ fieldPath: "weapon.WeaponHandPoints.parentName", comment: "Куда поместить оружие. Родительский объект для оружия.", type: "string", value: "", options: ["fingers", "fingers2", "fingers3"] },
+	{ fieldPath: "weapon.WeaponHandPoints.weaponClipName", comment: "Сменить имя объекта для работы анимации.", type: "string", value: "", options: ["weapon", "weapon1", "weapon2", "weapon3"] },
 	{ fieldPath: "weapon.WeaponHandPoints.buttstockPoint", comment: "Приклад винтовки.<br>По этим координатам оружие будет прижато к плечам персонажа и таким образом размещаем объект в руках.<br>Локальные координаты относительно точки вращения", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "buttstockPoint" },
 	{ fieldPath: "weapon.WeaponHandPoints.buttstockReload", comment: "Приклад винтовки при перезарядке", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "buttstockReload" },
 	{ fieldPath: "weapon.WeaponHandPoints.handguardPoint", comment: "Цевьё. Локальные координаты относительно точки вращения", type: "Vector2", value: "(0, 0)", zeroHide: true, spritePreview: "images/handpoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 1500, spriteName: "handguardPoint" },

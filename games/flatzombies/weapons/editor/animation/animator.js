@@ -842,9 +842,9 @@ function getEventFunctionTracks() {
 		if (!groups.has(name)) groups.set(name, { name, entries: [] });
 		groups.get(name).entries.push({ event, index });
 	});
-	// Список функций и дорожки сортируются по отображаемому имени (displayName).
+	// Список функций и дорожки сортируются по индексу функции в eventFunctionsMetaData.
 	return Array.from(groups.values()).sort((a, b) =>
-		getEventDisplayName(a.name).localeCompare(getEventDisplayName(b.name))
+		getEventFunctionOrderIndex(a.name) - getEventFunctionOrderIndex(b.name)
 	);
 }
 
@@ -2747,10 +2747,10 @@ function initializeFromJson() {
 	animationData.events = Array.isArray(animationData.events) ? animationData.events : [];
 	animationData.newObjects = Array.isArray(animationData.newObjects) ? animationData.newObjects : [];
 	// Однократная сортировка events при загрузке: выделение и буфер обмена ещё пусты,
-	// поэтому перестановка индексов безопасна. Порядок: displayName по алфавиту, затем время.
+	// поэтому перестановка индексов безопасна. Порядок: индекс в eventFunctionsMetaData, затем время.
 	animationData.events.sort((a, b) => {
-		const nameCompare = getEventDisplayName(a.functionName).localeCompare(getEventDisplayName(b.functionName)); // сравнение отображаемых имён
-		return nameCompare !== 0 ? nameCompare : (Number(a.time) || 0) - (Number(b.time) || 0);
+		const orderCompare = getEventFunctionOrderIndex(a.functionName) - getEventFunctionOrderIndex(b.functionName); // сравнение позиций функций в eventFunctionsMetaData
+		return orderCompare !== 0 ? orderCompare : (Number(a.time) || 0) - (Number(b.time) || 0);
 	});
 	sourceAnimationCurves = Array.isArray(sourceAnimationCurves) && sourceAnimationCurves.length > 0
 		? sourceAnimationCurves
