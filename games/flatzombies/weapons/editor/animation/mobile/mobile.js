@@ -323,10 +323,15 @@
 		timelineBodyEl.appendChild(rowActionsEl);
 	}
 
-	// Возвращает кривую выбранной дорожки или null
+	// Возвращает кривую выбранной дорожки или null (по trackId строки с учётом группировки свойств)
 	function getActiveCurve() {
 		if (typeof animationData === 'undefined' || !animationData || !animationData.curves) {
 			return null;
+		}
+		const row = tracksElement.querySelector('.track-row[data-track-index="' + activeTrackIndex + '"]'); // строка выбранной дорожки
+		const trackId = row ? row.dataset.trackId : null; // идентификатор кривой выбранной строки
+		if (trackId && typeof getCurveById === 'function') {
+			return getCurveById(trackId) || null;
 		}
 		return animationData.curves[activeTrackIndex] || null;
 	}
@@ -362,7 +367,7 @@
 		if (!row || row.dataset.trackIndex === undefined || (typeof timelineEventsMode !== 'undefined' && timelineEventsMode)) {
 			return;
 		}
-		const index = parseInt(row.dataset.trackIndex, 10); // индекс кривой нажатой строки
+		const index = parseInt(row.dataset.trackIndex, 10); // индекс отображаемой строки (учитывает групповые дорожки)
 		tracksElement.querySelectorAll('.track-row.m-row-active').forEach((el) => el.classList.remove('m-row-active'));
 		activeTrackIndex = index;
 		// Выделяем соответствующее свойство в списке, как на десктопе

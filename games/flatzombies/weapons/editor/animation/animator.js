@@ -149,7 +149,22 @@ let config = {
 	animationId: null
 };
 //Список анимируемых свойств, которые следует убрать при загрузки клипа из файла, т.к. эти свойства не используются в игре
-const propertyNameIgnoreFilter = ["localEulerAnglesRaw.y", "localEulerAnglesRaw.x"];
+const propertyNameIgnoreFilter = ["localEulerAnglesRaw.y", "localEulerAnglesRaw.x", "m_LocalPosition.z"];
+//Список свойств, которые визуально объединяются в одну групповую дорожку с именем объекта (позиция и угол)
+const propertyNameGroupFilter = ["localEulerAnglesRaw.z", "m_LocalPosition.x", "m_LocalPosition.y"];
+const propertyGroupingStorageKey = "animationEditorPropertyGrouping"; // Ключ localStorage для сохранения режима группировки свойств.
+
+// Читает сохранённый режим группировки из localStorage: по умолчанию (при первом запуске или ошибке чтения) группировка отключена.
+function loadPropertyGroupingEnabled() {
+	try {
+		return localStorage.getItem(propertyGroupingStorageKey) === "true"; // Только явно сохранённое включение режима ("true") включает группировку.
+	} catch (error) {
+		return false; // localStorage недоступен — работаем без группировки по умолчанию.
+	}
+}
+
+let propertyGroupingEnabled = loadPropertyGroupingEnabled(); // Режим группировки свойств: true — свойства из propertyNameGroupFilter скрыты под общей дорожкой объекта.
+const expandedGroupPaths = new Set(); // Пути объектов, чьи групповые свойства развёрнуты в обычный список (кнопка «Развернуть свойства»).
 let sourceAnimationCurves = []; // Полный список кривых анимации без фильтра поиска.
 let filteredAnimationCurves = []; // Временный список кривых, подходящих под текущий поиск.
 let currentTimelineSearchText = ""; // Текущий текст поиска по списку свойств.
@@ -391,6 +406,78 @@ function getTrackId(track) {
 //Получение кривой по ID
 function getCurveById(trackId) {
 	return animationData.curves.find(c => getTrackId(c) === trackId);
+}
+
+// --- Группировка свойств объекта (позиция и угол под общей дорожкой) ---
+
+// Проверяет, входит ли свойство кривой в список группируемых свойств.
+function isGroupableCurve(curve) {
+	return propertyNameGroupFilter.includes(curve?.propertyName);
+}
+
+// Сортирует кривые по алфавиту: сначала по имени объекта (с числовым сравнением: arm2 < arm3 < arm10), затем по имени свойства.
+// Сортируются только копии массивов для отображения — исходный порядок кривых клипа не меняется.
+function sortCurvesForDisplay(curves) {
+	const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }); // Алфавитный компаратор с учётом чисел в именах.
+	return [...curves].sort((leftCurve, rightCurve) => {
+		const pathCompare = collator.compare(leftCurve.path || "", rightCurve.path || ""); // Сравнение полных путей объектов.
+		if (pathCompare !== 0) return pathCompare;
+		return collator.compare(leftCurve.propertyName || "", rightCurve.propertyName || "");
+	});
+}
+
+// Строит отображаемые строки списка свойств и дорожек: групповые строки сворачивают
+// свойства объекта в одну линию, остальные свойства показываются по отдельности.
+// Строки отсортированы по алфавиту, чтобы свойства одного объекта не разрывались чужими объектами.
+function getDisplayTrackRows() {
+	const rows = []; // Отображаемые строки: { kind: "curve"|"group", curve?, curves?, path? }.
+	const groupsByPath = new Map(); // Группы объектов по пути: path -> строка kind "group".
+	if (!Array.isArray(animationData?.curves)) return rows;
+	sortCurvesForDisplay(animationData.curves).forEach(curve => {
+		const canGroup = propertyGroupingEnabled && isGroupableCurve(curve) && !expandedGroupPaths.has(curve.path); // Признак сворачивания свойства в группу.
+		if (!canGroup) {
+			rows.push({ kind: "curve", curve });
+			return;
+		}
+		let group = groupsByPath.get(curve.path); // Существующая группа этого объекта.
+		if (!group) {
+			group = { kind: "group", path: curve.path, curves: [] };
+			groupsByPath.set(curve.path, group);
+			rows.push(group);
+		}
+		group.curves.push(curve);
+	});
+	// Финальная сортировка строк: групповая строка сравнивается по имени объекта, обычная — по "путь.свойство".
+	const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }); // Алфавитный компаратор с учётом чисел в именах.
+	const getRowSortKey = row => row.kind === "group" ? row.path : `${row.curve.path}.${row.curve.propertyName}`; // Ключ сортировки отображаемой строки.
+	rows.sort((leftRow, rightRow) => collator.compare(getRowSortKey(leftRow), getRowSortKey(rightRow)));
+	return rows;
+}
+
+// Переключает режим группировки свойств: перестраивает список свойств и дорожки таймлайна, сохраняет режим в localStorage.
+function setPropertyGroupingEnabled(enabled) {
+	propertyGroupingEnabled = Boolean(enabled);
+	try {
+		localStorage.setItem(propertyGroupingStorageKey, String(propertyGroupingEnabled)); // Запоминаем выбор пользователя между сессиями.
+	} catch (error) {
+		console.warn("Не удалось сохранить режим группировки свойств:", error);
+	}
+	expandedGroupPaths.clear(); // Смена режима возвращает все объекты к единому состоянию (свёрнуто/развёрнуто).
+	applyTimelineSearchFilter(currentTimelineSearchText);
+}
+
+// Разворачивает групповые свойства объекта в обычный список "имяОбъекта.свойство".
+function expandPropertyGroup(groupPath) {
+	expandedGroupPaths.add(groupPath);
+	renderPropertyList();
+	renderTracks();
+}
+
+// Сворачивает свойства объекта обратно под общую групповую дорожку с именем объекта.
+function collapsePropertyGroup(groupPath) {
+	expandedGroupPaths.delete(groupPath);
+	renderPropertyList();
+	renderTracks();
 }
 
 function getFullAnimationCurves() { // Возвращает полный список кривых для внешних систем и предпросмотра.
@@ -681,21 +768,26 @@ window.updatePlayhead = updatePlayhead;
 window.renderTracks = renderTracks;
 window.renderPropertyList = renderPropertyList;
 
-// Удаляет кривую свойства из полного списка текущего AnimationClip.
-function deleteAnimationCurve(curve) {
-	const removedTrackId = getTrackId(curve); // Идентификатор удаляемого трека до изменения данных.
-	const removeCurve = item => item !== curve && getTrackId(item) !== removedTrackId; // Предикат исключения кривой из списка.
+// Удаляет одну или несколько кривых свойств (всю группу объекта) из полного списка текущего AnimationClip.
+function deleteAnimationCurves(curves) {
+	const removedTrackIds = new Set(curves.map(curve => getTrackId(curve))); // Идентификаторы удаляемых треков до изменения данных.
+	const removeCurve = item => !curves.includes(item) && !removedTrackIds.has(getTrackId(item)); // Предикат исключения кривых из списка.
 	sourceAnimationCurves = sourceAnimationCurves.filter(removeCurve); // Удаление из полного списка клипа.
 	animationData.curves = animationData.curves.filter(removeCurve); // Удаление из текущего отфильтрованного списка.
 	filteredAnimationCurves = filteredAnimationCurves.filter(removeCurve); // Удаление из списка результатов поиска.
-	selectedKeyframes = selectedKeyframes.filter(selection => selection.trackId !== removedTrackId); // Снятие выделения ключей удалённого свойства.
+	selectedKeyframes = selectedKeyframes.filter(selection => !removedTrackIds.has(selection.trackId)); // Снятие выделения ключей удалённых свойств.
 
 	if (window.AnimationBinding?.resetSceneState) {
 		window.AnimationBinding.resetSceneState();
 	}
 
 	applyTimelineSearchFilter(currentTimelineSearchText);
-	recordHistory("Удаление свойства");
+	recordHistory(curves.length > 1 ? "Удаление группы свойств" : "Удаление свойства");
+}
+
+// Удаляет кривую свойства из полного списка текущего AnimationClip.
+function deleteAnimationCurve(curve) {
+	deleteAnimationCurves([curve]);
 }
 
 // Переименовывает свойство кривой во всех представлениях текущего AnimationClip.
@@ -836,60 +928,12 @@ function renderPropertyList() {
 		return;
 	}
 
-	animationData.curves.forEach((curve, index) => {
-		const trackId = getTrackId(curve); // Идентификатор отображаемого трека.
-		const li = document.createElement("li"); // Элемент списка анимируемого свойства.
-		const fileName = curve.path.split('/').pop(); // Имя объекта без полного пути.
-		const nameEl = document.createElement("span"); // Текст имени анимируемого свойства.
-		const curveButton = document.createElement("button"); // Кнопка открытия редактора кривой.
-		const actionsButton = document.createElement("button"); // Кнопка открытия меню действий свойства.
-		nameEl.className = "property-name";
-		nameEl.textContent = fileName + "." + curve.propertyName;
-		curveButton.type = "button";
-		curveButton.className = "curve-open-button";
-		curveButton.textContent = "📈";
-		curveButton.title = "Редактировать AnimationCurve";
-		curveButton.style.display = "none";
-		actionsButton.type = "button";
-		actionsButton.className = "curve-open-button";
-		actionsButton.textContent = "🛠";
-		actionsButton.title = "Действия со свойством";
-		actionsButton.style.display = "none";
-		curveButton.addEventListener("click", event => {
-			event.stopPropagation();
-			openCurveEditor(curve);
-		});
-		actionsButton.addEventListener("click", event => {
-			event.stopPropagation();
-			const buttonRect = actionsButton.getBoundingClientRect(); // Координаты кнопки для показа меню под ней.
-			showPropertyActionsMenu(curve, buttonRect.left, buttonRect.bottom);
-		});
-		li.append(nameEl, actionsButton, curveButton);
-		li.dataset.trackId = trackId;
-		li.dataset.trackIndex = index;
-		li.dataset.path = curve.path;
-		li.dataset.property = curve.propertyName;
-
-		li.addEventListener("mouseenter", () => {
-			curveButton.style.display = "block";
-			actionsButton.style.display = "block";
-		});
-		li.addEventListener("mouseleave", () => {
-			curveButton.style.display = "none";
-			actionsButton.style.display = "none";
-		});
-		li.addEventListener("click", () => {
-			document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
-			li.classList.add("selected");
-		});
-		li.addEventListener("contextmenu", event => {
-			event.preventDefault();
-			event.stopPropagation();
-			document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
-			li.classList.add("selected");
-			showPropertyActionsMenu(curve, event.clientX, event.clientY);
-		});
-		propertyListEl.appendChild(li);
+	getDisplayTrackRows().forEach((displayRow, rowIndex) => {
+		if (displayRow.kind === "group") {
+			propertyListEl.appendChild(createGroupPropertyListItem(displayRow, rowIndex));
+			return;
+		}
+		propertyListEl.appendChild(createCurvePropertyListItem(displayRow.curve, rowIndex));
 	});
 
 	if (propertyListEl.firstElementChild) {
@@ -898,9 +942,143 @@ function renderPropertyList() {
 	propertyListEl.scrollTop = savedScrollTop;
 }
 
+// Создаёт строку списка свойств для отдельного (не сгруппированного) свойства объекта.
+function createCurvePropertyListItem(curve, rowIndex) {
+	const trackId = getTrackId(curve); // Идентификатор отображаемого трека.
+	const li = document.createElement("li"); // Элемент списка анимируемого свойства.
+	const fileName = curve.path.split('/').pop(); // Имя объекта без полного пути.
+	const nameEl = document.createElement("span"); // Текст имени анимируемого свойства.
+	const curveButton = document.createElement("button"); // Кнопка открытия редактора кривой.
+	const actionsButton = document.createElement("button"); // Кнопка открытия меню действий свойства.
+	const collapseButton = document.createElement("button"); // Кнопка «Свернуть свойства» для развёрнутой группы объекта.
+	nameEl.className = "property-name";
+	nameEl.textContent = fileName + "." + curve.propertyName;
+	curveButton.type = "button";
+	curveButton.className = "curve-open-button";
+	curveButton.textContent = "📈";
+	curveButton.title = "Редактировать AnimationCurve";
+	curveButton.style.display = "none";
+	actionsButton.type = "button";
+	actionsButton.className = "curve-open-button";
+	actionsButton.textContent = "🛠";
+	actionsButton.title = "Действия со свойством";
+	actionsButton.style.display = "none";
+	collapseButton.type = "button";
+	collapseButton.className = "curve-open-button";
+	collapseButton.textContent = "➖";
+	collapseButton.title = "Свернуть свойства";
+	collapseButton.style.display = "none";
+	curveButton.addEventListener("click", event => {
+		event.stopPropagation();
+		openCurveEditor(curve);
+	});
+	actionsButton.addEventListener("click", event => {
+		event.stopPropagation();
+		const buttonRect = actionsButton.getBoundingClientRect(); // Координаты кнопки для показа меню под ней.
+		showPropertyActionsMenu(curve, buttonRect.left, buttonRect.bottom);
+	});
+	collapseButton.addEventListener("click", event => {
+		event.stopPropagation();
+		collapsePropertyGroup(curve.path);
+	});
+	li.append(nameEl, actionsButton);
+	li.appendChild(curveButton);
+	// Кнопка сворачивания показывается у развёрнутых свойств объекта, у которого есть групповые свойства.
+	const hasGroupableSiblings = propertyGroupingEnabled && animationData.curves.some(item => item.path === curve.path && isGroupableCurve(item)); // Признак наличия группируемых свойств у объекта.
+	if (hasGroupableSiblings && expandedGroupPaths.has(curve.path)) li.appendChild(collapseButton);
+	li.dataset.trackId = trackId;
+	li.dataset.trackIndex = rowIndex;
+	li.dataset.path = curve.path;
+	li.dataset.property = curve.propertyName;
+
+	li.addEventListener("mouseenter", () => {
+		curveButton.style.display = "block";
+		actionsButton.style.display = "block";
+		collapseButton.style.display = "block";
+	});
+	li.addEventListener("mouseleave", () => {
+		curveButton.style.display = "none";
+		actionsButton.style.display = "none";
+		collapseButton.style.display = "none";
+	});
+	li.addEventListener("click", () => {
+		document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
+		li.classList.add("selected");
+	});
+	li.addEventListener("contextmenu", event => {
+		event.preventDefault();
+		event.stopPropagation();
+		document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
+		li.classList.add("selected");
+		showPropertyActionsMenu(curve, event.clientX, event.clientY);
+	});
+	return li;
+}
+
+// Создаёт групповую строку списка свойств: показывает только имя объекта и кнопку «Развернуть свойства».
+function createGroupPropertyListItem(displayRow, rowIndex) {
+	const li = document.createElement("li"); // Групповая строка списка свойств объекта.
+	const fileName = displayRow.path.split('/').pop(); // Имя объекта без полного пути.
+	const nameEl = document.createElement("span"); // Текст имени объекта групповой дорожки.
+	const actionsButton = document.createElement("button"); // Кнопка открытия меню действий группового свойства.
+	const expandButton = document.createElement("button"); // Кнопка «Развернуть свойства» групповой дорожки.
+	li.classList.add("group-property");
+	nameEl.className = "property-name";
+	nameEl.textContent = fileName;
+	actionsButton.type = "button";
+	actionsButton.className = "curve-open-button";
+	actionsButton.textContent = "🛠";
+	actionsButton.title = "Действия со свойством";
+	actionsButton.style.display = "none";
+	expandButton.type = "button";
+	expandButton.className = "curve-open-button";
+	expandButton.textContent = "➕";
+	expandButton.title = "Развернуть свойства";
+	expandButton.style.display = "none";
+	actionsButton.addEventListener("click", event => {
+		event.stopPropagation();
+		const buttonRect = actionsButton.getBoundingClientRect(); // Координаты кнопки для показа меню под ней.
+		showPropertyActionsMenu(displayRow.curves[0], buttonRect.left, buttonRect.bottom, displayRow.curves);
+	});
+	expandButton.addEventListener("click", event => {
+		event.stopPropagation();
+		expandPropertyGroup(displayRow.path);
+	});
+	li.append(nameEl, actionsButton, expandButton);
+	li.dataset.groupPath = displayRow.path;
+	li.dataset.trackIndex = rowIndex;
+	li.dataset.path = displayRow.path;
+	li.dataset.trackIds = displayRow.curves.map(curve => getTrackId(curve)).join(",");
+	// Групповая строка ссылается на первую кривую группы для логики, ожидающей data-track-id.
+	li.dataset.trackId = getTrackId(displayRow.curves[0]);
+
+	li.addEventListener("mouseenter", () => {
+		actionsButton.style.display = "block";
+		expandButton.style.display = "block";
+	});
+	li.addEventListener("mouseleave", () => {
+		actionsButton.style.display = "none";
+		expandButton.style.display = "none";
+	});
+	li.addEventListener("click", () => {
+		document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
+		li.classList.add("selected");
+	});
+	li.addEventListener("contextmenu", event => {
+		event.preventDefault();
+		event.stopPropagation();
+		document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
+		li.classList.add("selected");
+		showPropertyActionsMenu(displayRow.curves[0], event.clientX, event.clientY, displayRow.curves);
+	});
+	return li;
+}
+
 // --- Контекстное меню действий свойства (список #property-list) ---
 let propertyActionsMenuEl = null; // DOM-элемент закэшированного меню действий свойства.
 let propertyActionsMenuCurve = null; // Кривая, для которой сейчас показано меню действий.
+let propertyActionsMenuCurves = null; // Все кривые группы объекта, если меню открыто для групповой строки.
+let propertyActionsMenuItems = null; // Кэш пунктов меню действий: { button, isDisabled }, создаётся один раз.
 
 // Создаёт (при первом вызове) меню действий свойства в стиле timeline-context-menu и кэширует его.
 function getPropertyActionsMenu() {
@@ -908,20 +1086,25 @@ function getPropertyActionsMenu() {
 	propertyActionsMenuEl = document.createElement("div");
 	propertyActionsMenuEl.className = "timeline-context-menu";
 	propertyActionsMenuEl.style.display = "none";
-	const definitions = [ // Статичные описания команд меню: { label, action }.
-		{ label: "Переименовать", action: curve => renameAnimationCurve(curve) },
-		{ label: "Удалить", action: curve => deleteAnimationCurve(curve) },
+	const definitions = [ // Статичные описания команд меню: { label, action, isDisabled }.
+		{ label: "Переименовать", action: curve => renameAnimationCurve(curve), isDisabled: () => (propertyActionsMenuCurves?.length || 0) > 1 },
+		{ label: "Удалить", action: curve => deleteAnimationCurves(propertyActionsMenuCurves || [curve]) },
 	];
-	definitions.forEach(definition => {
+	propertyActionsMenuItems = definitions.map(definition => {
 		const button = document.createElement("button"); // Пункт меню действий свойства (создаётся один раз).
 		button.type = "button";
 		button.textContent = definition.label;
 		button.addEventListener("click", () => {
 			const curve = propertyActionsMenuCurve; // Кривая, для которой была вызвана команда.
+			const curves = propertyActionsMenuCurves; // Кривые группы объекта для групповых команд.
 			hidePropertyActionsMenu();
-			if (curve) definition.action(curve);
+			if (!curve) return;
+			propertyActionsMenuCurves = curves; // восстанавливаем контекст группы: hide очистил его до вызова команды
+			definition.action(curve);
+			propertyActionsMenuCurves = null;
 		});
 		propertyActionsMenuEl.appendChild(button);
+		return { button, isDisabled: definition.isDisabled };
 	});
 	document.body.appendChild(propertyActionsMenuEl);
 	return propertyActionsMenuEl;
@@ -931,14 +1114,20 @@ function getPropertyActionsMenu() {
 function hidePropertyActionsMenu() {
 	if (propertyActionsMenuEl) propertyActionsMenuEl.style.display = "none";
 	propertyActionsMenuCurve = null;
+	propertyActionsMenuCurves = null;
 }
 
 // Показывает меню действий для указанной кривой в заданных экранных координатах.
-function showPropertyActionsMenu(curve, clientX, clientY) {
+// groupCurves — все кривые групповой строки объекта: команды применяются сразу ко всей группе.
+function showPropertyActionsMenu(curve, clientX, clientY, groupCurves = null) {
 	if (!curve) return;
 	hideTimelineContextMenu();
 	const menu = getPropertyActionsMenu(); // Закэшированный контейнер меню.
 	propertyActionsMenuCurve = curve;
+	propertyActionsMenuCurves = groupCurves;
+	propertyActionsMenuItems.forEach(item => {
+		item.button.disabled = item.isDisabled ? Boolean(item.isDisabled()) : false; // доступность пункта для одиночной/групповой строки
+	});
 	menu.style.display = "block";
 	const menuRect = menu.getBoundingClientRect(); // Размеры меню для placement у краёв экрана.
 	menu.style.left = `${Math.min(clientX, window.innerWidth - menuRect.width - 8)}px`;
@@ -999,70 +1188,9 @@ function renderTracks() {
 	//tracksEl.style.width = `${displaySeconds * config.scale}px`;
 
 	if (timelineEventsMode) renderEventFunctionTracks();
-	else animationData.curves.forEach((curve, trackIndex) => {
-		const trackId = getTrackId(curve);
-		const row = document.createElement("div");
-		row.className = "track-row";
-		row.dataset.trackId = trackId;
-		row.dataset.trackIndex = trackIndex;
-
-		// При наведении на дорожку подсвечиваем связанное свойство в #property-list
-		row.addEventListener("mouseenter", () => {
-			const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
-			if (!propLi) return;
-			// Если подсвечиваем не выделенное свойство — временно скрываем текущее выделение
-			if (!propLi.classList.contains("selected")) {
-				suppressPropertySelectionForHover();
-			}
-			propLi.classList.add("hover-highlight");
-		});
-		row.addEventListener("mouseleave", () => {
-			const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
-			if (propLi) propLi.classList.remove("hover-highlight");
-			restoreSuppressedPropertySelection();
-		});
-
-		// Отображаем только пути с ключами, отличными от дефолтных (по желанию)
-		const hasActiveKeys = curve.keys.some(k =>
-			Math.abs(k.value) > 0.01 || Math.abs(k.time) < config.duration - 0.01
-		);
-
-		// always render, because all curves are important
-		curve.keys.forEach((key, keyIndex) => {
-			const time = snapTimeToFrame(parseFloat(key.time));
-			const leftPx = timeToPx(time);
-			if (time > maxTime) maxTime = time; //обновить длительность анимации
-			if (leftPx < -20 || leftPx > displaySeconds * config.scale + 20) return; // пропуск ключей за пределами видимой области
-			const keyframeEl = document.createElement("div");
-			keyframeEl.className = "keyframe";
-			keyframeEl.style.left = `${leftPx}px`;
-			keyframeEl.dataset.trackId = trackId;
-			keyframeEl.dataset.trackIndex = trackIndex;
-			keyframeEl.dataset.keyIndex = parseInt(keyIndex);
-			keyframeEl.dataset.time = time;
-			keyframeEl.dataset.value = key.value;
-			keyframeEl.title = `${curve.propertyName}: t=${time.toFixed(3)}s, v=${key.value}`;
-
-			// Проверка выделения
-			const isSelected = selectedKeyframes.some(s => s.trackId == trackId && s.keyIndex == keyIndex);
-			if (isSelected) {
-				keyframeEl.classList.add("selected");
-			} else {
-				keyframeEl.classList.remove("selected");
-			}
-
-			keyframeEl.addEventListener("mousedown", e => {
-				if (e.button !== 0) return; // Только ЛКМ
-				if (e.shiftKey === false && selectedKeyframes.length <= 1) deselectAllKeyframes();
-				e.stopPropagation();
-				e.preventDefault();
-				// Вызываем функцию перетаскивания
-				startDraggingKeyframe(keyframeEl, curve, keyIndex, e);
-			});
-			row.appendChild(keyframeEl);
-		});
-
-		tracksEl.appendChild(row);
+	else getDisplayTrackRows().forEach((displayRow, rowIndex) => {
+		if (displayRow.kind === "group") tracksEl.appendChild(createGroupTrackRow(displayRow, rowIndex));
+		else tracksEl.appendChild(createCurveTrackRow(displayRow.curve, rowIndex));
 	});
 
 	config.duration = maxTime;
@@ -1077,6 +1205,153 @@ function renderTracks() {
 	renderEventsTrack();
 	updateTimelineScrollbar();
 	updatePlayhead();
+}
+
+// Возвращает список выделения {trackId, keyIndex} для DOM-элемента ключа:
+// у группового ключа — все скрытые ключи свойств объекта в этом кадре, у обычного — один ключ.
+function getKeyframeSelectionEntries(keyEl) {
+	if (keyEl.dataset.groupEntries) {
+		try {
+			return JSON.parse(keyEl.dataset.groupEntries); // Записи всех кривых группы в этом кадре.
+		} catch (error) {
+			console.warn("Не удалось разобрать groupEntries ключа:", error);
+		}
+	}
+	return [{ trackId: keyEl.dataset.trackId, keyIndex: Number(keyEl.dataset.keyIndex) }];
+}
+
+// Подсвечивает связанную строку списка свойств при наведении на дорожку (общая логика обычной и групповой дорожки).
+function attachTrackRowHoverHighlight(row, trackId) {
+	row.addEventListener("mouseenter", () => {
+		const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
+		if (!propLi) return;
+		// Если подсвечиваем не выделенное свойство — временно скрываем текущее выделение
+		if (!propLi.classList.contains("selected")) {
+			suppressPropertySelectionForHover();
+		}
+		propLi.classList.add("hover-highlight");
+	});
+	row.addEventListener("mouseleave", () => {
+		const propLi = propertyListEl.querySelector(`li[data-track-id="${CSS.escape(trackId)}"]`); // элемент списка свойств, связанный с дорожкой
+		if (propLi) propLi.classList.remove("hover-highlight");
+		restoreSuppressedPropertySelection();
+	});
+}
+
+// Создаёт дорожку таймлайна для отдельного (не сгруппированного) свойства объекта.
+function createCurveTrackRow(curve, rowIndex) {
+	const trackId = getTrackId(curve); // Идентификатор отображаемого трека.
+	const row = document.createElement("div"); // Строка дорожки ключевых кадров свойства.
+	row.className = "track-row";
+	row.dataset.trackId = trackId;
+	row.dataset.trackIndex = rowIndex;
+	attachTrackRowHoverHighlight(row, trackId);
+
+	// always render, because all curves are important
+	curve.keys.forEach((key, keyIndex) => {
+		const time = snapTimeToFrame(parseFloat(key.time)); // Время ключа, привязанное к кадру.
+		const leftPx = timeToPx(time); // Позиция ключа в пикселях.
+		if (leftPx < -20 || leftPx > displaySeconds * config.scale + 20) return; // пропуск ключей за пределами видимой области
+		const keyframeEl = document.createElement("div"); // DOM-элемент ключевого кадра.
+		keyframeEl.className = "keyframe";
+		keyframeEl.style.left = `${leftPx}px`;
+		keyframeEl.dataset.trackId = trackId;
+		keyframeEl.dataset.trackIndex = rowIndex;
+		keyframeEl.dataset.keyIndex = parseInt(keyIndex);
+		keyframeEl.dataset.time = time;
+		keyframeEl.dataset.value = key.value;
+		keyframeEl.title = `${curve.propertyName}: t=${time.toFixed(3)}s, v=${key.value}`;
+
+		// Проверка выделения
+		const isSelected = selectedKeyframes.some(s => s.trackId == trackId && s.keyIndex == keyIndex); // Признак выделенного ключа.
+		keyframeEl.classList.toggle("selected", isSelected);
+
+		keyframeEl.addEventListener("mousedown", e => {
+			if (e.button !== 0) return; // Только ЛКМ
+			if (e.shiftKey === false && selectedKeyframes.length <= 1) deselectAllKeyframes();
+			e.stopPropagation();
+			e.preventDefault();
+			// Вызываем функцию перетаскивания
+			startDraggingKeyframe(keyframeEl, curve, keyIndex, e);
+		});
+		row.appendChild(keyframeEl);
+	});
+	return row;
+}
+
+// Создаёт групповую дорожку таймлайна: одна линия с объединёнными ключами всех свойств группы объекта.
+function createGroupTrackRow(displayRow, rowIndex) {
+	const groupCurves = displayRow.curves; // Кривые свойств, скрытых под групповой дорожкой.
+	const firstTrackId = getTrackId(groupCurves[0]); // Идентификатор первой кривой группы для совместимости data-track-id.
+	const row = document.createElement("div"); // Групповая строка дорожки объекта.
+	row.className = "track-row group-track-row";
+	row.dataset.trackId = firstTrackId;
+	row.dataset.trackIndex = rowIndex;
+	row.dataset.groupPath = displayRow.path;
+	row.dataset.trackIds = groupCurves.map(curve => getTrackId(curve)).join(",");
+	attachTrackRowHoverHighlight(row, firstTrackId);
+
+	// Объединяем ключи всех кривых группы по времени: один маркер на кадр.
+	const entriesByTime = new Map(); // time -> [{ trackId, keyIndex, curve, key }] по всем свойствам группы.
+	groupCurves.forEach(curve => {
+		const trackId = getTrackId(curve); // Идентификатор кривой группы.
+		curve.keys.forEach((key, keyIndex) => {
+			const time = snapTimeToFrame(parseFloat(key.time)); // Время ключа, привязанное к кадру.
+			if (!entriesByTime.has(time)) entriesByTime.set(time, []);
+			entriesByTime.get(time).push({ trackId, keyIndex, curve, key });
+		});
+	});
+
+	Array.from(entriesByTime.keys()).sort((a, b) => a - b).forEach(time => {
+		const entries = entriesByTime.get(time); // Ключи всех свойств группы в этом кадре.
+		const leftPx = timeToPx(time); // Позиция группового ключа в пикселях.
+		if (leftPx < -20 || leftPx > displaySeconds * config.scale + 20) return; // пропуск ключей за пределами видимой области
+		const keyframeEl = document.createElement("div"); // DOM-элемент группового ключевого кадра.
+		keyframeEl.className = "keyframe group-keyframe";
+		keyframeEl.style.left = `${leftPx}px`;
+		keyframeEl.dataset.trackId = entries[0].trackId;
+		keyframeEl.dataset.trackIndex = rowIndex;
+		keyframeEl.dataset.keyIndex = entries[0].keyIndex;
+		keyframeEl.dataset.time = time;
+		keyframeEl.dataset.value = entries[0].key.value;
+		keyframeEl.dataset.groupPath = displayRow.path;
+		// Полный список скрытых ключей: выделение группового ключа выделяет все свойства группы в этом кадре.
+		keyframeEl.dataset.groupEntries = JSON.stringify(entries.map(entry => ({ trackId: entry.trackId, keyIndex: entry.keyIndex })));
+		const fileName = displayRow.path.split('/').pop(); // Имя объекта без полного пути.
+		keyframeEl.title = `${fileName}: t=${time.toFixed(3)}s\n` + entries.map(entry => `${entry.curve.propertyName}: v=${entry.key.value}`).join("\n");
+
+		// Групповой ключ выделен, если выделен хотя бы один из его скрытых ключей.
+		const isSelected = entries.some(entry => selectedKeyframes.some(s => s.trackId === entry.trackId && Number(s.keyIndex) === entry.keyIndex)); // Признак выделения группового ключа.
+		keyframeEl.classList.toggle("selected", isSelected);
+
+		keyframeEl.addEventListener("mousedown", e => {
+			if (e.button !== 0) return; // Только ЛКМ
+			const selectionEntries = getKeyframeSelectionEntries(keyframeEl); // Скрытые ключи этого группового кадра.
+			const allSelected = selectionEntries.every(entry => selectedKeyframes.some(s => s.trackId === entry.trackId && Number(s.keyIndex) === entry.keyIndex)); // Все ли скрытые ключи уже выделены.
+			if (!e.shiftKey && !allSelected) {
+				selectedKeyframes = [];
+				selectedMasterTimes = [];
+			}
+			e.stopPropagation();
+			e.preventDefault();
+			// Вызываем функцию перетаскивания: selectKeyframes внутри добавит все скрытые ключи группы.
+			startDraggingKeyframe(keyframeEl, entries[0].curve, entries[0].keyIndex, e);
+		});
+		row.appendChild(keyframeEl);
+	});
+	return row;
+}
+
+// Добавляет ключевой кадр сразу во все свойства групповой дорожки в позиции двойного клика.
+function addGroupKeyframeAtTimelinePosition(groupPath, clickClientX, timelineElement) {
+	const groupCurves = animationData.curves.filter(curve => curve.path === groupPath && isGroupableCurve(curve)); // Кривые групповых свойств объекта.
+	if (groupCurves.length === 0) return;
+	const newTime = getTimelineTimeFromClientX(clickClientX, timelineElement); // Время нового ключа под курсором.
+	groupCurves.forEach(curve => {
+		const interpolatedValue = getKeyValueAtTime(getTrackId(curve), newTime); // Текущее интерполированное значение свойства.
+		addKeyframeToCurve(curve, newTime, interpolatedValue);
+	});
+	finalizeTimelineAfterKeyframeInsert();
 }
 
 // Создаём обработчик клика
@@ -1237,8 +1512,9 @@ function isElementInRect(element, rect) {
 function updateKeyframeSelectionVisuals() {
 	const selectedSet = new Set(selectedKeyframes.map(s => `${s.trackId}|${s.keyIndex}`));
 	document.querySelectorAll('.keyframe').forEach(keyEl => {
-		const keyId = `${keyEl.dataset.trackId}|${keyEl.dataset.keyIndex}`;
-		keyEl.classList.toggle('selected', selectedSet.has(keyId));
+		// Групповой ключ выделен, если выделен хотя бы один из его скрытых ключей свойств.
+		const isSelected = getKeyframeSelectionEntries(keyEl).some(entry => selectedSet.has(`${entry.trackId}|${entry.keyIndex}`));
+		keyEl.classList.toggle('selected', isSelected);
 	});
 }
 
@@ -1416,6 +1692,12 @@ tracksContainerEl.addEventListener("dblclick", e => { // Отслеживаем 
 		return;
 	}
 	const clickedElement = e.target.closest('.track-row'); // Ищем track-row, на который был двойной клик
+
+	if (clickedElement && clickedElement.dataset.groupPath) { // Двойной клик по групповой дорожке — ключ во все свойства группы.
+		addGroupKeyframeAtTimelinePosition(clickedElement.dataset.groupPath, e.clientX, tracksEl);
+		return;
+	}
+
 	let targetTrackId = null;
 
 	if (clickedElement) { // Если двойной клик был по конкретному track-row
@@ -1424,6 +1706,10 @@ tracksContainerEl.addEventListener("dblclick", e => { // Отслеживаем 
 		const selectedPropertyLi = document.querySelector("#property-list li.selected");
 		if (!selectedPropertyLi) {
 			alert("Выберите трек в списке свойств для добавления ключевого кадра.");
+			return;
+		}
+		if (selectedPropertyLi.dataset.groupPath) { // Выбрана групповая строка — добавляем ключи всем её свойствам.
+			addGroupKeyframeAtTimelinePosition(selectedPropertyLi.dataset.groupPath, e.clientX, tracksEl);
 			return;
 		}
 		targetTrackId = selectedPropertyLi.dataset.trackId; // Берем trackId из выбранного элемента
@@ -1490,9 +1776,8 @@ window.addEventListener("mousemove", e => {
 		const newSelection = [];
 		containerEl.querySelectorAll('.keyframe').forEach(keyEl => {
 			if (isElementInRect(keyEl, selectionRect.getBoundingClientRect())) {
-				const trackId = keyEl.dataset.trackId;
-				const keyIndex = parseInt(keyEl.dataset.keyIndex, 10);
-				newSelection.push({ trackId, keyIndex });
+				// Групповой ключ добавляет в выделение все скрытые ключи свойств объекта в этом кадре.
+				newSelection.push(...getKeyframeSelectionEntries(keyEl));
 			}
 		});
 		selectedKeyframes = newSelection;
@@ -1609,7 +1894,10 @@ function startDraggingTimelineItems(options, mouseEvent) {
 function startDraggingKeyframe(keyEl, curve, keyIndex, mouseEvent) {
 	const trackId = keyEl.dataset.trackId;
 	document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));
-	const propLi = document.querySelector(`#property-list li[data-track-id="${trackId}"]`);
+	// Групповой ключ подсвечивает групповую строку объекта, обычный — строку своего свойства.
+	const propLi = keyEl.dataset.groupPath
+		? document.querySelector(`#property-list li[data-group-path="${CSS.escape(keyEl.dataset.groupPath)}"]`)
+		: document.querySelector(`#property-list li[data-track-id="${CSS.escape(trackId)}"]`);
 	if (propLi) propLi.classList.add("selected");
 
 	selectKeyframes(keyEl);
@@ -1652,14 +1940,17 @@ function getSelectedEventsForInspector() {
 	return selectedEventIndexes.filter(index => animationData?.events?.[index]).map(index => ({ event: animationData.events[index], index }));
 }
 
-// Добавляем текущий keyframe в selectedKeyframes, если его там нет
+// Добавляем текущий keyframe в selectedKeyframes, если его там нет.
+// Для группового ключа добавляются все скрытые ключи свойств объекта в этом кадре.
 function selectKeyframes(keyEl) {
-	const trackId = keyEl.dataset.trackId; // trackId выбранного ключевого кадра
-	const keyIndex = Number(keyEl.dataset.keyIndex); // keyIndex выбранного ключевого кадра
-	const existsIdx = selectedKeyframes.findIndex(s => s.trackId == trackId && Number(s.keyIndex) === keyIndex); // индекс уже выделенного ключа
-	if (existsIdx === -1) {
-		selectedKeyframes.push({ trackId, keyIndex });
-	}
+	getKeyframeSelectionEntries(keyEl).forEach(entry => {
+		const trackId = entry.trackId; // trackId выделяемого ключевого кадра
+		const keyIndex = Number(entry.keyIndex); // keyIndex выделяемого ключевого кадра
+		const existsIdx = selectedKeyframes.findIndex(s => s.trackId == trackId && Number(s.keyIndex) === keyIndex); // индекс уже выделенного ключа
+		if (existsIdx === -1) {
+			selectedKeyframes.push({ trackId, keyIndex });
+		}
+	});
 }
 
 function onTimelineItemDrag(e) {

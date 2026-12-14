@@ -390,7 +390,7 @@ input[type="range"].mixed-value {
 
 #property-list li {
 	padding: 0;
-	height: 30px;
+	height: 24px;
 	display: flex;
 	align-items: center;
 	padding-left: 10px;
@@ -585,7 +585,7 @@ input[type="range"].mixed-value {
 }
 
 .track-row {
-	height: 30px;
+	height: 24px;
 	position: relative;
 	border-bottom: 1px solid #2a2a2a;
 	cursor: pointer;
@@ -598,12 +598,35 @@ input[type="range"].mixed-value {
 	position: absolute;
 	width: 12px;
 	height: 12px;
-	background: #4CAF50;
+	background: #28d257;
 	border-radius: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
 	cursor: pointer;
 	z-index: 2;
+}
+
+/* Групповой ключевой кадр: ромб ◆, объединяет скрытые свойства объекта (позиция и угол) в один маркер */
+.keyframe.group-keyframe {
+	width: 10px;
+	height: 10px;
+	border-radius: 1px;
+	background: #8BC34A;
+	/* Поворот квадрата на 45° превращает маркер в ромб, сохраняя центрирование на времени ключа */
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.keyframe.group-keyframe:hover {
+	background: #FFB74D;
+}
+
+.keyframe.group-keyframe.selected {
+	background: #4fc3f7;
+}
+
+/* Групповая строка списка свойств: показывает только имя объекта */
+#property-list li.group-property .property-name {
+	font-weight: bold;
 }
 
 .keyframe:hover,

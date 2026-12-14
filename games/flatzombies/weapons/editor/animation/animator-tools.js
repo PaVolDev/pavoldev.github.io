@@ -126,13 +126,13 @@ function copySelectedKeyframes() {
 		const entries = getSelectedKeyframeEntries(); // актуальные ссылки на выделенные ключи
 		if (entries.length === 0) return false;
 		const anchorTime = Math.min(...entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time)))); // крайний левый выделенный ключ — начало скопированной группы
-		const trackOrder = animationData.curves.map(curve => getTrackId(curve)); // порядок дорожек для переноса вставки по Y
+		const displayRows = getDisplayTrackRows(); // отображаемые строки с учётом группировки свойств
 		const tracksMap = new Map(); // группировка скопированных ключей по дорожкам
 		entries.forEach(entry => {
 			if (!tracksMap.has(entry.trackId)) {
 				tracksMap.set(entry.trackId, {
 					trackId: entry.trackId,
-					rowIndex: Math.max(0, trackOrder.indexOf(entry.trackId)),
+					rowIndex: Math.max(0, getDisplayRowIndexByCurve(displayRows, entry.curve)), // позиция отображаемой строки для переноса вставки по Y
 					keys: []
 				});
 			}
@@ -186,29 +186,46 @@ function getPasteAnchorTime(kind) {
 	return snapTimeToFrame(Math.max(0, Number(config.currentTime) || 0));
 }
 
-// Находит целевую дорожку для вставки по Y: без выделения ключей ищем предыдущую
-// скопированную дорожку выше выбранной (или первую видимую при работе от playhead).
-function resolvePasteTargetCurve(sourceTrackId, rowIndexOffset) {
-	const visibleCurves = animationData.curves; // видимый список дорожек после поиска
-	if (!visibleCurves.length) return null;
+// Находит индекс отображаемой строки, которой принадлежит кривая (групповая строка содержит несколько кривых).
+function getDisplayRowIndexByCurve(displayRows, curve) {
+	return displayRows.findIndex(row => row.kind === "group" ? row.curves.includes(curve) : row.curve === curve);
+}
 
+// Собирает кривые назначения для вставки буфера по отображаемым строкам от базовой строки.
+// В групповую строку попадают только свойства с теми же именами, что и в буфере:
+// если у объекта назначения одно свойство из трёх скопированных — вставится только оно, без затирания чужих значений.
+// В обычные строки буфер раскладывается по Y со смещением, как раньше.
+function resolvePasteTargetsByRows(displayRows, baseRowIndex, bufferTracks) {
+	const targets = new Map(); // trackId буфера -> кривая назначения.
+	if (displayRows.length === 0 || baseRowIndex < 0) return targets;
+	const minRow = Math.min(...bufferTracks.map(track => track.rowIndex)); // верхняя дорожка буфера для нормализации смещений по Y
+	bufferTracks.forEach(track => {
+		const rowIndexOffset = track.rowIndex - minRow; // смещение дорожки относительно верхней дорожки буфера
+		const targetRowIndex = Math.min(displayRows.length - 1, Math.max(0, baseRowIndex + rowIndexOffset)); // строка назначения со смещением по Y
+		const targetRow = displayRows[targetRowIndex]; // отображаемая строка назначения
+		const sourceTrack = getTrack(track.trackId); // свойство исходной дорожки буфера
+		if (targetRow.kind === "group") {
+			// Только свойство с тем же именем: отсутствующие у объекта свойства пропускаются.
+			const matchedCurve = targetRow.curves.find(curve => curve.propertyName === sourceTrack.propertyName && (curve.type || "") === sourceTrack.type);
+			if (matchedCurve) targets.set(track.trackId, matchedCurve);
+			return;
+		}
+		targets.set(track.trackId, targetRow.curve);
+	});
+	return targets;
+}
+
+// Определяет базовую отображаемую строку вставки: верхняя выделенная ключами строка,
+// иначе выбранная строка списка свойств, иначе первая строка (вставка от playhead).
+function getPasteBaseRowIndex(displayRows) {
 	const selectedEntries = getSelectedKeyframeEntries(); // выделение назначения для привязки по Y
-	if (selectedEntries.length === 0) {
-		// Вставка от playhead: сохраняем исходные свойства, если их дорожки видимы.
-		const directCurve = getCurveById(sourceTrackId); // дорожка с тем же свойством, что и в буфере
-		if (directCurve) return directCurve;
-		const selectedLi = document.querySelector("#property-list li.selected"); // выбранная строка списка свойств
-		const baseIndex = selectedLi ? visibleCurves.findIndex(curve => getTrackId(curve) === selectedLi.dataset.trackId) : 0; // базовая дорожка вставки
-		const targetIndex = Math.min(visibleCurves.length - 1, Math.max(0, (baseIndex >= 0 ? baseIndex : 0) + rowIndexOffset)); // дорожка со смещением по Y
-		return visibleCurves[targetIndex] || null;
+	if (selectedEntries.length > 0) {
+		const targetIndexes = selectedEntries.map(entry => getDisplayRowIndexByCurve(displayRows, entry.curve)).filter(index => index >= 0); // индексы выделенных строк
+		if (targetIndexes.length > 0) return Math.min(...targetIndexes);
 	}
-
-	// Вставка на выделение: раскладка буфера по Y от верхней выделенной дорожки.
-	const targetIndexes = selectedEntries.map(entry => visibleCurves.indexOf(entry.curve)).filter(index => index >= 0); // индексы выделенных дорожек
-	if (targetIndexes.length === 0) return getCurveById(sourceTrackId) || null;
-	const baseIndex = Math.min(...targetIndexes); // верхняя выделенная дорожка — точка отсчёта по Y
-	const targetIndex = Math.min(visibleCurves.length - 1, Math.max(0, baseIndex + rowIndexOffset)); // итоговая дорожка вставки по Y
-	return visibleCurves[targetIndex] || null;
+	const selectedLi = document.querySelector("#property-list li.selected"); // выбранная строка списка свойств
+	if (selectedLi) return Number(selectedLi.dataset.trackIndex) || 0;
+	return 0;
 }
 
 // Вставляет скопированные ключи поверх имеющихся: первый ключ группы попадает в якорь,
@@ -218,20 +235,19 @@ function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = 
 	if (!keyframeClipboard || keyframeClipboard.kind !== "keys" || !keyframeClipboard.tracks.length) return false;
 
 	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("keys"); // точка вставки по X: группа раскладывается вправо от неё
-	const sourceRows = keyframeClipboard.tracks.map(track => track.rowIndex); // исходные позиции дорожек буфера
-	const minRow = Math.min(...sourceRows); // верхняя дорожка буфера для нормализации смещений по Y
 	const insertedSnapshots = []; // снимки вставленных ключей для восстановления выделения
 	const touchedCurves = new Set(); // изменённые кривые для сортировки и merge
+	const displayRows = getDisplayTrackRows(); // отображаемые строки с учётом группировки свойств
 	const overrideBaseIndex = targetTrackIdOverride
-		? animationData.curves.findIndex(curve => getTrackId(curve) === targetTrackIdOverride)
-		: -1; // индекс свойства под курсором в видимом списке (-1 — вставка по обычным правилам)
+		? getDisplayRowIndexByCurve(displayRows, getCurveById(targetTrackIdOverride))
+		: -1; // индекс строки свойства под курсором в отображаемом списке (-1 — вставка по обычным правилам)
+
+	// Базовая строка вставки: свойство под курсором имеет приоритет, иначе выделение/выбранная строка списка.
+	const baseRowIndex = overrideBaseIndex >= 0 ? overrideBaseIndex : getPasteBaseRowIndex(displayRows);
+	const pasteTargets = resolvePasteTargetsByRows(displayRows, baseRowIndex, keyframeClipboard.tracks); // карта назначений буфера по свойствам
 
 	keyframeClipboard.tracks.forEach(track => {
-		const rowIndexOffset = track.rowIndex - minRow; // смещение дорожки относительно верхней дорожки буфера
-		// Свойство под курсором имеет приоритет: буфер раскладывается по Y от него.
-		const targetCurve = overrideBaseIndex >= 0
-			? animationData.curves[Math.min(animationData.curves.length - 1, Math.max(0, overrideBaseIndex + rowIndexOffset))]
-			: resolvePasteTargetCurve(track.trackId, rowIndexOffset); // дорожка назначения по Y
+		const targetCurve = pasteTargets.get(track.trackId); // дорожка назначения по Y (null — свойства нет у объекта назначения)
 		if (!targetCurve) return;
 
 		const targetTrackId = getTrackId(targetCurve); // идентификатор дорожки назначения
@@ -457,9 +473,9 @@ function selectRenderedKeyframesByTrackIds(trackIds) {
 	const selection = []; // выделение ключей только из отрисованных дорожек
 	const times = new Set(); // времена выделенных ключей для master-выделения
 	tracksEl.querySelectorAll(".keyframe").forEach(keyEl => {
-		const trackId = keyEl.dataset.trackId; // дорожка отрисованного ключа
-		if (!trackIds.has(trackId)) return;
-		selection.push({ trackId, keyIndex: Number(keyEl.dataset.keyIndex) });
+		if (!trackIds.has(keyEl.dataset.trackId)) return;
+		// Групповой ключ выделяет все скрытые ключи свойств объекта в этом кадре.
+		getKeyframeSelectionEntries(keyEl).forEach(entry => selection.push({ trackId: entry.trackId, keyIndex: Number(entry.keyIndex) }));
 		times.add(snapTimeToFrame(Number(keyEl.dataset.time)));
 	});
 	if (selection.length === 0) return false;
@@ -902,7 +918,7 @@ timelinePanel.addEventListener("contextmenu", e => {
 	const element = e.target.closest(".tracks, .master-track, .events-track") || tracksEl; // элемент для пересчёта координат времени
 	// Определяем свойство под курсором: сначала по ключу/дорожке, затем по строке на высоте курсора.
 	const trackEl = e.target.closest(".keyframe, .track-row"); // ключ или дорожка под курсором
-	let contextTrackId = trackEl ? (trackEl.dataset.trackId ?? null) : null; // trackId свойства под курсором
+	let contextTrackId = trackEl ? (trackEl.dataset.trackId ?? null) : null; // trackId свойства под курсором (у групповой дорожки — первая кривая группы)
 	let contextFunctionName = trackEl && trackEl.classList.contains("event-function-row") ? trackEl.dataset.functionName : null; // функция события под курсором (режим событий)
 	if (contextTrackId === null && contextFunctionName === null && tracksEl.contains(e.target)) {
 		const rowAtCursor = Array.from(tracksEl.querySelectorAll(".track-row")).find(row => {
@@ -938,8 +954,13 @@ tracksEl.addEventListener("mousedown", e => {
 		propertyListEl.querySelectorAll("li").forEach(item => item.classList.toggle("selected", item.dataset.functionName === functionName));
 		return;
 	}
-	const trackId = row.dataset.trackId; // свойство этой дорожки
+	const trackId = row.dataset.trackId; // свойство этой дорожки (у групповой — первая кривая группы)
 	if (!trackId) return;
+	if (row.dataset.groupPath) {
+		// Групповая дорожка выделяет групповую строку объекта в списке свойств.
+		propertyListEl.querySelectorAll("li").forEach(item => item.classList.toggle("selected", item.dataset.groupPath === row.dataset.groupPath));
+		return;
+	}
 	propertyListEl.querySelectorAll("li").forEach(item => item.classList.toggle("selected", item.dataset.trackId === trackId));
 });
 
@@ -1000,6 +1021,7 @@ let fileMenuEl = null; // контейнер выпадающего меню "Ф
 let editMenuEl = null; // контейнер выпадающего меню "Меню"
 let speedSubmenuEl = null; // подменю выбора скорости воспроизведения
 let loopMenuItemEl = null; // пункт-переключатель "Зациклить воспроизведение"
+let groupPropertiesMenuItemEl = null; // пункт-переключатель "Группировать свойства"
 let speedMenuItemEl = null; // пункт, открывающий подменю скорости
 let speedSubmenuHideTimer = null; // таймер отложенного скрытия подменю скорости
 
@@ -1040,8 +1062,12 @@ function hideTopMenus() {
 function refreshEditMenuState() {
 	if (loopMenuItemEl) {
 		const loopEnabled = config.loopPlayback !== false; // текущее состояние зацикливания
-		loopMenuItemEl.textContent = `${loopEnabled ? "✔" : "　"} Зациклить воспроизведение`;
+		loopMenuItemEl.textContent = `${loopEnabled ? "☑" : "☐"} Зациклить воспроизведение`;
 		loopMenuItemEl.classList.toggle("checked", loopEnabled);
+	}
+	if (groupPropertiesMenuItemEl) {
+		groupPropertiesMenuItemEl.textContent = `${propertyGroupingEnabled ? "☑" : "☐"} Группировать свойства`;
+		groupPropertiesMenuItemEl.classList.toggle("checked", propertyGroupingEnabled);
 	}
 	if (speedMenuItemEl) {
 		speedMenuItemEl.textContent = `Скорость воспроизведения: ×${config.playbackSpeed} ▸`;
@@ -1049,7 +1075,7 @@ function refreshEditMenuState() {
 	if (speedSubmenuEl) {
 		speedSubmenuEl.querySelectorAll("button").forEach(item => {
 			const isActive = Number(item.dataset.speed) === Number(config.playbackSpeed); // выбран ли этот множитель скорости
-			item.textContent = `${isActive ? "✔" : "　"} ×${item.dataset.speed}`;
+			item.textContent = `${isActive ? "☑" : "☐"} ×${item.dataset.speed}`;
 			item.classList.toggle("checked", isActive);
 		});
 	}
@@ -1102,6 +1128,15 @@ function getEditMenu() {
 		refreshEditMenuState();
 	});
 	editMenuEl.appendChild(loopMenuItemEl);
+
+	groupPropertiesMenuItemEl = document.createElement("button"); // пункт-переключатель группировки свойств объекта
+	groupPropertiesMenuItemEl.type = "button";
+	groupPropertiesMenuItemEl.className = "menu-check-item";
+	groupPropertiesMenuItemEl.addEventListener("click", () => {
+		setPropertyGroupingEnabled(!propertyGroupingEnabled); // сворачиваем/разворачиваем групповые свойства всех объектов
+		refreshEditMenuState();
+	});
+	editMenuEl.appendChild(groupPropertiesMenuItemEl);
 
 	speedMenuItemEl = document.createElement("button"); // пункт, открывающий подменю скорости
 	speedMenuItemEl.type = "button";
