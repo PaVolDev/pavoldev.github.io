@@ -1007,12 +1007,15 @@ function createCurvePropertyListItem(curve, rowIndex) {
 }
 
 // Создаёт групповую строку списка свойств: показывает только имя объекта и кнопку «Развернуть свойства».
+// Если в группе единственная кривая, рядом с «Развернуть свойства» показывается кнопка редактора кривой.
 function createGroupPropertyListItem(displayRow, rowIndex) {
 	const li = document.createElement("li"); // Групповая строка списка свойств объекта.
 	const fileName = displayRow.path.split('/').pop(); // Имя объекта без полного пути.
 	const nameEl = document.createElement("span"); // Текст имени объекта групповой дорожки.
 	const actionsButton = document.createElement("button"); // Кнопка открытия меню действий группового свойства.
 	const expandButton = document.createElement("button"); // Кнопка «Развернуть свойства» групповой дорожки.
+	const curveButton = document.createElement("button"); // Кнопка редактора кривой для группы с единственной кривой.
+	const hasSingleCurve = displayRow.curves.length === 1; // Признак группы с единственным анимируемым свойством.
 	li.classList.add("group-property");
 	nameEl.className = "property-name";
 	nameEl.textContent = fileName;
@@ -1026,6 +1029,11 @@ function createGroupPropertyListItem(displayRow, rowIndex) {
 	expandButton.textContent = "➕";
 	expandButton.title = "Развернуть свойства";
 	expandButton.style.display = "none";
+	curveButton.type = "button";
+	curveButton.className = "curve-open-button";
+	curveButton.textContent = "📈";
+	curveButton.title = "Редактировать AnimationCurve";
+	curveButton.style.display = "none";
 	actionsButton.addEventListener("click", event => {
 		event.stopPropagation();
 		const buttonRect = actionsButton.getBoundingClientRect(); // Координаты кнопки для показа меню под ней.
@@ -1035,7 +1043,13 @@ function createGroupPropertyListItem(displayRow, rowIndex) {
 		event.stopPropagation();
 		expandPropertyGroup(displayRow.path);
 	});
-	li.append(nameEl, actionsButton, expandButton);
+	curveButton.addEventListener("click", event => {
+		event.stopPropagation();
+		openCurveEditor(displayRow.curves[0]);
+	});
+	li.append(nameEl, actionsButton);
+	if (hasSingleCurve) li.appendChild(curveButton);
+	li.appendChild(expandButton);
 	li.dataset.groupPath = displayRow.path;
 	li.dataset.trackIndex = rowIndex;
 	li.dataset.path = displayRow.path;
@@ -1046,10 +1060,12 @@ function createGroupPropertyListItem(displayRow, rowIndex) {
 	li.addEventListener("mouseenter", () => {
 		actionsButton.style.display = "block";
 		expandButton.style.display = "block";
+		if (hasSingleCurve) curveButton.style.display = "block";
 	});
 	li.addEventListener("mouseleave", () => {
 		actionsButton.style.display = "none";
 		expandButton.style.display = "none";
+		curveButton.style.display = "none";
 	});
 	li.addEventListener("click", () => {
 		document.querySelectorAll("#property-list li").forEach(el => el.classList.remove("selected"));

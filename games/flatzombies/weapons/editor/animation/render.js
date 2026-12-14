@@ -192,8 +192,8 @@ let isDraggingCamera = false; // Флаг режима панорамирова�
 let dragStartCameraPos = { x: 0, y: 0 }; // Позиция камеры в момент начала панорамирования.
 let dragStartCameraMouseScreen = { x: 0, y: 0 }; // Точка курсора в пикселях канваса в момент начала панорамирования.
 
-const hierarchyDiv = document.getElementById('hierarchy');
-const propertiesDiv = document.getElementById('properties');
+const hierarchyDiv = document.getElementById('hierarchy'); //Иерархия объектов. Контейнер с именами, список имён объектов на экране
+const propertiesDiv = document.getElementById('properties'); //Свойства выделеных объектов на экране. Контейнер с полями для изменения объекта
 
 
 function rotateVec(vec, deg) {
@@ -1231,7 +1231,7 @@ function trimTransparentEdges(base64, maxSize, step, padding, callback) {
 
 
 //ВЫБРАТЬ ОБЪЕКТ
-// addToSelection=true (Ctrl+клик) добавляет объект к выбору или убирает его из множественного выбора.
+// addToSelection=true (Ctrl/Cmd/Shift+клик) добавляет объект к выбору или убирает его из множественного выбора.
 function selectObject(obj, addToSelection = false) {
 	if (selectedObject && spriteScreenListeners[selectedObject.name]) spriteScreenListeners[selectedObject.name].onInactive(selectedObject);
 	if (!obj) {
@@ -1356,6 +1356,7 @@ function startMove(event, cameraMove) {
 		beginCameraDrag(mouseSx, mouseSy);
 		return;
 	}
+	const additiveSelection = !!(event.ctrlKey || event.metaKey || event.shiftKey); // Ctrl/Cmd/Shift+клик — множественный выбор прямо на сцене.
 	let pivotHitObject = null;// Check for pivot hit on any object
 	// const sortedForHit = [...scene.sceneObjects].sort((a, b) => (a.parent === "" ? 1 : 0) - (b.parent === "" ? 1 : 0) || b.sortingOrder - a.sortingOrder);
 	// for (const o of sortedForHit) {
@@ -1368,7 +1369,7 @@ function startMove(event, cameraMove) {
 	// 		}
 	// 	}
 	// }
-	if (!event.shiftKey && selectedObject && selectedObject.canChangePivot) {
+	if (!additiveSelection && selectedObject && selectedObject.canChangePivot) { // С модификатором выбора клик не должен начинать перетаскивание pivot.
 		const pivot = getWorldPosition(selectedObject.name);
 		const dist = Math.sqrt((wx - pivot.x) ** 2 + (wy - pivot.y) ** 2);
 		if (dist < 10 / viewPPU) {
@@ -1409,7 +1410,7 @@ function startMove(event, cameraMove) {
 	} else {
 		hit = getObjectAtMouse(event, selectedObject); //Найти объект под курсором мыши
 		if (hit) {
-			selectObject(hit);
+			selectObject(hit, additiveSelection); // Ctrl/Cmd/Shift добавляет объект к выбору или убирает его из множественного выбора.
 		}
 	}
 	if (hit == null) hit = selectedObject;
@@ -1430,7 +1431,7 @@ function startMove(event, cameraMove) {
 		}
 		if (hit !== originalHit) dragSelectionToRestore = originalHit;
 		if (hit !== selectedObject) {
-			selectObject(hit); // Инспектор и обработчики жеста относятся к реально изменяемому объекту.
+			selectObject(hit, additiveSelection); // Инспектор и обработчики жеста относятся к реально изменяемому объекту.
 		}
 		// Режим фиксируется в начале жеста. Shift имеет приоритет над Ctrl.
 		dragRotateOnly = !!event.shiftKey && !!hit.parent;
@@ -1650,7 +1651,15 @@ function mouseUp(event) {
 			lastParentPosition.x = selectedObject.localPosition.x;
 			lastParentPosition.y = selectedObject.localPosition.y;
 		}
-		if (!dragSelectionToRestore) selectObject(selectedObject); // Refresh properties
+		if (!dragSelectionToRestore) {
+			if (selectedObjects.length > 1 && selectedObjects.includes(selectedObject)) { // После жеста сохраняем множественный выбор, обновляем только инспектор.
+				refreshInspectorFields();
+				refreshHierarchy();
+				renderScene();
+			} else {
+				selectObject(selectedObject); // Refresh properties
+			}
+		}
 	}
 
 	if (dragSelectionToRestore) {
@@ -1658,7 +1667,13 @@ function mouseUp(event) {
 		dragSelectionToRestore = null;
 		// Обработчики завершения и запись позы уже выполнены для фактической цели жеста.
 		if (scene.sceneObjects.includes(originalObject)) {
-			selectObject(originalObject);
+			if (selectedObjects.length > 1 && selectedObjects.includes(originalObject)) { // Множественный выбор не схлопываем до одного объекта.
+				refreshInspectorFields();
+				refreshHierarchy();
+				renderScene();
+			} else {
+				selectObject(originalObject);
+			}
 		} else if (selectedObject && scene.sceneObjects.includes(selectedObject)) {
 			selectObject(selectedObject);
 		}
@@ -1668,8 +1683,11 @@ function mouseUp(event) {
 	// Не менять выбор на другую кость после перетаскивания или отпускания вне сцены.
 	if (dragHasMoved || event.type === 'blur' || event.type === 'touchcancel') return;
 	if (checkObjectByCursorOnMouseUp) {
+		const additiveSelection = !!(event.ctrlKey || event.metaKey || event.shiftKey); // Ctrl/Cmd/Shift при отпускании — переключение объекта в множественном выборе.
 		const hit = getObjectAtMouse(event, selectedObject); //Найти объект под курсором мыши
-		if (hit !== selectedObject) {
+		if (additiveSelection) {
+			if (hit) selectObject(hit, true); // Повторный клик с модификатором по выбранному объекту убирает его из выбора.
+		} else if (hit !== selectedObject) {
 			selectObject(hit);
 		}
 	}
