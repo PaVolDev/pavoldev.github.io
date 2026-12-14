@@ -106,7 +106,41 @@ function updateHistoryButtons() {
 // При копировании смещения ключей нормализуются от крайнего левого ключа группы (>= 0).
 // При вставке группа начинается от якоря (крайний ЛЕВЫЙ выделенный ключ назначения
 // или позиция playhead) и раскладывается ВПРАВО, ложась поверх выделения.
-let keyframeClipboard = null; // буфер обмена: { kind, anchorTime, tracks: [{ trackId, rowIndex, keys: [{ offset, key }] }] }
+// Буфер хранится в localStorage и общий для всех вкладок редактора: скопировал в одной — вставил в другой.
+// Буфер НЕ очищается после вставки и остаётся доступным для повторных вставок.
+const keyframeClipboardStorageKey = "animationEditorKeyframeClipboard"; // ключ localStorage с общим буфером обмена ключей/событий
+let keyframeClipboard = null; // буфер обмена в памяти вкладки (резерв, если localStorage недоступен): { kind, anchorTime, tracks: [...] }
+
+// Читает буфер обмена из localStorage, чтобы вставка видела кадры, скопированные в любой вкладке.
+function getKeyframeClipboard() {
+	try {
+		const raw = localStorage.getItem(keyframeClipboardStorageKey); // JSON-строка буфера, записанная любой вкладкой
+		if (raw === null) {
+			keyframeClipboard = null; // в хранилище буфера нет — синхронизируем копию в памяти
+			return null;
+		}
+		const parsed = JSON.parse(raw); // содержимое буфера, восстановленное из JSON
+		if (parsed && (parsed.kind === "keys" || parsed.kind === "events")) {
+			keyframeClipboard = parsed;
+			return parsed;
+		}
+		keyframeClipboard = null; // данные в хранилище повреждены — считаем буфер пустым
+		return null;
+	} catch (e) {
+		return keyframeClipboard; // localStorage недоступен — используем копию в памяти текущей вкладки
+	}
+}
+
+// Записывает буфер обмена в localStorage: он сохраняется после вставки и доступен другим вкладкам.
+function setKeyframeClipboard(buffer) {
+	keyframeClipboard = buffer;
+	try {
+		if (buffer) localStorage.setItem(keyframeClipboardStorageKey, JSON.stringify(buffer));
+		else localStorage.removeItem(keyframeClipboardStorageKey); // восстановление пустого буфера (например, после дублирования)
+	} catch (e) {
+		// localStorage недоступен — буфер живёт только в памяти текущей вкладки
+	}
+}
 
 // Сбрасывает выделение после копирования: пользователь сам укажет место вставки
 // курсором или новым выделением, иначе вставка легла бы поверх скопированных кадров.
@@ -141,7 +175,7 @@ function copySelectedKeyframes() {
 				key: { ...entry.keyframe }
 			});
 		});
-		keyframeClipboard = { kind: "keys", anchorTime, tracks: Array.from(tracksMap.values()) };
+		setKeyframeClipboard({ kind: "keys", anchorTime, tracks: Array.from(tracksMap.values()) });
 		clearSelectionAfterCopy();
 		showEditorToast(`Скопировано ключей: ${entries.length} (якорь ${anchorTime.toFixed(3)}s)`);
 		return true;
@@ -151,7 +185,7 @@ function copySelectedKeyframes() {
 	if (selectedEvents.length > 0) {
 		const anchorTime = Math.min(...selectedEvents.map(entry => snapTimeToFrame(Number(entry.event.time)))); // крайнее левое выделенное событие — начало группы
 		const functionOrder = getEventFunctionTracks().map(group => group.name); // порядок функций в списке для переноса вставки по Y (как дорожки у ключей)
-		keyframeClipboard = {
+		setKeyframeClipboard({
 			kind: "events",
 			anchorTime,
 			events: selectedEvents.map(entry => ({
@@ -159,7 +193,7 @@ function copySelectedKeyframes() {
 				rowIndex: Math.max(0, functionOrder.indexOf(entry.event.functionName || "")), // позиция функции события в отображаемом списке
 				event: { ...entry.event }
 			}))
-		};
+		});
 		clearSelectionAfterCopy();
 		showEditorToast(`Скопировано событий: ${selectedEvents.length}`);
 		return true;
@@ -232,7 +266,8 @@ function getPasteBaseRowIndex(displayRows) {
 // остальные раскладываются вправо от него. anchorOverride задаёт точку вставки явно (дублирование),
 // targetTrackIdOverride — свойство назначения под курсором (вставка из контекстного меню).
 function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = null) {
-	if (!keyframeClipboard || keyframeClipboard.kind !== "keys" || !keyframeClipboard.tracks.length) return false;
+	const clipboard = getKeyframeClipboard(); // снимок буфера из localStorage: кадры могли быть скопированы в другой вкладке
+	if (!clipboard || clipboard.kind !== "keys" || !clipboard.tracks.length) return false;
 
 	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("keys"); // точка вставки по X: группа раскладывается вправо от неё
 	const insertedSnapshots = []; // снимки вставленных ключей для восстановления выделения
@@ -244,9 +279,9 @@ function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = 
 
 	// Базовая строка вставки: свойство под курсором имеет приоритет, иначе выделение/выбранная строка списка.
 	const baseRowIndex = overrideBaseIndex >= 0 ? overrideBaseIndex : getPasteBaseRowIndex(displayRows);
-	const pasteTargets = resolvePasteTargetsByRows(displayRows, baseRowIndex, keyframeClipboard.tracks); // карта назначений буфера по свойствам
+	const pasteTargets = resolvePasteTargetsByRows(displayRows, baseRowIndex, clipboard.tracks); // карта назначений буфера по свойствам
 
-	keyframeClipboard.tracks.forEach(track => {
+	clipboard.tracks.forEach(track => {
 		const targetCurve = pasteTargets.get(track.trackId); // дорожка назначения по Y (null — свойства нет у объекта назначения)
 		if (!targetCurve) return;
 
@@ -293,7 +328,8 @@ function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = 
 // остальные раскладываются вправо от него. anchorOverride задаёт точку вставки явно (курсор, дублирование),
 // targetFunctionNameOverride — функция события назначения (вставка в другое событие под курсором/выделением).
 function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride = null) {
-	if (!keyframeClipboard || keyframeClipboard.kind !== "events" || !keyframeClipboard.events.length) return false;
+	const clipboard = getKeyframeClipboard(); // снимок буфера из localStorage: события могли быть скопированы в другой вкладке
+	if (!clipboard || clipboard.kind !== "events" || !clipboard.events.length) return false;
 
 	const anchorTime = Number.isFinite(anchorOverride) ? snapTimeToFrame(anchorOverride) : getPasteAnchorTime("events"); // точка вставки событий по X: группа раскладывается вправо
 	if (!Array.isArray(animationData.events)) animationData.events = [];
@@ -302,11 +338,11 @@ function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride 
 	const overrideBaseIndex = hasFunctionOverride
 		? functionGroups.findIndex(group => group.name === targetFunctionNameOverride)
 		: -1; // индекс функции назначения в списке (-1 — перенос без раскладки по строкам)
-	const minRow = Math.min(...keyframeClipboard.events.map(item => item.rowIndex ?? 0)); // верхняя функция буфера для нормализации смещений по Y
+	const minRow = Math.min(...clipboard.events.map(item => item.rowIndex ?? 0)); // верхняя функция буфера для нормализации смещений по Y
 
 	// Сначала собираем всю группу: вставка по одному событию с filter на каждой итерации
 	// сдвигала индексы уже вставленных событий и могла удалять их при переносе в одну функцию.
-	const pastedEvents = keyframeClipboard.events.map(item => {
+	const pastedEvents = clipboard.events.map(item => {
 		const newTime = snapTimeToFrame(anchorTime + item.offset); // время вставляемого события: якорь + смещение вправо
 		const pastedEvent = { ...item.event, time: newTime }; // вставляемое событие с новым временем
 		// Как у ключей: группа раскладывается по строкам от функции назначения,
@@ -342,11 +378,12 @@ function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride 
 
 // Вставляет содержимое буфера обмена в зависимости от его типа и текущего режима.
 function pasteClipboard() {
-	if (!keyframeClipboard) {
+	const clipboard = getKeyframeClipboard(); // читаем буфер из localStorage: кадры могли быть скопированы в другой вкладке
+	if (!clipboard) {
 		showEditorToast("Буфер обмена пуст");
 		return false;
 	}
-	if (keyframeClipboard.kind === "events") {
+	if (clipboard.kind === "events") {
 		const selectedEvents = getSelectedEventsForInspector(); // выделенные события назначения
 		// Как у ключей: вставка на выделение переносит группу в функцию выделенного события.
 		const targetFunctionName = selectedEvents.length > 0 ? (selectedEvents[0].event.functionName || "") : null; // функция назначения из выделения
@@ -361,11 +398,12 @@ function pasteClipboard() {
 
 // Вставка из контекстного меню: события ложатся под новое выделение, а без него — под курсор.
 function pasteClipboardFromContext() {
-	if (!keyframeClipboard) {
+	const clipboard = getKeyframeClipboard(); // читаем буфер из localStorage: кадры могли быть скопированы в другой вкладке
+	if (!clipboard) {
 		showEditorToast("Буфер обмена пуст");
 		return false;
 	}
-	if (keyframeClipboard.kind === "events") {
+	if (clipboard.kind === "events") {
 		const context = timelineContextMenuContext; // контекст показа меню с позицией курсора и событием под ним
 		// Новое выделение имеет приоритет, как у ключей свойств; иначе якорь — позиция курсора.
 		const cursorAnchor = selectedEventIndexes.length === 0 && context
@@ -395,7 +433,7 @@ function cutSelectedKeyframes() {
 	const savedKeySelection = [...selectedKeyframes]; // выделенные ключи до копирования
 	const savedEventSelection = [...selectedEventIndexes]; // выделенные события до копирования
 	if (!copySelectedKeyframes()) return false;
-	if (keyframeClipboard?.kind === "events") {
+	if (getKeyframeClipboard()?.kind === "events") {
 		selectedEventIndexes = savedEventSelection;
 		return deleteSelectedEvents();
 	}
@@ -405,7 +443,7 @@ function cutSelectedKeyframes() {
 
 // Дублирует выделение сразу после крайнего правого ключа, не затирая буфер обмена (Ctrl+D).
 function duplicateSelectedKeyframes() {
-	const savedClipboard = keyframeClipboard; // буфер обмена до дублирования
+	const savedClipboard = getKeyframeClipboard(); // буфер обмена до дублирования (снимок из localStorage)
 	// Якорь и ширина считаются ДО копирования: copy сбрасывает выделение.
 	const entries = getSelectedKeyframeEntries(); // выделенные ключи для дублирования
 	const events = getSelectedEventsForInspector(); // выделенные события для дублирования
@@ -421,7 +459,7 @@ function duplicateSelectedKeyframes() {
 		return false;
 	}
 	if (!copySelectedKeyframes()) return false;
-	const buffer = keyframeClipboard; // свежая копия выделения
+	const buffer = getKeyframeClipboard(); // свежая копия выделения
 	let pasted = false;
 	if (buffer.kind === "events") {
 		const savedCurrentTime = config.currentTime; // позиция playhead до временной подмены
@@ -433,7 +471,7 @@ function duplicateSelectedKeyframes() {
 	} else {
 		pasted = pasteClipboardKeyframes(duplicateAnchor);
 	}
-	keyframeClipboard = savedClipboard; // дублирование не должно затирать буфер обмена
+	setKeyframeClipboard(savedClipboard); // дублирование не должно затирать буфер обмена (в том числе в localStorage)
 	return pasted;
 }
 
@@ -787,7 +825,7 @@ function buildTimelineContextMenuItems(menu) {
 	const definitions = [ // статичные описания команд: { label, action, isDisabled }
 		{ label: "Копировать (Ctrl+C)", action: copySelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
 		{ label: "Вырезать (Ctrl+X)", action: cutSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
-		{ label: "Вставить (Ctrl+V)", action: pasteClipboardFromContext, isDisabled: () => !keyframeClipboard },
+		{ label: "Вставить (Ctrl+V)", action: pasteClipboardFromContext, isDisabled: () => !getKeyframeClipboard() },
 		{ label: "Дублировать (Ctrl+D)", action: duplicateSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
 		{ label: "Удалить (Del)", action: () => (selectedEventIndexes.length > 0 ? deleteSelectedEvents() : deleteSelectedKeyframes()), isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
 		{ label: "Изменить значение...", action: editSelectedKeyframeValuePrompt, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
