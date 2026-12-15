@@ -5,6 +5,17 @@ function onLoadNewJson(json) {
 		json["player.man.thigh.Transform.localEulerAngles.z"] = parseFloat(json["player.man.thigh.Transform.localEulerAngles.z"]) - 15;
 		json["player.man.thigh2.Transform.localEulerAngles.z"] = parseFloat(json["player.man.thigh2.Transform.localEulerAngles.z"]) - 15;
 	}
+	if (json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"]){
+		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.gameObject.SetActive"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localEulerAngles.z"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localPosition"];
+	}
 	if (json["storeInfo.editorIconUpdateMode"] == "onSave") {
 		delete json["storeInfo.iconBase64"];
 		delete json["storeInfo.editorIconUpdateMode"];
@@ -24,6 +35,11 @@ function onSaveJson(json) {
 		const imageInfo = renderSpritesToBase64(ignoreIconSprites, ['WeaponSilencerMod.localPoint'], 1, mainIconHeight, mainIconWidth, mainIconSceneScale);
 		json['storeInfo.iconBase64'] = imageInfo.base64;
 		json["storeInfo.editorIconUpdateMode"] = "onSave";
+	}
+	if (json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"]){
+		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pixelPerUnit"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pivotPoint"];
 	}
 	json["storeInfo.iconBase64.pixelPerUnit"] = json["storeInfo.iconBase64.pixelPerUnit"] || 150;
 	json["player.man.thigh.SpriteRenderer.flipX"] = "false";
@@ -263,7 +279,7 @@ var baseParams = [  //Список параметров, доступные дл
 var sampleParams = [ //Список всех параметров, относящиеся только к оружию в руках
 	// { fieldPath: "player.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	// { fieldPath: "player.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	// { fieldPath: "player.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	// { fieldPath: "player.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	// { fieldPath: "player.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	// { fieldPath: "player.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	// { fieldPath: "player.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -309,7 +325,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -318,7 +334,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm.forearm.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm.forearm.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -327,7 +343,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -336,7 +352,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -345,7 +361,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -354,7 +370,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -363,7 +379,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -372,7 +388,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.SpriteRenderer.sprite", "comment": "Пальцы на рукоятке оружия, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: false },
+	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.SpriteRenderer.sprite", "comment": "Пальцы на рукоятке оружия, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: false },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.body.weaponParent.arm2.forearm2.fingers2.girth2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -382,7 +398,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -391,7 +407,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -400,7 +416,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh.shin.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh.shin.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh.shin.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh.shin.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh.shin.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh.shin.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh.shin.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -409,7 +425,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh2.shin2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh2.shin2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh2.shin2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh2.shin2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh2.shin2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh2.shin2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh2.shin2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -418,7 +434,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh.shin.foot.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh.shin.foot.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh.shin.foot.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh.shin.foot.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh.shin.foot.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh.shin.foot.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh.shin.foot.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
@@ -427,7 +443,7 @@ var sampleParams = [ //Список всех параметров, относя�
 
 	{ fieldPath: "player.man.thigh2.shin2.foot2.Transform.localPosition", "comment": "Координаты объекта для расположения", type: "Vector3", value: "(1.1, 0.2, 0)" },
 	{ fieldPath: "player.man.thigh2.shin2.foot2.Transform.localEulerAngles.z", "comment": "Угол наклона", type: "float", value: 0 },
-	{ fieldPath: "player.man.thigh2.shin2.foot2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canChangePosition: true },
+	{ fieldPath: "player.man.thigh2.shin2.foot2.SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", type: "Sprite", suffix: ".SpriteRenderer.sprite", value: "", canChangePivot: true, canMove: true },
 	{ fieldPath: "player.man.thigh2.shin2.foot2.SpriteRenderer.sprite.pivotPoint", "comment": "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "player.man.thigh2.shin2.foot2.SpriteRenderer.sprite.pixelPerUnit", "comment": "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "player.man.thigh2.shin2.foot2.SpriteRenderer.sortingOrder", "comment": "Порядок прорисовки для рендера", type: "int", value: 0 },
