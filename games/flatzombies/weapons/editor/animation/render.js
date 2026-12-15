@@ -1234,6 +1234,7 @@ function trimTransparentEdges(base64, maxSize, step, padding, callback) {
 // addToSelection=true (Ctrl/Cmd/Shift+клик) добавляет объект к выбору или убирает его из множественного выбора.
 function selectObject(obj, addToSelection = false) {
 	if (selectedObject && spriteScreenListeners[selectedObject.name]) spriteScreenListeners[selectedObject.name].onInactive(selectedObject);
+	if (objectMenuButton) objectMenuButton.style.visibility = obj ? 'visible' : 'hidden'; // Кнопка ☰ показывается только при выбранном объекте.
 	if (!obj) {
 		selectedObjects = [];
 		window.selectedObjects = selectedObjects;
@@ -1264,6 +1265,7 @@ function selectObject(obj, addToSelection = false) {
 	}
 	window.selectedObjects = selectedObjects;
 	if (!selectedObject) { // Множественный выбор опустел — скрываем инспектор.
+		if (objectMenuButton) objectMenuButton.style.visibility = 'hidden';
 		propertiesDiv.style.display = 'none';
 		window.selectedObject = null;
 		refreshHierarchy();
@@ -1299,6 +1301,175 @@ function addObject() {
 	updateImageCache();
 	refreshHierarchy();
 	renderScene();
+}
+
+
+// ——— МЕНЮ ДЕЙСТВИЙ ОБЪЕКТА (кнопка ☰ рядом с propName) ———
+const objectMenuElement = document.getElementById('objectMenu'); // Выпадающее меню действий выбранного объекта.
+const objectMenuButton = document.getElementById('propMenuBtn'); // Кнопка ☰ для открытия меню действий объекта.
+if (objectMenuButton && !selectedObject) objectMenuButton.style.visibility = 'hidden'; // До выбора объекта кнопка меню скрыта.
+
+//Показать или скрыть меню действий выбранного объекта по нажатию на кнопку ☰
+function toggleObjectMenu(event) {
+	event?.stopPropagation();
+	if (!objectMenuElement || !objectMenuButton) return;
+	if (!selectedObject) { alert('Сначала выберите объект на сцене'); return; }
+	if (objectMenuElement.style.display != 'none') { hideObjectMenu(); return; }
+	const renameButton = objectMenuElement.querySelector('button'); // Пункт "Переименовать": доступен только для одиночного выбора.
+	if (renameButton) renameButton.disabled = getSelectedObjects().length > 1;
+	objectMenuElement.style.display = 'block';
+	const buttonRect = objectMenuButton.getBoundingClientRect(); // Координаты кнопки для размещения меню под ней.
+	objectMenuElement.style.left = Math.max(4, Math.min(buttonRect.left, window.innerWidth - objectMenuElement.offsetWidth - 4)) + 'px';
+	objectMenuElement.style.top = (buttonRect.bottom + 2) + 'px';
+}
+
+//Скрыть меню действий объекта
+function hideObjectMenu() {
+	if (objectMenuElement) objectMenuElement.style.display = 'none';
+}
+
+//Закрыть меню при клике вне кнопки ☰ и самого меню, а также по клавише Escape
+document.addEventListener('click', (event) => {
+	if (!objectMenuElement || objectMenuElement.style.display == 'none') return;
+	if (objectMenuElement.contains(event.target) || objectMenuButton?.contains(event.target)) return;
+	hideObjectMenu();
+});
+document.addEventListener('keydown', (event) => {
+	if (event.key == 'Escape') hideObjectMenu();
+});
+
+//Собрать имена выбранных объектов и всех их потомков в иерархии сцены
+function collectSceneObjectNamesWithDescendants(rootObjects) {
+	const names = new Set(rootObjects.map(obj => obj.name));
+	let foundNewChild = true;
+	while (foundNewChild) {
+		foundNewChild = false;
+		scene.sceneObjects.forEach(child => {
+			if (names.has(child.parent) && !names.has(child.name)) {
+				names.add(child.name);
+				foundNewChild = true;
+			}
+		});
+	}
+	return names;
+}
+
+//Переименовать выбранный объект сцены и обновить пути кривых анимации и список экспорта
+function renameSelectedObject() {
+	hideObjectMenu();
+	const obj = selectedObject;
+	if (!obj) { alert('Сначала выберите объект на сцене'); return; }
+	if (!obj.parent) { alert('Корневой объект нельзя переименовать'); return; }
+	if (getSelectedObjects().length > 1) { alert('Переименование доступно только для одного выбранного объекта'); return; }
+	const oldName = obj.name; // Текущее имя объекта до переименования.
+	const newName = prompt('Новое имя объекта:', oldName)?.trim();
+	if (!newName || newName == oldName) return;
+	if (newName.includes('.')) { alert('Имя объекта не должно содержать точку "."'); return; }
+	if (scene.sceneObjects.some(o => o.name == newName)) { alert('Объект с таким именем уже существует!'); return; }
+	const oldPath = window.AnimationBinding?.buildObjectPath?.(obj) || oldName; // Старый полный путь объекта в иерархии сцены.
+	obj.name = newName;
+	scene.sceneObjects.forEach(child => { if (child.parent == oldName) child.parent = newName; }); // Дочерние объекты переносятся к новому имени родителя.
+	const newPath = window.AnimationBinding?.buildObjectPath?.(obj) || newName; // Новый полный путь объекта после переименования.
+	//Обновить пути кривых анимации, которые ссылаются на объект или его потомков
+	const renameCurvePath = (path) => {
+		if (!path) return path;
+		if (path == oldPath) return newPath;
+		if (path.startsWith(oldPath + '/')) return newPath + path.slice(oldPath.length);
+		if (path.endsWith('/' + oldPath)) return path.slice(0, path.length - oldPath.length) + newPath;
+		const nestedIndex = path.indexOf('/' + oldPath + '/');
+		if (nestedIndex != -1) return path.slice(0, nestedIndex + 1) + newPath + path.slice(nestedIndex + 1 + oldPath.length);
+		return path;
+	};
+	const curves = (typeof sourceAnimationCurves !== 'undefined' && sourceAnimationCurves) || window.animationData?.curves || []; // Полный список кривых редактируемого клипа.
+	curves.forEach(curve => { curve.path = renameCurvePath(curve.path); });
+	//Обновить выделение ключей: trackId имеет формат "path|type|propertyName" и зависит от пути объекта
+	if (typeof selectedKeyframes !== 'undefined') {
+		selectedKeyframes.forEach(key => {
+			const parts = (key.trackId || '').split('|'); // Сегменты идентификатора трека выделенного ключа.
+			const renamedPath = renameCurvePath(parts[0]);
+			if (renamedPath != parts[0]) {
+				parts[0] = renamedPath;
+				key.trackId = parts.join('|');
+			}
+		});
+	}
+	//Обновить имя в списке созданных объектов, подлежащих экспорту в JSON
+	if (typeof createdSceneObjectNames !== 'undefined' && createdSceneObjectNames.has(oldName)) {
+		createdSceneObjectNames.delete(oldName);
+		createdSceneObjectNames.add(newName);
+	}
+	if (Array.isArray(window.animationData?.newObjects)) {
+		window.animationData.newObjects.forEach(item => {
+			if (item.name == oldName) item.name = newName;
+			if (item.parent == oldName) item.parent = newName;
+		});
+	}
+	//Перенести слушатели событий и кэш изображений на новое имя объекта
+	if (spriteScreenListeners[oldName]) {
+		spriteScreenListeners[newName] = spriteScreenListeners[oldName];
+		delete spriteScreenListeners[oldName];
+	}
+	if (images[oldName]) {
+		images[newName] = images[oldName];
+		delete images[oldName];
+	}
+	if (lastImageCache[oldName] !== undefined) {
+		lastImageCache[newName] = lastImageCache[oldName];
+		delete lastImageCache[oldName];
+	}
+	updateImageCache();
+	selectObject(obj);
+	if (typeof applyTimelineSearchFilter === 'function') applyTimelineSearchFilter(typeof currentTimelineSearchText !== 'undefined' ? currentTimelineSearchText : '');
+	if (typeof recordHistory === 'function') recordHistory('Переименование объекта');
+}
+
+//Удалить выбранные объекты сцены вместе с потомками и их кривыми анимации
+function deleteSelectedObject() {
+	hideObjectMenu();
+	const selection = getSelectedObjects();
+	if (!selection.length) { alert('Сначала выберите объект на сцене'); return; }
+	const roots = selection.filter(obj => obj.parent); // Корневой объект не удаляется: он управляет панорамированием камеры.
+	if (!roots.length) { alert('Корневой объект нельзя удалить'); return; }
+	const removedNames = collectSceneObjectNamesWithDescendants(roots);
+	const confirmText = roots.length == 1
+		? 'Удалить объект "' + roots[0].name + '"' + (removedNames.size > 1 ? ' и его дочерние объекты (' + (removedNames.size - 1) + ')' : '') + '?'
+		: 'Удалить выбранные объекты (' + removedNames.size + ') вместе с дочерними?';
+	if (!confirm(confirmText)) return;
+	const removedPaths = scene.sceneObjects.filter(o => removedNames.has(o.name)).map(o => window.AnimationBinding?.buildObjectPath?.(o) || o.name); // Полные пути удаляемых объектов.
+	const parentName = roots[0].parent; // Имя родителя, который будет выбран после удаления.
+	//Удалить кривые анимации, которые ссылаются на удаляемые объекты
+	const isRemovedCurvePath = (path) => !!path && removedPaths.some(removedPath => path == removedPath || path.startsWith(removedPath + '/') || path.endsWith('/' + removedPath) || path.includes('/' + removedPath + '/'));
+	const removeCurve = (curve) => !isRemovedCurvePath(curve.path); // Предикат исключения кривых удаляемых объектов.
+	if (typeof sourceAnimationCurves !== 'undefined') sourceAnimationCurves = sourceAnimationCurves.filter(removeCurve);
+	if (window.animationData?.curves) window.animationData.curves = window.animationData.curves.filter(removeCurve);
+	if (typeof filteredAnimationCurves !== 'undefined') filteredAnimationCurves = filteredAnimationCurves.filter(removeCurve);
+	if (typeof selectedKeyframes !== 'undefined') selectedKeyframes = selectedKeyframes.filter(key => !isRemovedCurvePath((key.trackId || '').split('|')[0])); // trackId имеет формат "path|type|propertyName".
+	//Убрать объекты из списка созданных для экспорта и из newObjects клипа
+	if (typeof createdSceneObjectNames !== 'undefined') removedNames.forEach(name => createdSceneObjectNames.delete(name));
+	if (Array.isArray(window.animationData?.newObjects)) {
+		window.animationData.newObjects = window.animationData.newObjects.filter(item => !removedNames.has(item.name) && !removedNames.has(item.parent));
+	}
+	//Удалить объекты из сцены и очистить их кэш
+	removedNames.forEach(name => {
+		scene.removeObject(name);
+		delete images[name];
+		delete lastImageCache[name];
+		delete spriteScreenListeners[name];
+	});
+	selectedObjects = selectedObjects.filter(o => !removedNames.has(o.name));
+	window.selectedObjects = selectedObjects;
+	if (selectedObject && removedNames.has(selectedObject.name)) {
+		selectedObject = selectedObjects[selectedObjects.length - 1] || null;
+		window.selectedObject = selectedObject;
+	}
+	objectId = selectedObject ? scene.sceneObjects.indexOf(selectedObject) : -1;
+	if (selectedObject) {
+		selectObject(selectedObject);
+	} else {
+		selectObjectByName(parentName);
+	}
+	if (typeof applyTimelineSearchFilter === 'function') applyTimelineSearchFilter(typeof currentTimelineSearchText !== 'undefined' ? currentTimelineSearchText : '');
+	if (typeof recordHistory === 'function') recordHistory('Удаление объекта');
 }
 
 

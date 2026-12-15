@@ -48,7 +48,14 @@
 			</div>
 			<div class="panel-resizer resizer-v" id="resizer-object-list" data-tooltip="Перетащите, чтобы изменить ширину списка объектов и инспектора.<br>Двойной клик — сброс размера"></div>
 			<div id="sceneObjectInspector">
-				<span id="propName" style="overflow: hidden; text-wrap-mode: nowrap;"></span>
+				<div class="propNameRow">
+					<button type="button" id="propMenuBtn" class="objectMenuBtn" data-tooltip="Действия с объектом" onclick="toggleObjectMenu(event)">☰</button>
+					<span id="propName" style="overflow: hidden; text-wrap-mode: nowrap;"></span>
+					<div id="objectMenu" class="objectMenu" style="display: none;">
+						<button type="button" onclick="renameSelectedObject()">Переименовать</button>
+						<button type="button" class="objectMenuDanger" onclick="deleteSelectedObject()">Удалить</button>
+					</div>
+				</div>
 				<div id="properties">
 					<div>
 						<div style="display: grid; grid-template-columns: 20% 30% 20% 30%; align-items: center;" data-tooltip="Позиция объекта внутри родительского объекта">

@@ -231,7 +231,14 @@
 					<div id="hierarchy"></div>
 				</div>
 				<div>
-					<span id="propName" style="text-align: right; overflow: hidden; text-wrap-mode: nowrap;"></span>
+					<div class="propNameRow">
+						<button type="button" id="propMenuBtn" class="objectMenuBtn" data-tooltip="Действия с объектом" onclick="toggleObjectMenu(event)">☰</button>
+						<span id="propName" style="overflow: hidden; text-wrap-mode: nowrap;"></span>
+						<div id="objectMenu" class="objectMenu" style="display: none;">
+							<button type="button" onclick="renameSelectedObject()">Переименовать</button>
+							<button type="button" class="objectMenuDanger" onclick="deleteSelectedObject()">Удалить</button>
+						</div>
+					</div>
 					<hr>
 					<div id="properties" style="display: none;">
 						<div>

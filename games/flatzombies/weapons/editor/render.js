@@ -631,6 +631,7 @@ function bleedTransparentPixels(imageData, alphaThreshold = 20) {
 //ВЫБРАТЬ ОБЪЕКТ 
 function selectObject(obj) {
 	if (selectedObject && spriteScreenListeners[selectedObject.name]) spriteScreenListeners[selectedObject.name].onInactive(selectedObject);
+	if (objectMenuButton) objectMenuButton.style.visibility = obj ? 'visible' : 'hidden'; // Кнопка ☰ показывается только при выбранном объекте.
 	if (!obj) { propertiesDiv.style.display = 'none'; return; }
 	objectId = sceneObjects.indexOf(obj);
 	if (objectId == -1) objectId = sceneObjects.findIndex(item => item.name == obj.name);
@@ -684,6 +685,186 @@ function addObject() {
 	updateImageCache();
 	refreshHierarchy();
 	renderScene();
+}
+
+
+// ——— МЕНЮ ДЕЙСТВИЙ ОБЪЕКТА (кнопка ☰ рядом с propName) ———
+const objectMenuElement = document.getElementById('objectMenu'); // Выпадающее меню действий выбранного объекта.
+const objectMenuButton = document.getElementById('propMenuBtn'); // Кнопка ☰ для открытия меню действий объекта.
+if (objectMenuButton && !selectedObject) objectMenuButton.style.visibility = 'hidden'; // До выбора объекта кнопка меню скрыта.
+
+//Показать или скрыть меню действий выбранного объекта по нажатию на кнопку ☰
+function toggleObjectMenu(event) {
+	event?.stopPropagation();
+	if (!objectMenuElement || !objectMenuButton) return;
+	if (!selectedObject) { alert(tr('Сначала выберите объект на сцене')); return; }
+	if (objectMenuElement.style.display != 'none') { hideObjectMenu(); return; }
+	objectMenuElement.style.display = 'block';
+	const buttonRect = objectMenuButton.getBoundingClientRect(); // Координаты кнопки для размещения меню под ней.
+	objectMenuElement.style.left = Math.max(4, Math.min(buttonRect.left, window.innerWidth - objectMenuElement.offsetWidth - 4)) + 'px';
+	objectMenuElement.style.top = (buttonRect.bottom + 2) + 'px';
+}
+
+//Скрыть меню действий объекта
+function hideObjectMenu() {
+	if (objectMenuElement) objectMenuElement.style.display = 'none';
+}
+
+//Закрыть меню при клике вне кнопки ☰ и самого меню, а также по клавише Escape
+document.addEventListener('click', (event) => {
+	if (!objectMenuElement || objectMenuElement.style.display == 'none') return;
+	if (objectMenuElement.contains(event.target) || objectMenuButton?.contains(event.target)) return;
+	hideObjectMenu();
+});
+document.addEventListener('keydown', (event) => {
+	if (event.key == 'Escape') hideObjectMenu();
+});
+
+//Получить короткий префикс объекта из его параметра: "parent.child.SpriteRenderer.sprite" -> "parent.child"
+function getSceneObjectPrefix(obj) {
+	if (!obj?.parameter) return null;
+	const param = findByPath(obj.parameter); // Параметр, связанный с объектом сцены.
+	if (!param) return null;
+	return getPrefix(param.fieldPath, param.suffix);
+}
+
+//Переименовать выбранный объект сцены и обновить связанные параметры
+function renameSelectedObject() {
+	hideObjectMenu();
+	const obj = selectedObject;
+	if (!obj) { alert(tr('Сначала выберите объект на сцене')); return; }
+	if (!obj.parent) { alert(tr('Корневой объект нельзя переименовать')); return; }
+	const oldName = obj.name; // Текущее имя объекта до переименования.
+	const newName = prompt(tr('Новое имя объекта:'), oldName)?.trim();
+	if (!newName || newName == oldName) return;
+	if (newName.includes('.')) { alert(tr('Имя объекта не должно содержать точку "."')); return; }
+	if (sceneObjects.some(o => o.name == newName)) { alert(tr('Объект с таким именем уже существует!')); return; }
+	const oldPrefix = getSceneObjectPrefix(obj) ?? oldName; // Старый префикс параметров объекта в editedParams.
+	const parentPrefix = obj.parent ? getSceneObjectPrefix(sceneObjects.find(o => o.name == obj.parent)) : ''; // Префикс родительского объекта для нового пути.
+	const newPrefix = (parentPrefix ? parentPrefix + '.' : '') + newName; // Новый префикс параметров объекта.
+	saveHistoryChanges();
+	//Обновить пути параметров самого объекта и его дочерних объектов
+	editedParams.forEach(param => {
+		['fieldPath', 'startFieldPath'].forEach(key => {
+			const path = param[key];
+			if (!path) return;
+			if (path == oldPrefix) { param[key] = path.replace(oldPrefix, newPrefix); return; }
+			if (path.startsWith(oldPrefix + '.')) { param[key] = newPrefix + path.slice(oldPrefix.length); }
+		});
+	});
+	//Обновить ссылки на объект в списке точек предпросмотра
+	editedPoint.forEach(point => {
+		if (point.name == oldPrefix || point.name?.endsWith('.' + oldPrefix)) point.name = point.name.replace(oldPrefix, newPrefix);
+		if (point.parent == oldName) point.parent = newName;
+		if (point.parentByParam && (point.parentByParam == oldPrefix || point.parentByParam.startsWith(oldPrefix + '.'))) {
+			point.parentByParam = newPrefix + point.parentByParam.slice(oldPrefix.length);
+		}
+	});
+	//Обновить списки добавленных объектов и компонентов
+	['addedGameObjects', 'addedComponents'].forEach(listName => {
+		const listParam = editedParams.find(p => p.fieldPath == listName || p.fieldPath?.endsWith('.' + listName));
+		if (!listParam || typeof listParam.value != 'string') return;
+		listParam.value = listParam.value.split(',').map(item => {
+			const path = item.trim();
+			if (path == oldPrefix) return newPrefix;
+			if (path.startsWith(oldPrefix + '.')) return newPrefix + path.slice(oldPrefix.length);
+			return path;
+		}).join(',');
+	});
+	obj.name = newName;
+	sceneObjects.forEach(child => { if (child.parent == oldName) child.parent = newName; }); // Дочерние объекты переносятся к новому имени родителя.
+	//Перенести слушатели событий и кэш изображений на новое имя объекта
+	if (spriteScreenListeners[oldName]) {
+		spriteScreenListeners[newName] = spriteScreenListeners[oldName];
+		delete spriteScreenListeners[oldName];
+	}
+	if (images[oldName]) {
+		images[newName] = images[oldName];
+		delete images[oldName];
+	}
+	if (lastImageCache[oldName] !== undefined) {
+		lastImageCache[newName] = lastImageCache[oldName];
+		delete lastImageCache[oldName];
+	}
+	if (lastDefaultParent == oldName) lastDefaultParent = newName;
+	updateImageCache();
+	renderEditedParams();
+	syncParamsToScene();
+	selectObjectByName(newName);
+}
+
+//Удалить выбранный объект сцены вместе с дочерними объектами и их параметрами
+function deleteSelectedObject() {
+	hideObjectMenu();
+	const obj = selectedObject;
+	if (!obj) { alert(tr('Сначала выберите объект на сцене')); return; }
+	if (!obj.parent) { alert(tr('Корневой объект нельзя удалить')); return; }
+	//Собрать объект и всех его потомков в иерархии
+	const removedNames = new Set([obj.name]);
+	let foundNewChild = true;
+	while (foundNewChild) {
+		foundNewChild = false;
+		sceneObjects.forEach(child => {
+			if (removedNames.has(child.parent) && !removedNames.has(child.name)) {
+				removedNames.add(child.name);
+				foundNewChild = true;
+			}
+		});
+	}
+	const childCount = removedNames.size - 1; // Количество дочерних объектов, которые будут удалены вместе с выбранным.
+	const confirmText = tr('Удалить объект "') + obj.name + '"' + (childCount > 0 ? ' ' + tr('и его дочерние объекты') + ' (' + childCount + ')' : '') + '?';
+	if (!confirm(confirmText)) return;
+	saveHistoryChanges();
+	const removedPrefixes = sceneObjects.filter(o => removedNames.has(o.name)).map(o => getSceneObjectPrefix(o) ?? o.name); // Префиксы параметров удаляемых объектов.
+	const parentName = obj.parent; // Имя родителя, который будет выбран после удаления.
+	const isAddedObject = editedParams.some(p => (p.fieldPath == 'addedGameObjects' || p.fieldPath?.endsWith('.addedGameObjects')) && typeof p.value == 'string' && p.value.split(',').some(item => removedPrefixes.includes(item.trim()))); // Объект был добавлен пользователем через список addedGameObjects.
+	//Удалить параметры удаляемых объектов из списка редактируемых
+	for (let i = editedParams.length - 1; i >= 0; i--) {
+		const param = editedParams[i];
+		const path = param.fieldPath;
+		if (!path) continue;
+		if (removedPrefixes.some(prefix => path == prefix || path.startsWith(prefix + '.'))) {
+			onRemoveParameter(param);
+			editedParams.splice(i, 1);
+		}
+	}
+	//Удалить точки предпросмотра, связанные с удаляемыми объектами
+	for (let i = editedPoint.length - 1; i >= 0; i--) {
+		const point = editedPoint[i];
+		if (removedPrefixes.some(prefix => point.name == prefix || point.name?.endsWith('.' + prefix))) editedPoint.splice(i, 1);
+	}
+	//Убрать объекты из списков addedGameObjects/addedComponents или добавить в removedGameObjects
+	['addedGameObjects', 'addedComponents'].forEach(listName => {
+		const listParam = editedParams.find(p => p.fieldPath == listName || p.fieldPath?.endsWith('.' + listName));
+		if (!listParam || typeof listParam.value != 'string') return;
+		listParam.value = listParam.value.split(',').map(item => item.trim()).filter(path => !removedPrefixes.some(prefix => path == prefix || path.startsWith(prefix + '.'))).join(',');
+	});
+	if (!isAddedObject) {
+		//Объект из шаблона оружия: записать его в removedGameObjects, чтобы игра удалила его при загрузке мода
+		let removedListParam = editedParams.find(p => p.fieldPath == 'removedGameObjects' || p.fieldPath?.endsWith('.removedGameObjects'));
+		if (!removedListParam) {
+			addParam('removedGameObjects', false, false, false);
+			removedListParam = editedParams.find(p => p.fieldPath == 'removedGameObjects' || p.fieldPath?.endsWith('.removedGameObjects'));
+		}
+		if (removedListParam) {
+			const existing = typeof removedListParam.value == 'string' && removedListParam.value ? removedListParam.value.split(',').map(item => item.trim()) : []; // Уже указанные к удалению объекты.
+			removedListParam.value = [...new Set([...existing, obj.name])].join(',');
+		}
+	}
+	//Удалить объекты из сцены и очистить их кэш
+	removedNames.forEach(name => {
+		const index = sceneObjects.findIndex(o => o.name == name);
+		if (index != -1) sceneObjects.splice(index, 1);
+		delete images[name];
+		delete lastImageCache[name];
+		delete spriteScreenListeners[name];
+	});
+	if (selectedObject && removedNames.has(selectedObject.name)) selectedObject = null;
+	if (removedNames.has(lastDefaultParent)) lastDefaultParent = parentName;
+	objectId = -1;
+	renderEditedParams();
+	syncParamsToScene();
+	selectObjectByName(parentName);
 }
 
 
