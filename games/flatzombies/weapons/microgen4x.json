@@ -25,7 +25,7 @@
     "weapon.WeaponHandPoints.magazineInsertAngle": 5,
     "weapon.WeaponHandPoints.magazineInsert": "(-0.27, -0.55, 0)",
     "weapon.WeaponHandPoints.magazinePoint": "(-0.21, -0.39, 0)",
-    "weapon.WeaponHandPoints.handguardPoint": "(0.19, -0.25, 0)",
+    "weapon.WeaponHandPoints.handguardPoint": "(0.17, -0.25, 0)",
     "weapon.WeaponHandPoints.buttstockReload": "(-1.03, 0.11, 0)",
     "weapon.WeaponHandPoints.buttstockPoint": "(-1.03, 0.11, 0)",
     "weapon.WeaponHandPoints.weaponType": "rifleLeftBolt",
@@ -53,7 +53,7 @@
     "weapon.magazineMax": 100,
     "weapon.magazineStep": 0,
     "weapon.chamberAnimationStep": 1,
-    "weapon.shellDrop.position": "(-0.17, 0.23, 0)",
+    "weapon.shellDrop.position": "(-0.2, 0.23, 0)",
     "weapon.shellDrop.angle": 100,
     "weapon.shellDrop.quantity": 1,
     "weapon.recoilSteps": 25,
@@ -106,6 +106,6 @@
     "storeInfo.silencerPosition": "(164, 27)",
     "weapon.LineRenderer.startColor": "#00ff00",
     "weapon.LineRenderer.endColor": "#00ff00",
-    "version": 22,
+    "version": 23,
     "targetVersion": 209
 }
