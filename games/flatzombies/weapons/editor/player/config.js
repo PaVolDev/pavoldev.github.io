@@ -7,11 +7,11 @@ function onLoadNewJson(json) {
 	}
 	if (json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"]){
 		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"];
-		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"];
-		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pixelPerUnit"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pivotPoint"];
 		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"];
-		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"];
-		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pixelPerUnit"];
+		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pivotPoint"];
 		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.gameObject.SetActive"];
 		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localEulerAngles.z"];
 		delete json["player.man.body.weaponParent.arm.forearm.fingers.render.Transform.localPosition"];
@@ -38,8 +38,8 @@ function onSaveJson(json) {
 	}
 	if (json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"]){
 		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite"];
-		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pixelPerUnit"];
-		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.pivotPoint"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pixelPerUnit"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pixelPerUnit"];
+		json["player.man.body.weaponParent.arm.forearm.fingers.render.SpriteRenderer.sprite.pivotPoint"] = json["player.man.body.weaponParent.arm.forearm.fingers.SpriteRenderer.sprite.pivotPoint"];
 	}
 	json["storeInfo.iconBase64.pixelPerUnit"] = json["storeInfo.iconBase64.pixelPerUnit"] || 150;
 	json["player.man.thigh.SpriteRenderer.flipX"] = "false";
