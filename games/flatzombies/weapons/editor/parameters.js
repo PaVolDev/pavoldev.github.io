@@ -615,8 +615,10 @@ function createParam(newFullFieldPath = null, newFieldType = null, newFieldValue
 	saveHistoryChanges();
 	newFullFieldPath = newFullFieldPath ?? document.getElementById('newFieldPath')?.value;
 	if (!newFullFieldPath) return;
+	newFullFieldPath = htmlspecialchars(newFullFieldPath);
 	newFieldValue = newFieldValue ?? document.getElementById('newFieldValue')?.value;
 	newFieldType = newFieldType ?? document.getElementById('newFieldType')?.value;
+	newFieldType = htmlspecialchars(newFieldType);
 	newShortFieldPath = newFullFieldPath.replace(prefixExport, '');
 	if (newFieldType in typeDependencies) {
 		let spriteName = newShortFieldPath; //Получить имя спрайта: "renderInSpare.SpriteRenderer.sprite" -> "renderInSpare."
@@ -780,7 +782,7 @@ function forceRenderEditedParams(filter = '') {
 				if (!groupPaths.includes(param.fieldPath)) {
 					const renderForm = fullFormByType || lightFormByType; //Форма главного параметра группы
 					li.innerHTML += `<div class="param-block">
-												<div><strong data-tooltip="${param.startFieldPath}">${param.displayName || param.fieldPath}</strong>${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}</div><div>${renderForm(param, idx)}</div>
+												<div><strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong>${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}</div><div>${renderForm(param, idx)}</div>
 												<div><button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
 												</div>`;
 				}
@@ -790,7 +792,7 @@ function forceRenderEditedParams(filter = '') {
 					const renderForm = typeFullForm[childParam.startFieldPath] || typeFullForm[childParam.type] || typeLightForm[childParam.startFieldPath] || typeLightForm[childParam.type];
 					if (renderForm && path == param.fieldPath) {
 						li.innerHTML += `<div class="param-block">
-													<div><strong data-tooltip="${childParam.startFieldPath}">${childParam.displayName || childParam.fieldPath}</strong>${childParam.comment ? `<br><small class="fieldcomment">${childParam.comment}</small>` : ''}</div><div>${renderForm(childParam, child)}</div>
+													<div><strong data-tooltip="${escapeTooltipAttr(childParam.startFieldPath)}">${childParam.displayName || childParam.fieldPath}</strong>${childParam.comment ? `<br><small class="fieldcomment">${childParam.comment}</small>` : ''}</div><div>${renderForm(childParam, child)}</div>
 													<div><button class="remove-btn" onclick="removeParam('${childParam.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
 													</div>`;
 					} else if (renderForm) {
@@ -818,7 +820,7 @@ function forceRenderEditedParams(filter = '') {
 				li.onmouseenter = () => selectObjectByName(prefix);
 				//<div class="iconButton" data-tooltip="<div style='text-align: center;'>${tr("Сохранить как PNG-файл")}<br><img src='${param.value || ''}' class='tooltip'></div>" onclick="base64ToFile('${param.value}', '${templateInput.value + "-" + prefix}.png')"><img src="images/download.png" ></div>
 				li.innerHTML = ` ${prefix ? `<button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button>` : ''}
-                <strong data-tooltip="${param.startFieldPath}">${param.fieldPath.replace('.SpriteRenderer.sprite', '<span style="color: var(--text-suffix);">.SpriteRenderer.sprite</span>')}</strong>
+                <strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.fieldPath.replace('.SpriteRenderer.sprite', '<span style="color: var(--text-suffix);">.SpriteRenderer.sprite</span>')}</strong>
 				${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 				<br>
                 <div class="spriteFields">
@@ -896,7 +898,7 @@ function forceRenderEditedParams(filter = '') {
 				li.addEventListener('mousedown', () => { saveHistoryChanges(param.fieldPath); });
 				if (!spriteScreenListeners[param.fieldPath]) li.onmouseenter = () => selectObjectByName(prefix);
 				li.innerHTML = ` ${prefix ? `<button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button>` : ''}
-                <strong data-tooltip="${param.startFieldPath}">${param.fieldPath.replace('.SpriteRenderer.sprite', '<span style="color: var(--text-suffix);">.SpriteRenderer.sprite</span>')}</strong>
+                <strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.fieldPath.replace('.SpriteRenderer.sprite', '<span style="color: var(--text-suffix);">.SpriteRenderer.sprite</span>')}</strong>
 				${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 				<br>
                 <div>
@@ -933,7 +935,7 @@ function forceRenderEditedParams(filter = '') {
 				if (param.type && param.spritePreview && !spriteScreenListeners[param.fieldPath]) li.onmouseenter = () => selectObjectByName(param.fieldPath);
 				li.innerHTML = `
 				<div>
-					<strong data-tooltip="${param.startFieldPath}">${param.displayName || param.fieldPath}</strong>
+					<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong>
 					${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 					</div>
 					<div>
@@ -1015,7 +1017,7 @@ function forceRenderEditedParams(filter = '') {
 			if (param.type && param.spritePreview && !spriteScreenListeners[param.fieldPath]) li.onmouseenter = () => selectObjectByName(param.fieldPath);
 			li.innerHTML = `
 					<div>
-					<strong data-tooltip="${param.startFieldPath}">${param.displayName || param.fieldPath}</strong>
+					<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong>
 					${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 					</div>
 					<div >${getInputForType(param)}</div>
@@ -1323,8 +1325,21 @@ function getInput(param, path) {
 
 
 function htmlspecialchars(str) {
-	if (!str || typeof str !== 'string') return str; //Если не строка, возвращаем как есть
-	return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    if (!str || typeof str !== 'string') return str;
+    const clean = dehtmlspecialchars(str); // 1. Сначала снимаем возможное предыдущее экранирование
+    return clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); // 2. Кодируем заново
+}
+
+function dehtmlspecialchars(str) {
+    if (!str || typeof str !== 'string') return str;
+    return str.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+
+//Экранирование строки для вставки в атрибут data-tooltip: HTML-парсер декодирует сущности атрибута,
+//поэтому угловые скобки кодируем дважды, чтобы tooltip.innerHTML показал их как текст, а не как теги
+function escapeTooltipAttr(str) {
+	if (!str || typeof str !== 'string') return str;
+	return dehtmlspecialchars(str).replace(/&/g, '&' + 'amp;').replace(/</g, '&' + 'amp;lt;').replace(/>/g, '&' + 'amp;gt;').replace(/"/g, '&' + 'quot;'); //Снимаем старое экранирование, затем кодируем для атрибута
 }
 
 function stringIsObject(value) {
@@ -1609,6 +1624,7 @@ document.getElementById('importJsonFile').addEventListener('click', () => {
 function importFromJSON(jsonData) {
 	if (!jsonData.idTemplate) { alert(tr('Файл не имеет идентификатора idTemplate')); return; }
 	jsonData = onLoadNewJson(jsonData);
+	jsonData =processJsonKeys(jsonData, htmlspecialchars); //Экранируем ключи
 	// Очищаем текущие редактируемые параметры
 	editedParams.length = 0;
 	document.getElementById("idWeapon").value = jsonData.id;
@@ -1756,13 +1772,33 @@ function getExportResultJSON() {
 			json[fullKeyPath] = convertTextValueToJsonFile(param.value);
 		}
 	});
-
 	json = onSaveJson(json);
 	// const img = document.createElement('img'); //Предпросмотр сгенерированого изображения
 	// img.src = json['storeInfo.iconBase64'];
 	// document.getElementById('centerPanel').appendChild(img);
 	return json;
 }
+
+//Функция для обработки ключей JSON-массива
+//Эта функция рекурсивно пройдет по всем уровням вложенности (массивы внутри объектов и объекты внутри массивов) и применит выбранную вами функцию (htmlspecialchars или dehtmlspecialchars) ко всем ключам.
+function processJsonKeys(data, callback) {
+    // Если это массив, обрабатываем каждый его элемент
+    if (Array.isArray(data)) {
+        return data.map(item => processJsonKeys(item, callback));
+    }
+    // Если это обычный объект (не null и не массив)
+    if (data !== null && typeof data === 'object') {
+        const result = {};
+        for (const [key, value] of Object.entries(data)) {
+            const newKey = callback(key);
+            result[newKey] = processJsonKeys(value, callback);
+        }
+        return result;
+    }
+    // Примитивы (строки, числа, boolean, null) возвращаем без изменений
+    return data;
+}
+
 
 
 function convertTextValueToJsonFile(value) {

@@ -256,7 +256,6 @@ ul {
 
 .objectMenu button:hover:not(:disabled) {
 	background: var(--accent);
-	color: #111;
 }
 
 .objectMenu button:disabled {
@@ -266,7 +265,6 @@ ul {
 
 .objectMenu button.objectMenuDanger:hover:not(:disabled) {
 	background: var(--danger-color);
-	color: white;
 }
 
 #leftPanel {

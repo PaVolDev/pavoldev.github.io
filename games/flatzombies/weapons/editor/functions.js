@@ -271,7 +271,7 @@ function renderAnimationSprite(param, paramIndex, spriteMetaData) {
 	const animations = Array.isArray(param.value) ? param.value : [];
 	let html = `
 		<div>
-			<strong data-tooltip="${param.startFieldPath}">${param.displayName || param.fieldPath}</strong><br>
+			<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong><br>
 			<small>${param.comment || ''}</small>
 		</div>`;
 
