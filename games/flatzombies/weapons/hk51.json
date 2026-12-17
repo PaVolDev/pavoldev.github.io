@@ -3,7 +3,7 @@
     "idTemplate": "scarlcqc",
     "type": "weapon",
     "weapon.caliber": "7.62x51",
-    "storeInfo.nameFull": "HK-51",
+    "storeInfo.nameFull": "HK51",
     "storeInfo.magazineSize": 100,
     "weapon.cameraSnake": "(0.06, 0.06, -0.5)",
     "weapon.addedGameObjects": "scope,boltrender,fon",
@@ -101,6 +101,6 @@
     "storeInfo.silencerPosition": "(227, 31)",
     "weapon.LineRenderer.startColor": "#2e5fff",
     "weapon.LineRenderer.endColor": "#2e5fff",
-    "version": 10,
+    "version": 11,
     "targetVersion": 209
 }
