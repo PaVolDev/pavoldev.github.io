@@ -985,6 +985,7 @@ timelinePanel.addEventListener("contextmenu", e => {
 tracksEl.addEventListener("mousedown", e => {
 	const row = e.target.closest(".track-row"); // дорожка под курсором
 	if (!row) return;
+	blurActiveTextField(); // клик по дорожке снимает фокус с полей инспектора: Ctrl+C/V не должны гаситься guard'ом ввода
 	if (timelineEventsMode) {
 		const functionName = row.dataset.functionName; // функция события этой дорожки
 		if (functionName === undefined) return;

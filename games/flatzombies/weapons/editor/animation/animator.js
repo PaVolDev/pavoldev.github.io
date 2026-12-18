@@ -1570,6 +1570,7 @@ let selectionHadDrag = false; // Флаг наличия значимого пе
 
 function startRectSelection(e, containerEl, mode) {
 	if (e.button !== 0) return; // Только ЛКМ
+	blurActiveTextField(); // выделение рамкой на таймлайне снимает фокус с полей инспектора для работы хоткеев
 	if (e.target.closest('.event-marker, .object-summary-keyframe')) return;
 	// Клик по вертикальной полосе прокрутки дорожек не должен начинать выделение рамкой
 	if (e.clientX - containerEl.getBoundingClientRect().left > containerEl.clientWidth) return;
@@ -1879,9 +1880,18 @@ window.addEventListener("mouseup", () => {
 	selectionHadDrag = false;
 });
 
+// Снимает фокус с активного поля ввода при клике по таймлайну.
+// Mousedown по ключам вызывает preventDefault, поэтому поле инспектора само фокус не теряет,
+// и guard isEditingTextField молча гасит горячие клавиши (Ctrl+C/V/X/D и др.) после работы с инспектором.
+function blurActiveTextField() {
+	const activeEl = document.activeElement; // элемент, удерживающий фокус ввода
+	if (isEditingTextField(activeEl)) activeEl.blur();
+}
+
 // Перетаскивание элементов таймлайна (keyframe / event-marker)
 function startDraggingTimelineItems(options, mouseEvent) {
 	if (mouseEvent.button !== 0) return;
+	blurActiveTextField(); // клик по таймлайну переводит фокус из инспектора: хоткеи копирования/вставки должны работать
 	isDraggingKeyframe = true;
 	dragStartX = mouseEvent.clientX;
 	dragStartActualTime = options.startTime;
@@ -1950,6 +1960,7 @@ function getSelectedEventsForInspector() {
 // Добавляем текущий keyframe в selectedKeyframes, если его там нет.
 // Для группового ключа добавляются все скрытые ключи свойств объекта в этом кадре.
 function selectKeyframes(keyEl) {
+	blurActiveTextField(); // выделение с таймлайна (в т.ч. правым кликом) снимает фокус с полей инспектора
 	getKeyframeSelectionEntries(keyEl).forEach(entry => {
 		const trackId = entry.trackId; // trackId выделяемого ключевого кадра
 		const keyIndex = Number(entry.keyIndex); // keyIndex выделяемого ключевого кадра
@@ -2287,6 +2298,7 @@ let playheadDragFreeMode = false; // Режим свободного перем�
 
 timelineHeaderEl.addEventListener("mousedown", e => {
 	if (e.button !== 0) return; // Только ЛКМ
+	blurActiveTextField(); // установка playhead мышью снимает фокус с полей инспектора: вставка пойдёт от playhead
 	if (e.target.closest('.keyframe') || e.target.closest('.master-keyframe')) return;
 	isDraggingPlayhead = true;
 	playheadDragFreeMode = e.shiftKey === true;
