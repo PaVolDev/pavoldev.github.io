@@ -1962,6 +1962,7 @@ document.querySelector('.save').addEventListener('submit', async (event) => {
 	json['login'] = loginInput.value;
 	json['password'] = passwordInput.value;
 	json['saveMode'] = document.getElementById('saveMode').value;
+	hideServerMessage();
 	fetch(atob(data), {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json; charset=utf-8' },
