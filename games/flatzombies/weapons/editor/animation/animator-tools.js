@@ -44,8 +44,11 @@ function scheduleSceneHistoryRecord() {
 }
 
 // Восстанавливает клип из снимка истории и обновляет таймлайн и сцену.
+// Позиция предпросмотра (playhead) не входит в отменяемое состояние: она сохраняется
+// и возвращается после восстановления, чтобы Отмена/Повтор не сбрасывали playhead в ноль.
 function restoreHistorySnapshot(snapshot) {
 	isRestoringHistory = true;
+	const previewTime = Math.max(0, Number(config.currentTime) || 0); // текущее время предпросмотра до восстановления снимка
 	try {
 		const restoredCurves = snapshot.curves.map(curve => new AnimationCurve(curve)); // восстановленные экземпляры кривых клипа
 		sourceAnimationCurves = restoredCurves;
@@ -57,7 +60,6 @@ function restoreHistorySnapshot(snapshot) {
 		selectedKeyframes = [];
 		selectedMasterTimes = [];
 		selectedEventIndexes = [];
-		config.currentTime = Math.max(0, Number(snapshot.currentTime) || 0);
 		updateGlobalAnimationCurveReferences();
 		window.AnimationBinding?.resetSceneState?.();
 		config.forceAnimationRefresh = true;
@@ -67,6 +69,8 @@ function restoreHistorySnapshot(snapshot) {
 		updatePlayhead();
 		eventInspectorPanelEl.style.display = "none";
 	} finally {
+		config.currentTime = previewTime; // возвращаем playhead на место после отмены/повтора
+		updatePlayhead();
 		isRestoringHistory = false;
 	}
 	updateHistoryButtons();
