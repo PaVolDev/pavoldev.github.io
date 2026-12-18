@@ -702,8 +702,9 @@ function importAnimationClipFromStorage() {
 	}
 	updateParam(weaponTypeFieldPath, "", false); // Сбросить шаблон: клип теперь хранится в параметре clip
 	const base64Value = encodeClipJsonToBase64(clipText); // Клип, закодированный в base64
-	updateParam(clipFieldPath, base64Value, true); // Записать значение и обновить список параметров
+	const clipField = updateParam(clipFieldPath, base64Value, true); // Записать значение и обновить список параметров
 	console.log("Клип из редактора анимации применён к параметру " + clipFieldPath);
+	if (clipField) showToast("Клип успешно обновлён");
 }
 
 // Отлавливаем открытие/возврат на вкладку редактора оружия и забираем клип из localStorage

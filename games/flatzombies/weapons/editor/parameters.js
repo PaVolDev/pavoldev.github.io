@@ -1325,14 +1325,14 @@ function getInput(param, path) {
 
 
 function htmlspecialchars(str) {
-    if (!str || typeof str !== 'string') return str;
-    const clean = dehtmlspecialchars(str); // 1. Сначала снимаем возможное предыдущее экранирование
-    return clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); // 2. Кодируем заново
+	if (!str || typeof str !== 'string') return str;
+	const clean = dehtmlspecialchars(str); // 1. Сначала снимаем возможное предыдущее экранирование
+	return clean.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); // 2. Кодируем заново
 }
 
 function dehtmlspecialchars(str) {
-    if (!str || typeof str !== 'string') return str;
-    return str.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+	if (!str || typeof str !== 'string') return str;
+	return str.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 
 //Экранирование строки для вставки в атрибут data-tooltip: HTML-парсер декодирует сущности атрибута,
@@ -1371,6 +1371,8 @@ function updateParam(path, value, updateParamList = false, objKey = null) {
 		if (updateParamList) { renderEditedParams(); }
 		syncParamsToScene();
 		return editedParams[index];
+	} else {
+		return null;
 	}
 }
 function updateFieldHTML(index, value) {
@@ -1624,7 +1626,7 @@ document.getElementById('importJsonFile').addEventListener('click', () => {
 function importFromJSON(jsonData) {
 	if (!jsonData.idTemplate) { alert(tr('Файл не имеет идентификатора idTemplate')); return; }
 	jsonData = onLoadNewJson(jsonData);
-	jsonData =processJsonKeys(jsonData, htmlspecialchars); //Экранируем ключи
+	jsonData = processJsonKeys(jsonData, htmlspecialchars); //Экранируем ключи
 	// Очищаем текущие редактируемые параметры
 	editedParams.length = 0;
 	document.getElementById("idWeapon").value = jsonData.id;
@@ -1732,7 +1734,8 @@ function getExportResultJSON() {
 		}
 	});
 	if (empty.length != 0) {
-		alert(tr("Некоторые параметры не указаны.\nМод может работать с ошибками.\nСледует указать параметры:\n") + empty.join("\n"));
+		showServerMessage(tr("Некоторые параметры не указаны.\nМод может работать с ошибками.\nСледует указать параметры:\n") + empty.join("\n"), 'error');
+		return;
 	}
 
 	standrtParams.forEach(key => {
@@ -1750,7 +1753,7 @@ function getExportResultJSON() {
 				const point1 = resolvedPoints[i];
 				const point2 = resolvedPoints[j];
 				if (point1.value === point2.value && point1.value !== "0,0,0") {
-					alert(`${tr("Ошибка:\n")}${point1.name} == ${point2.name}\n${tr("Параметры не должны совпадать, они имеют разное предназначение")}`);
+					showServerMessage(`${tr("Ошибка:\n")}${point1.name} == ${point2.name}\n${tr("Параметры не должны совпадать, они имеют разное предназначение")}`, 'error');
 					return false; //Останавливаем функцию
 				}
 			}
@@ -1782,21 +1785,21 @@ function getExportResultJSON() {
 //Функция для обработки ключей JSON-массива
 //Эта функция рекурсивно пройдет по всем уровням вложенности (массивы внутри объектов и объекты внутри массивов) и применит выбранную вами функцию (htmlspecialchars или dehtmlspecialchars) ко всем ключам.
 function processJsonKeys(data, callback) {
-    // Если это массив, обрабатываем каждый его элемент
-    if (Array.isArray(data)) {
-        return data.map(item => processJsonKeys(item, callback));
-    }
-    // Если это обычный объект (не null и не массив)
-    if (data !== null && typeof data === 'object') {
-        const result = {};
-        for (const [key, value] of Object.entries(data)) {
-            const newKey = callback(key);
-            result[newKey] = processJsonKeys(value, callback);
-        }
-        return result;
-    }
-    // Примитивы (строки, числа, boolean, null) возвращаем без изменений
-    return data;
+	// Если это массив, обрабатываем каждый его элемент
+	if (Array.isArray(data)) {
+		return data.map(item => processJsonKeys(item, callback));
+	}
+	// Если это обычный объект (не null и не массив)
+	if (data !== null && typeof data === 'object') {
+		const result = {};
+		for (const [key, value] of Object.entries(data)) {
+			const newKey = callback(key);
+			result[newKey] = processJsonKeys(value, callback);
+		}
+		return result;
+	}
+	// Примитивы (строки, числа, boolean, null) возвращаем без изменений
+	return data;
 }
 
 
@@ -1901,6 +1904,49 @@ if (logoutAnchor) {
 	});
 }
 
+
+// Показать сообщение от сервера в модальном окне поверх страницы.
+function showServerMessage(text, type = 'success') {
+	const screen = document.getElementById('serverMessageScreen'); //Контейнер-оверлей для сообщения.
+	if (!screen) { return; }
+	screen.innerHTML = ''; //Удаляем предыдущее сообщение, если оно было.
+	if (type == 'success' && text.startsWith('#')) { type = 'error'; }
+	const box = document.createElement('div'); //Окно сообщения по центру экрана.
+	box.className = 'serverMessageBox' + (type === 'error' ? ' error' : '');
+	const closeButton = document.createElement('button'); //Кнопка "Закрыть" в правом верхнем углу окна.
+	closeButton.type = 'button';
+	closeButton.className = 'serverMessageClose';
+	closeButton.textContent = '✕';
+	closeButton.title = tr('Закрыть');
+	closeButton.addEventListener('click', hideServerMessage);
+	const textElement = document.createElement('div'); //Элемент с текстом сообщения (переносы строк сохраняет CSS white-space: pre-wrap).
+	textElement.className = 'serverMessageText';
+	textElement.textContent = text;
+	box.appendChild(closeButton);
+	box.appendChild(textElement);
+	screen.appendChild(box);
+	screen.classList.remove('hidden'); //Показываем контейнер с сообщением.
+	screen.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); //Прокручиваем страницу к сообщению, если оно вне видимой области.
+	// Дублировать сообщение в консоль
+	switch (type) {
+		case "info":
+		case "success":
+			console.log(text);
+			break;
+		case "error":
+			console.error(text);
+			break;
+	}
+}
+
+// Скрыть сообщение от сервера и очистить контейнер.
+function hideServerMessage() {
+	const screen = document.getElementById('serverMessageScreen'); //Контейнер-оверлей для сообщения.
+	if (!screen) { return; }
+	screen.classList.add('hidden'); //Скрываем контейнер классом hidden.
+	screen.innerHTML = ''; //Очищаем содержимое сообщения.
+}
+
 // Отправка JSON через POST-запрос
 const saveState = document.getElementById('saveState'); //Индикатор процесса сохранения.
 document.querySelector('.save').addEventListener('submit', async (event) => {
@@ -1930,10 +1976,10 @@ document.querySelector('.save').addEventListener('submit', async (event) => {
 		return response.text();
 	}).then(data => {
 		event.target.style.display = lastDisplayMode; saveState.style.display = 'none';
-		alert(trLines(data));
+		showServerMessage(trLines(data)); //Показать сообщение от сервера
 	}).catch(error => {
 		event.target.style.display = lastDisplayMode; saveState.style.display = 'none';
-		alert(tr("Ошибка:\n") + trLines(error.message));
+		showServerMessage(tr("Ошибка:\n") + trLines(error.message), 'error');  //Показать сообщение от сервера
 		console.warn("Ошибка: " + error.message, json);
 	});
 });

@@ -6,7 +6,7 @@
 	--bg-darker: #121214;
 	--border-color: #333;
 	--border-hover: #444;
-	--success-color: #4caf50;
+	--success-color: #32c95b;
 	--text-show-tooltip: #c0d9ff;
 	--danger-color: #f44336;
 	--card-bg: #19191a;
@@ -291,6 +291,52 @@ ul {
 
 .panelHidden {
 	visibility: hidden;
+}
+
+/* ——— Сообщение от сервера ——— */
+#serverMessageScreen {
+	margin: 8px 0;
+}
+
+.serverMessageBox {
+	position: relative;
+	max-height: 40vh;
+	overflow-y: auto;
+	padding: 20px;
+	background: var(--panel);
+	border: 2px solid var(--success-color);
+	border-radius: 6px;
+	scrollbar-width: thin;
+	scrollbar-color: var(--accent) var(--panel);
+}
+
+.serverMessageBox.error {
+	border-color: var(--danger-color);
+}
+
+.serverMessageText {
+	margin: 0;
+	padding-right: 28px;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.serverMessageClose {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	background: transparent;
+	border: 1px solid var(--border-color);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.serverMessageClose:hover {
+	background: var(--danger-color);
+	border-color: var(--danger-color);
 }
 
 #availableParamsList,
@@ -1141,4 +1187,64 @@ img.tooltip {
 
 .cancel-button:hover {
 	background: var(--border-hover);
+}
+
+
+/* Всплывающие сообещния по центру экрана */
+/* Контейнер для позиционирования уведомлений сверху по центру */
+.toast-container {
+	position: fixed;
+	top: 24px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 9999;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	pointer-events: none;
+	/* Клики проходят сквозь пустое пространство */
+}
+
+/* Базовый стиль самого уведомления в тёмно-серо-синих тонах */
+.toast-item {
+	pointer-events: auto;
+	background-color: #1e293b;
+	color: #f8fafc;
+	border: 1px solid #334155;
+	border-left: 4px solid #38bdf8;
+	border-right: 4px solid #38bdf8;
+	padding: 12px 20px;
+	border-radius: 8px;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.7);
+	opacity: 0;
+	transform: translateY(-20px);
+	transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Активное состояние (плавный выезд вниз) */
+.toast-item.show {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* Цветовые акценты для разных статусов */
+.toast-item.info {
+	border-left-color: var(--accent);
+	border-right-color: var(--accent);
+}
+
+/* Голубой */
+.toast-item.success {
+	border-left-color: var(--success-color);
+	border-right-color: var(--success-color);
+}
+
+/* Изумрудный */
+.toast-item.error {
+	border-left-color: var(--danger-color);
+	border-right-color: var(--danger-color);	
 }

@@ -1,4 +1,3 @@
-
 //Переменные для редактора точки вращения
 let pivotEditorParam = null; //Параметр, который редактируем
 let pivotEditorImage = null; //Загруженное изображение
@@ -8,17 +7,30 @@ let isDragSpritePivot = false; //Флаг перетаскивания
 function addNewSprite() {
 	const spritePath = addNewObject("SpriteRenderer");
 	if (!spritePath) return false;
-	typeDependencies['Sprite'].forEach(filed => {
-		sample = sampleParams.find(s => s.fieldPath.endsWith(filed));
-		const newStartFieldPath = prefixExport + spritePath + '.' + filed;
-		const newFieldPath = (spritePath + '.' + filed).replace('..', '.');
-		const newSpriteInfo = { "fieldPath": newFieldPath, "startFieldPath": newStartFieldPath, "comment": sample.comment, "type": sample.type, "value": sample.value }
+	typeDependencies["Sprite"].forEach((filed) => {
+		sample = sampleParams.find((s) => s.fieldPath.endsWith(filed));
+		const newStartFieldPath = prefixExport + spritePath + "." + filed;
+		const newFieldPath = (spritePath + "." + filed).replace("..", ".");
+		const newSpriteInfo = {
+			fieldPath: newFieldPath,
+			startFieldPath: newStartFieldPath,
+			comment: sample.comment,
+			type: sample.type,
+			value: sample.value,
+		};
 		console.log("newSpriteInfo: ", newSpriteInfo);
 		editedParams.unshift(newSpriteInfo);
 		availableParams.unshift(newSpriteInfo);
 	});
 
-	const newSpriteInfo = { "fieldPath": spritePath + ".SpriteRenderer.sprite", "startFieldPath": prefixExport + spritePath + ".SpriteRenderer.sprite", "comment": "Спрайт/текстура, PNG-файл", "type": "Sprite", suffix: ".SpriteRenderer.sprite", "value": "" };
+	const newSpriteInfo = {
+		fieldPath: spritePath + ".SpriteRenderer.sprite",
+		startFieldPath: prefixExport + spritePath + ".SpriteRenderer.sprite",
+		comment: "Спрайт/текстура, PNG-файл",
+		type: "Sprite",
+		suffix: ".SpriteRenderer.sprite",
+		value: "",
+	};
 	console.log("newSpriteInfo: ", newSpriteInfo);
 	editedParams.unshift(newSpriteInfo);
 	availableParams.unshift(newSpriteInfo);
@@ -33,13 +45,27 @@ function addUnityComponent(component = "") {
 	let transformField = spritePath + ".Transform.localPosition";
 	let transformParent = null;
 	let spriteName = spritePath;
-	if (spritePath.includes('.')) {
-		const path = spritePath.split('.');
+	if (spritePath.includes(".")) {
+		const path = spritePath.split(".");
 		transformParent = path[0];
 		spriteName = path[path.length - 1];
 	}
-	editedPoint.unshift({ name: transformField, angle: null, parent: transformParent });
-	const newSpriteInfo = { "fieldPath": transformField, "startFieldPath": 'weapon.' + transformField, "comment": "Объект", "type": "Vector3", suffix: ".Transform.localPosition", "value": "(0, -0.5, 0)", spritePreview: "images/point.png", sortingOrder: 20, spriteName: spriteName };
+	editedPoint.unshift({
+		name: transformField,
+		angle: null,
+		parent: transformParent,
+	});
+	const newSpriteInfo = {
+		fieldPath: transformField,
+		startFieldPath: "weapon." + transformField,
+		comment: "Объект",
+		type: "Vector3",
+		suffix: ".Transform.localPosition",
+		value: "(0, -0.5, 0)",
+		spritePreview: "images/point.png",
+		sortingOrder: 20,
+		spriteName: spriteName,
+	};
 	editedParams.unshift(newSpriteInfo);
 	availableParams.unshift(newSpriteInfo);
 	renderEditedParams();
@@ -53,35 +79,57 @@ function addTransformObject() {
 
 function addNewObject(addNewComponent = "") {
 	//Найти корневой родительский объект и поместить в него все объект
-	if (!selectedObject && lastDefaultParent) selectedObject = sceneObjects.find(s => s.name == lastDefaultParent);
-	if (!selectedObject) { alert("Нужно выбрать объект, в который будет добавлен новый", selectedObject); return; }
-	if (sceneObjects.length == 0) { alert("Добавление объектов не поддерживается для пустой сцены\nsceneObjects.length == 0"); return; }
+	if (!selectedObject && lastDefaultParent)
+		selectedObject = sceneObjects.find((s) => s.name == lastDefaultParent);
+	if (!selectedObject) {
+		alert(
+			"Нужно выбрать объект, в который будет добавлен новый",
+			selectedObject,
+		);
+		return;
+	}
+	if (sceneObjects.length == 0) {
+		alert(
+			"Добавление объектов не поддерживается для пустой сцены\nsceneObjects.length == 0",
+		);
+		return;
+	}
 	const rootObjectParam = findByPath(selectedObject?.parameter);
-	const shortPrefix = rootObjectParam.fieldPath.replace(rootObjectParam.suffix, '');
-	const startPath = (shortPrefix) ? shortPrefix + '.' : '';
-	let spritePath = prompt(tr("Имя объекта.\nМожно указать родительский объект, например: parent.newSprite"), startPath);
-	if (!spritePath) { return false; }
-	if (sceneObjects.find(o => o.name === spritePath)) {
-		alert('Объект с таким именем уже существует!');
+	const shortPrefix = rootObjectParam.fieldPath.replace(
+		rootObjectParam.suffix,
+		"",
+	);
+	const startPath = shortPrefix ? shortPrefix + "." : "";
+	let spritePath = prompt(
+		tr(
+			"Имя объекта.\nМожно указать родительский объект, например: parent.newSprite",
+		),
+		startPath,
+	);
+	if (!spritePath) {
+		return false;
+	}
+	if (sceneObjects.find((o) => o.name === spritePath)) {
+		alert("Объект с таким именем уже существует!");
 		return false;
 	}
 	//Добавить в список addedGameObjects
-	var index = editedParams.findIndex(p => p.fieldPath == 'addedGameObjects');
+	var index = editedParams.findIndex((p) => p.fieldPath == "addedGameObjects");
 	if (index == -1) {
-		addParam('addedGameObjects', true);
+		addParam("addedGameObjects", true);
 		editedParams[0].value = spritePath;
 	} else {
-		updateParam(index, editedParams[index].value + ',' + spritePath, true);
+		updateParam(index, editedParams[index].value + "," + spritePath, true);
 	}
 
 	if (addNewComponent) {
-		const component = spritePath + '.' + addNewComponent;
-		index = editedParams.findIndex(p => p.fieldPath == 'addedComponents');
+		const component = spritePath + "." + addNewComponent;
+		index = editedParams.findIndex((p) => p.fieldPath == "addedComponents");
 		if (index == -1) {
-			addParam('addedComponents', true);
+			addParam("addedComponents", true);
 			editedParams[0].value = component;
 		} else {
-			updateParam(index, editedParams[index].value + ',' + component, true);
+			updateParam(index, editedParams[index].value + "," + component, true);
 		}
 	}
 
@@ -97,103 +145,123 @@ function addNewComponent(input) {
 		const spritePath = addUnityComponent(input.value);
 		if (spritePath) {
 			const option = input.options[input.selectedIndex]; //Находим выбранный <option> //Извлекаем атрибуты
-			const paths = option.getAttribute('param-path').split(';').map(s => s.trim()); //Извлекаем строки и разбиваем их в массивы, удаляя лишние пробелы
-			const types = option.getAttribute('param-type').split(';').map(s => s.trim());
-			const values = option.getAttribute('param-value').split(';').map(s => s.trim());
+			const paths = option
+				.getAttribute("param-path")
+				.split(";")
+				.map((s) => s.trim()); //Извлекаем строки и разбиваем их в массивы, удаляя лишние пробелы
+			const types = option
+				.getAttribute("param-type")
+				.split(";")
+				.map((s) => s.trim());
+			const values = option
+				.getAttribute("param-value")
+				.split(";")
+				.map((s) => s.trim());
 			paths.forEach((path, index) => {
-				const newParamComment = availableParams.find(p => p.fieldPath.endsWith(path))?.comment;
-				createParam('weapon.' + spritePath + "." + path, types[index], values[index], newParamComment);
+				const newParamComment = availableParams.find((p) =>
+					p.fieldPath.endsWith(path),
+				)?.comment;
+				createParam(
+					"weapon." + spritePath + "." + path,
+					types[index],
+					values[index],
+					newParamComment,
+				);
 			});
 		}
 	}
 }
 
 function showDisableNewSprite() {
-	alert(tr('Функция недоступна'))
+	alert(tr("Функция недоступна"));
 }
-
-
 
 function showSelect(idElement) {
 	document.getElementById(idElement).showPicker(); //Вызывает нативное окно выбора (поддерживается современными браузерами)
 }
 
-
 //ПОКАЗАТЬ ПРАВИЛА
 //Показать модальное окно при загрузке страницы
-var modRulesModal = document.getElementById('modRulesModal');
-document.addEventListener('DOMContentLoaded', function () {
-	if (localStorage.getItem('agreedToRulesV2') !== 'true') {//Показать только если пользователь ещё не соглашался
-		modRulesModal.style.display = 'block';
-		document.getElementById('page').classList.add('hidden');
+var modRulesModal = document.getElementById("modRulesModal");
+document.addEventListener("DOMContentLoaded", function () {
+	if (localStorage.getItem("agreedToRulesV2") !== "true") {
+		//Показать только если пользователь ещё не соглашался
+		modRulesModal.style.display = "block";
+		document.getElementById("page").classList.add("hidden");
 	} else {
 		removeRulesWindow();
 	}
 });
 //Включить/выключить кнопку "Согласен" в зависимости от чекбокса
-const checkbox = document.getElementById('agreeCheckbox');
-const agreeButton = document.getElementById('agreeBtn');
-checkbox.addEventListener('change', function () {
+const checkbox = document.getElementById("agreeCheckbox");
+const agreeButton = document.getElementById("agreeBtn");
+checkbox.addEventListener("change", function () {
 	if (checkbox.checked) {
-		agreeButton.classList.add('enabled');
+		agreeButton.classList.add("enabled");
 		agreeButton.disabled = false;
 	} else {
-		agreeButton.classList.remove('enabled');
+		agreeButton.classList.remove("enabled");
 		agreeButton.disabled = true;
 	}
 });
 
 //Закрыть окно при нажатии "Согласен"
-agreeButton.addEventListener('click', removeRulesWindow);
+agreeButton.addEventListener("click", removeRulesWindow);
 function removeRulesWindow(event = null) {
-	modRulesModal.style.display = 'none';
-	modRulesModal.innerHTML = '';
-	localStorage.setItem('agreedToRulesV2', 'true');
+	modRulesModal.style.display = "none";
+	modRulesModal.innerHTML = "";
+	localStorage.setItem("agreedToRulesV2", "true");
 	window.scrollTo(0, 0);
 	// Небольшой таймаут, чтобы браузер успел обновить элементы страницы
-	const pageElement = document.getElementById('page');
-	pageElement.classList.remove('hidden');
+	const pageElement = document.getElementById("page");
+	pageElement.classList.remove("hidden");
 	setTimeout(() => {
-		pageElement.scrollIntoView({ behavior: 'auto', block: 'start' });
+		pageElement.scrollIntoView({ behavior: "auto", block: "start" });
 	}, 10);
 }
 
-
-
 //Небольшие функции для кнопки Сохранить
 function generateRandomString() {
-	const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-	return Array.from({ length: 8 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+	const chars =
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+	return Array.from({ length: 8 }, () =>
+		chars.charAt(Math.floor(Math.random() * chars.length)),
+	).join("");
 }
-const login = document.getElementById('login');
-const password = document.getElementById('password');
-document.getElementById('save').addEventListener('mouseenter', function () { //Проверяем, пусты ли поля при загрузке страницы
-	if (!login.value && !password.value) {//Генерируем автоматические значения только если оба поля пусты
+const login = document.getElementById("login");
+const password = document.getElementById("password");
+document.getElementById("save").addEventListener("mouseenter", function () {
+	//Проверяем, пусты ли поля при загрузке страницы
+	if (!login.value && !password.value) {
+		//Генерируем автоматические значения только если оба поля пусты
 		login.value = generateRandomString();
 		password.value = generateRandomString();
 	}
 });
 
-
-
 function inputMinMax(input) {
 	if (input.value != "") {
-		if (input.hasAttribute('min') && parseFloat(input.value) < parseFloat(input.min)) {
+		if (
+			input.hasAttribute("min") &&
+			parseFloat(input.value) < parseFloat(input.min)
+		) {
 			input.value = input.min;
 		}
-		if (input.hasAttribute('max') && parseFloat(input.value) > parseFloat(input.max)) {
+		if (
+			input.hasAttribute("max") &&
+			parseFloat(input.value) > parseFloat(input.max)
+		) {
 			input.value = input.max;
 		}
 	}
 }
 
-let background = 'white';
+let background = "white";
 //Переключение фона предпросмотра
 function backgroundPreview(color, element) {
 	background = color;
 	forceRenderEditedParams();
 }
-
 
 function setPreviewAnimation(paramPath, animayionName) {
 	param = findByPath(paramPath);
@@ -216,34 +284,41 @@ function lastFrameInFrameList(paramPath) {
 
 function changeAnimationPreviewFrame(paramPath, frame) {
 	const param = findByPath(paramPath);
-	const animation = param.value.find(a => a.name == param.previewAnimation) ?? param.value[0];
+	const animation =
+		param.value.find((a) => a.name == param.previewAnimation) ?? param.value[0];
 	param.frame = Math.min(Math.max(frame, 0), animation.frames.length - 1);
-	document.getElementById(param.fieldPath + "Frame").innerHTML = showAnimationFrame(param); //renderEditedParams(); //Показать изменения на странице
+	document.getElementById(param.fieldPath + "Frame").innerHTML =
+		showAnimationFrame(param); //renderEditedParams(); //Показать изменения на странице
 	document.getElementById(param.fieldPath + "Timeline").value = param.frame;
-	document.getElementById(param.fieldPath + "Current").innerHTML = param.frame + 1;
+	document.getElementById(param.fieldPath + "Current").innerHTML =
+		param.frame + 1;
 	translateNode(document.getElementById(param.fieldPath + "List"));
 }
 
-
 function showAnimationFrame(param) {
-	if (param.value.length == 0) return '';
-	const animationIndex = Math.max(0, param.value.findIndex(a => a.name == param.previewAnimation));
+	if (param.value.length == 0) return "";
+	const animationIndex = Math.max(
+		0,
+		param.value.findIndex((a) => a.name == param.previewAnimation),
+	);
 	const animation = param.value[animationIndex];
-	if (!animation) return '';
+	if (!animation) return "";
 	const frames = animation.frames;
-	if (frames.length == 0) return 'Нет кадров';
+	if (frames.length == 0) return "Нет кадров";
 	const frame = Math.min(Math.max(param.frame, 0), frames.length - 1);
-	if (!frames[frame]) return 'Пустой кадр';
-	const fieldsHtml = param.spriteMetaData.map(fieldMeta => {
-		const fieldMetaValue = frames[frame][fieldMeta.fieldPath];
-		if (fieldMeta.type == "Sprite") {
-			return `<img src="${fieldMetaValue}" style="width: 180px; height: 180px; object-fit: contain; margin: auto; background-color: ${background ?? 'black'};" onerror="this.style.visibility='hidden';"><br>${getInput(fieldMeta, [param.startFieldPath, animationIndex, 'frames', frame, fieldMeta.fieldPath])}`;
-		}
-		return `<div class="field-row" data-tooltip="${fieldMeta.comment || ''}">
+	if (!frames[frame]) return "Пустой кадр";
+	const fieldsHtml = param.spriteMetaData
+		.map((fieldMeta) => {
+			const fieldMetaValue = frames[frame][fieldMeta.fieldPath];
+			if (fieldMeta.type == "Sprite") {
+				return `<img src="${fieldMetaValue}" style="width: 180px; height: 180px; object-fit: contain; margin: auto; background-color: ${background ?? "black"};" onerror="this.style.visibility='hidden';"><br>${getInput(fieldMeta, [param.startFieldPath, animationIndex, "frames", frame, fieldMeta.fieldPath])}`;
+			}
+			return `<div class="field-row" data-tooltip="${fieldMeta.comment || ""}">
 							<div class="field-label">${fieldMeta.fieldPath}</div>
-							<div class="field-control">${getInput(fieldMeta, [param.startFieldPath, animationIndex, 'frames', frame, fieldMeta.fieldPath])}</div>
+							<div class="field-control">${getInput(fieldMeta, [param.startFieldPath, animationIndex, "frames", frame, fieldMeta.fieldPath])}</div>
 						</div>`;
-	}).join('');
+		})
+		.join("");
 	return `
             <div class="array-item" data-animation="${animation.name}" data-frame="${frame}">
                 <div class="array-item-head">
@@ -255,31 +330,36 @@ function showAnimationFrame(param) {
                 </div>
             </div>
         `;
-};
-
+}
 
 //Работа с массивом изображений
 //Показать список анимаций
 function renderAnimationSprite(param, paramIndex, spriteMetaData) {
-	param.value = param.value || [{ "name": "asd", "frames": [{ "texture": "", "pivotPoint": "(0.5, 0.5)", "pixelPerUnit": 50 }] }];
+	param.value = param.value || [
+		{
+			name: "asd",
+			frames: [{ texture: "", pivotPoint: "(0.5, 0.5)", pixelPerUnit: 50 }],
+		},
+	];
 	param.frame = param.frame || 0;
 	param.index = paramIndex;
 	param.spriteMetaData = spriteMetaData;
-	param.value = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
-	param.previewAnimation = param.previewAnimation ?? '';
+	param.value = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
+	param.previewAnimation = param.previewAnimation ?? "";
 
 	const animations = Array.isArray(param.value) ? param.value : [];
 	let html = `
 		<div>
 			<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong><br>
-			<small>${param.comment || ''}</small>
+			<small>${param.comment || ""}</small>
 		</div>`;
 
-
-	let animIdx = animations.findIndex(a => a.name == param.previewAnimation);
-	animIdx = (animIdx == -1) ? 0 : animIdx;
+	let animIdx = animations.findIndex((a) => a.name == param.previewAnimation);
+	animIdx = animIdx == -1 ? 0 : animIdx;
 	const anim = animations[animIdx];
-	const name = anim?.name || '';
+	const name = anim?.name || "";
 	anim.frames = Array.isArray(anim?.frames) ? anim.frames : [];
 	const frames = anim.frames;
 
@@ -291,9 +371,9 @@ function renderAnimationSprite(param, paramIndex, spriteMetaData) {
 
 	let selectHTML = `<select onchange="setPreviewAnimation('${param.startFieldPath}', this.value);" value="${param.previewAnimation}" id="${param.startFieldPath}">`;
 	animations.forEach((anim, animIdx) => {
-		selectHTML += `<option value="${anim.name}"${(anim.name == param.previewAnimation ? ' selected' : '')}>${anim.name}</option>`;
+		selectHTML += `<option value="${anim.name}"${anim.name == param.previewAnimation ? " selected" : ""}>${anim.name}</option>`;
 	});
-	selectHTML += '</select>';
+	selectHTML += "</select>";
 
 	html += `
 			<div style="display: grid; grid-template-columns: 2fr 1fr">
@@ -310,8 +390,8 @@ function renderAnimationSprite(param, paramIndex, spriteMetaData) {
 				<div class="frames-list" style="margin-top: 6px;">
 				<div class="field-control">
 					<div class="array-items" id="array-items-${param.frame}">
-						${frames.length != 0 ?
-			`<input type="range" min="0" max="${frames.length - 1}" step="1" oninput="changeAnimationPreviewFrame('${param.startFieldPath}', this.value)" onmouseup="forceRenderEditedParams();" value="${param.frame}" id="${param.fieldPath}Timeline">
+						${frames.length != 0
+			? `<input type="range" min="0" max="${frames.length - 1}" step="1" oninput="changeAnimationPreviewFrame('${param.startFieldPath}', this.value)" onmouseup="forceRenderEditedParams();" value="${param.frame}" id="${param.fieldPath}Timeline">
 				<div style="display: flex;align-items: center;justify-content: right; column-gap: 1em">
 					<div class="bg-btn-group" style="display: flex; align-items: center; gap: 1px;">
 						<div class="bg-btn" data-bg="black" style="background: black;" onclick="backgroundPreview('black', this);"></div>
@@ -323,11 +403,12 @@ function renderAnimationSprite(param, paramIndex, spriteMetaData) {
 						<button class="add" onclick="backFrameInFrameList('${param.startFieldPath}')">⏮</button>
 					</div>
 				</div>`
-			: ''}
+			: ""
+		}
 						<span id="${param.fieldPath}Frame">${showAnimationFrame(param)}</span>
 						<div class="row-actions">
-							${param.frame > 0 ? `<button class="add" onclick="moveAnimationFrame(${paramIndex}, ${animIdx}, ${param.frame}, -1)" data-tooltip="Поменять местами текущий кадр">⬅</button>` : ''}
-							${param.frame < frames.length - 1 ? `<button class="add" onclick="moveAnimationFrame(${paramIndex}, ${animIdx}, ${param.frame}, 1)" data-tooltip="Поменять местами текущий кадр">➡</button>` : ''}
+							${param.frame > 0 ? `<button class="add" onclick="moveAnimationFrame(${paramIndex}, ${animIdx}, ${param.frame}, -1)" data-tooltip="Поменять местами текущий кадр">⬅</button>` : ""}
+							${param.frame < frames.length - 1 ? `<button class="add" onclick="moveAnimationFrame(${paramIndex}, ${animIdx}, ${param.frame}, 1)" data-tooltip="Поменять местами текущий кадр">➡</button>` : ""}
 							<button class="add" onclick="addAnimationFrame(${paramIndex}, ${animIdx}); nextFrameInFrameList('${param.startFieldPath}');" data-tooltip="Добавить новый кадр">Добавить</button>
 						</div>
 					</div>
@@ -338,18 +419,11 @@ function renderAnimationSprite(param, paramIndex, spriteMetaData) {
 	return html;
 }
 
-
-
-
-
-
-
-
 //--- Анимации ---
 function addAnimation(paramIndex) {
 	const param = editedParams[paramIndex];
 	if (!Array.isArray(param.value)) param.value = [];
-	param.value.push({ name: 'newAnim', frames: [] });
+	param.value.push({ name: "newAnim", frames: [] });
 	forceRenderEditedParams();
 }
 
@@ -358,7 +432,7 @@ function removeAnimation(paramIndex, animIdx) {
 	if (Array.isArray(param.value)) {
 		param.value.splice(animIdx, 1);
 		if (param.value.length == 0) {
-			param.value.push({ name: 'empty', frames: [] });
+			param.value.push({ name: "empty", frames: [] });
 		}
 		forceRenderEditedParams();
 	}
@@ -369,7 +443,10 @@ function moveAnimation(paramIndex, animIdx, offset) {
 	if (!Array.isArray(param.value)) return;
 	const target = animIdx + offset;
 	if (target < 0 || target >= param.value.length) return;
-	[param.value[animIdx], param.value[target]] = [param.value[target], param.value[animIdx]];
+	[param.value[animIdx], param.value[target]] = [
+		param.value[target],
+		param.value[animIdx],
+	];
 	forceRenderEditedParams();
 }
 
@@ -385,14 +462,13 @@ function addAnimationFrame(paramIndex, animIdx) {
 	const param = editedParams[paramIndex];
 	if (Array.isArray(param.value) && param.value[animIdx]?.frames) {
 		param.value[animIdx].frames.push({
-			texture: '',
-			pivotPoint: '(0.5, 0.5)',
-			pixelPerUnit: 100
+			texture: "",
+			pivotPoint: "(0.5, 0.5)",
+			pixelPerUnit: 100,
 		});
 		forceRenderEditedParams();
 	}
 }
-
 
 function moveAnimationFrame(paramIndex, animIdx, frameIdx, offset) {
 	const param = editedParams[paramIndex];
@@ -409,15 +485,21 @@ function convertNullAnimationFrame(paramIndex, animIdx, frameIdx) {
 	const frames = param.value?.[animIdx]?.frames;
 	if (Array.isArray(frames) && frames[frameIdx] === null) {
 		frames[frameIdx] = {
-			texture: '',
-			pivotPoint: '(0.5, 0.5)',
-			pixelPerUnit: 100
+			texture: "",
+			pivotPoint: "(0.5, 0.5)",
+			pixelPerUnit: 100,
 		};
 		forceRenderEditedParams();
 	}
 }
 
-function updateAnimationFrameField(paramIndex, animIdx, frameIdx, field, value) {
+function updateAnimationFrameField(
+	paramIndex,
+	animIdx,
+	frameIdx,
+	field,
+	value,
+) {
 	const param = editedParams[paramIndex];
 	const frame = param.value?.[animIdx]?.frames?.[frameIdx];
 	if (frame && frame !== null) {
@@ -430,29 +512,42 @@ function fileToBase64AnimationFrame(paramIndex, animIdx, frameIdx, input) {
 	const file = input.files[0];
 	const reader = new FileReader();
 	reader.onload = function (e) {
-		updateAnimationFrameField(paramIndex, animIdx, frameIdx, 'texture', e.target.result);
+		updateAnimationFrameField(
+			paramIndex,
+			animIdx,
+			frameIdx,
+			"texture",
+			e.target.result,
+		);
 		forceRenderEditedParams();
 	};
 	reader.readAsDataURL(file);
-	input.value = '';
+	input.value = "";
 }
-
-
-
-
 
 //Форма для редактирование списка материалов
 function renderPhysicsMaterialMultiply(param, index, childFields) {
 	param.value = param.value || [];
-	const items = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
+	const items = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
 	const renderItem = (item, i) => {
 		const materialOptions = [
 			{ value: "armor", label: "Armor" },
 			{ value: "metal", label: "Metal" },
-			{ value: "skin", label: "Skin" }
+			{ value: "skin", label: "Skin" },
 		];
-		const selectedMaterial = item?.materialName.toLowerCase().replace('material', '').replace('-', '') || "skin";
-		const optionsHtml = materialOptions.map(opt => `<option value="${opt.value}" ${opt.value === selectedMaterial ? 'selected' : ''}>${opt.label}</option>`).join('');
+		const selectedMaterial =
+			item?.materialName
+				.toLowerCase()
+				.replace("material", "")
+				.replace("-", "") || "skin";
+		const optionsHtml = materialOptions
+			.map(
+				(opt) =>
+					`<option value="${opt.value}" ${opt.value === selectedMaterial ? "selected" : ""}>${opt.label}</option>`,
+			)
+			.join("");
 		return `<div class="array-item" data-index="${i}">
 				<div class="array-item-head">
 					<div class="array-item-title">${param.fieldPath}[${i}]</div>
@@ -491,9 +586,9 @@ function renderPhysicsMaterialMultiply(param, index, childFields) {
 				</div>
 			</div>`;
 	};
-	const itemsHtml = items.map((item, i) => renderItem(item, i)).join('');
+	const itemsHtml = items.map((item, i) => renderItem(item, i)).join("");
 	return `<strong>${param.fieldPath}</strong><br>
-			<small>${param.comment || ''}</small><br>
+			<small>${param.comment || ""}</small><br>
 			<div class="field-control">
 				<div class="array-items" id="array-items-physics-${index}">
 					${itemsHtml}
@@ -501,11 +596,6 @@ function renderPhysicsMaterialMultiply(param, index, childFields) {
 				</div>
 			</div>`;
 }
-
-
-
-
-
 
 //Добавить новый элемент в массив
 function addArrayItem(paramIndex) {
@@ -515,7 +605,7 @@ function addArrayItem(paramIndex) {
 		materialName: "armor",
 		scaleFirst: 1,
 		scaleThrough: 0.5,
-		stopBulletDamage: 0
+		stopBulletDamage: 0,
 	});
 	updateParam(paramIndex, param.value, true);
 }
@@ -527,7 +617,14 @@ function removeArrayItem(path, itemIndex) {
 		paramArray.splice(itemIndex, 1);
 		renderEditedParams();
 	} else {
-		console.warn("removeArrayItem: параметр не найден: " + path.join('/') + "[" + itemIndex + "]; paramArray:", paramArray);
+		console.warn(
+			"removeArrayItem: параметр не найден: " +
+			path.join("/") +
+			"[" +
+			itemIndex +
+			"]; paramArray:",
+			paramArray,
+		);
 	}
 }
 
@@ -547,27 +644,24 @@ function updateMaterialName(paramIndex, itemIndex, materialName) {
 	}
 }
 
-
-
-
-
-
-
 //Универсальная функция renderObjectArray, которая работает с любым массивом объектов, основываясь на конфигурации objectMetaData
 //Форма для редактирования массива объектов
 function renderObjectArray(param, index, objectMetaData) {
 	param.objectMetaData = objectMetaData; //добавляем метаданные в param
 	param.value = param.value || [];
-	const items = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
+	const items = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
 	const renderItem = (item, i) => {
-		const fieldsHtml = objectMetaData.map(fieldMeta => {
-			fieldMeta.value = item[fieldMeta.fieldPath];
-			return `<div class="field-row" data-tooltip="${fieldMeta.comment || ''}">
+		const fieldsHtml = objectMetaData
+			.map((fieldMeta) => {
+				fieldMeta.value = item[fieldMeta.fieldPath];
+				return `<div class="field-row" data-tooltip="${fieldMeta.comment || ""}">
 							<div class="field-label">${fieldMeta.fieldPath}</div>
 							<div class="field-control">${getInput(fieldMeta, [param.startFieldPath, i, fieldMeta.fieldPath])}</div>
 						</div>`;
-		}).join('');
-
+			})
+			.join("");
 
 		return `
             <div class="array-item" data-index="${i}">
@@ -582,11 +676,11 @@ function renderObjectArray(param, index, objectMetaData) {
         `;
 	};
 
-	const itemsHtml = items.map((item, i) => renderItem(item, i)).join('');
+	const itemsHtml = items.map((item, i) => renderItem(item, i)).join("");
 
 	return `
 		<strong>${param.fieldPath}</strong><br>
-        <small>${param.comment || ''}</small><br>
+        <small>${param.comment || ""}</small><br>
         <div class="field-control">
             <div class="array-items" id="array-items-${index}">
                 ${itemsHtml}
@@ -604,15 +698,19 @@ function renderSpriteArray(param, index, objectMetaData) {
 	param.objectMetaData = objectMetaData; //добавляем метаданные в param
 	param.frame = param.frame || 0;
 	param.index = index;
-	param.value = param.value || [{ "sprite": "", "pivotPoint": "(0.5, 0.5)", "pixelPerUnit": 50 }];
-	param.value = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
+	param.value = param.value || [
+		{ sprite: "", pivotPoint: "(0.5, 0.5)", pixelPerUnit: 50 },
+	];
+	param.value = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
 	const items = param.value;
 	return `<strong>${param.fieldPath}</strong><br>
-        <small>${param.comment || ''}</small><br>
+        <small>${param.comment || ""}</small><br>
         <div class="field-control">
             <div class="array-items" id="array-items-${index}">
-				${param.value.length != 0 ?
-			`<input type="range" min="0" max="${items.length - 1}" step="1" oninput="changePreviewFrame('${param.startFieldPath}', this.value)" value="${param.frame}" id="${param.fieldPath}Timeline">
+				${param.value.length != 0
+			? `<input type="range" min="0" max="${items.length - 1}" step="1" oninput="changePreviewFrame('${param.startFieldPath}', this.value)" value="${param.frame}" id="${param.fieldPath}Timeline">
 				<div style="display: flex;align-items: center;justify-content: right; column-gap: 1em">
 					<div><span id="${param.fieldPath}Current">${param.frame + 1}</span>/<span id="${param.fieldPath}Total">${param.value.length}</span></div>
 					<div>
@@ -620,7 +718,8 @@ function renderSpriteArray(param, index, objectMetaData) {
 						<button class="add" onclick="backFrameInSpriteList('${param.startFieldPath}')">⏮</button>
 					</div>
 				 </div>`
-			: ''}
+			: ""
+		}
                 <span id="${param.fieldPath}Frame">${showSelectedFrame(param)}</span>
                 <div class="row-actions">
                     <button class="add" onclick="addArrayItemByMeta('${param.startFieldPath}', ${param.frame ?? -1}); nextFrameInSpriteList('${param.startFieldPath}');">Добавить</button>
@@ -631,18 +730,22 @@ function renderSpriteArray(param, index, objectMetaData) {
 }
 
 function showSelectedFrame(param) {
-	if (param.value.length == 0) { return ''; }
+	if (param.value.length == 0) {
+		return "";
+	}
 	const frame = Math.min(Math.max(param.frame, 0), param.value.length - 1);
-	const fieldsHtml = param.objectMetaData.map(fieldMeta => {
-		fieldMeta.value = param.value[frame][fieldMeta.fieldPath];
-		if (fieldMeta.type == "Sprite") {
-			return `<img src="${fieldMeta.value}" style="width: 180px; height: 180px; object-fit: contain; margin: auto; background-color: ${background ?? 'black'};" onerror="this.style.visibility='hidden';"><br>${getInput(fieldMeta, [param.startFieldPath, frame, fieldMeta.fieldPath])}`;
-		}
-		return `<div class="field-row" data-tooltip="${fieldMeta.comment || ''}">
+	const fieldsHtml = param.objectMetaData
+		.map((fieldMeta) => {
+			fieldMeta.value = param.value[frame][fieldMeta.fieldPath];
+			if (fieldMeta.type == "Sprite") {
+				return `<img src="${fieldMeta.value}" style="width: 180px; height: 180px; object-fit: contain; margin: auto; background-color: ${background ?? "black"};" onerror="this.style.visibility='hidden';"><br>${getInput(fieldMeta, [param.startFieldPath, frame, fieldMeta.fieldPath])}`;
+			}
+			return `<div class="field-row" data-tooltip="${fieldMeta.comment || ""}">
 							<div class="field-label">${fieldMeta.fieldPath}</div>
 							<div class="field-control">${getInput(fieldMeta, [param.startFieldPath, frame, fieldMeta.fieldPath])}</div>
 						</div>`;
-	}).join('');
+		})
+		.join("");
 	return `
             <div class="array-item" data-index="${frame}">
                 <div class="array-item-head">
@@ -654,7 +757,7 @@ function showSelectedFrame(param) {
                 </div>
             </div>
         `;
-};
+}
 
 function nextFrameInSpriteList(paramPath) {
 	const param = findByPath(paramPath);
@@ -673,14 +776,15 @@ function changePreviewFrame(paramPath, frame) {
 	const param = findByPath(paramPath);
 	param.frame = Math.min(Math.max(frame, 0), param.value.length - 1);
 	if (2 <= param.value.length) {
-		document.getElementById(param.fieldPath + "Frame").innerHTML = showSelectedFrame(param); //renderEditedParams(); //Показать изменения на странице
+		document.getElementById(param.fieldPath + "Frame").innerHTML =
+			showSelectedFrame(param); //renderEditedParams(); //Показать изменения на странице
 		document.getElementById(param.fieldPath + "Timeline").value = param.frame;
-		document.getElementById(param.fieldPath + "Current").innerHTML = param.frame + 1;
-		document.getElementById(param.fieldPath + "Total").innerHTML = param.value.length;
+		document.getElementById(param.fieldPath + "Current").innerHTML =
+			param.frame + 1;
+		document.getElementById(param.fieldPath + "Total").innerHTML =
+			param.value.length;
 	}
 }
-
-
 
 /**
  * Устанавливает значение по вложенному пути в объекте или массиве.
@@ -691,7 +795,9 @@ function updateValueByPath(newValue, path) {
 	let index = -1;
 	// 1. Поиск индекса элемента в массиве
 	if (typeof path === "string") {
-		index = editedParams.findIndex(p => p.fieldPath === path || p.startFieldPath === path);
+		index = editedParams.findIndex(
+			(p) => p.fieldPath === path || p.startFieldPath === path,
+		);
 	}
 	if (index === -1) {
 		const parsedIndex = parseInt(path);
@@ -703,25 +809,33 @@ function updateValueByPath(newValue, path) {
 		// Обработка числовых типов (вынесено в один блок)
 		if (param.type === "int" || param.type === "float") {
 			newValue = parseFloat(newValue);
-			newValue = ("min" in param) ? Math.max(param.min, newValue) : newValue;
-			newValue = ("max" in param) ? Math.min(param.max, newValue) : newValue;
+			newValue = "min" in param ? Math.max(param.min, newValue) : newValue;
+			newValue = "max" in param ? Math.min(param.max, newValue) : newValue;
 		}
 		param.value = newValue;
 		return param;
 	}
 	// 3. Обработка вложенных путей (объект.свойство)
-	const pathList = (typeof path === "string") ? path.split('.') : path;
+	const pathList = typeof path === "string" ? path.split(".") : path;
 	if (Array.isArray(pathList) && pathList.length > 0) {
-		index = editedParams.findIndex(p => p.fieldPath === pathList[0] || p.startFieldPath === pathList[0]);
+		index = editedParams.findIndex(
+			(p) => p.fieldPath === pathList[0] || p.startFieldPath === pathList[0],
+		);
 		if (index !== -1) {
 			pathList.shift();
-			editedParams[index].value = updateChildValueByPath(editedParams[index].value, newValue, pathList);
+			editedParams[index].value = updateChildValueByPath(
+				editedParams[index].value,
+				newValue,
+				pathList,
+			);
 			return editedParams[index];
 		}
 	}
 	// 4. Лог ошибки, если ничего не подошло
-	const logPath = Array.isArray(path) ? path.join('/') : path;
-	console.warn(`updateValueByPath: параметр не найден для пути: ${logPath}; Тип: <${typeof path}>, parseInt = ${parseInt(path)}`);
+	const logPath = Array.isArray(path) ? path.join("/") : path;
+	console.warn(
+		`updateValueByPath: параметр не найден для пути: ${logPath}; Тип: <${typeof path}>, parseInt = ${parseInt(path)}`,
+	);
 	return null;
 }
 
@@ -763,10 +877,11 @@ function findByPath(fieldPath) {
 	if (!isNaN(index)) return editedParams[index];
 	if (!fieldPath) return null;
 	fieldPath = fieldPath.trim();
-	return editedParams.find(p => p.startFieldPath === fieldPath) ?? editedParams.find(p => p.fieldPath === fieldPath);
+	return (
+		editedParams.find((p) => p.startFieldPath === fieldPath) ??
+		editedParams.find((p) => p.fieldPath === fieldPath)
+	);
 }
-
-
 
 /**
  * Устанавливает значение по вложенному пути в объекте или массиве.
@@ -775,29 +890,40 @@ function findByPath(fieldPath) {
  * @param {(string|number)[]} path — путь в виде массива ключей/индексов
  */
 function updateChildValueByPath(currentObj, newValue, path) {
-	if (path.length === 0) { return newValue; }
+	if (path.length === 0) {
+		return newValue;
+	}
 	let lastObject = currentObj;
 	let current = currentObj;
 	let objKey = path[path.length - 1];
 	for (let i = 0; i < path.length; i++) {
 		objKey = path[i];
 		current = lastObject[objKey];
-		if ((objKey == 'x' || objKey == 'y' || objKey == 'z') && i == path.length - 1) {
+		if (
+			(objKey == "x" || objKey == "y" || objKey == "z") &&
+			i == path.length - 1
+		) {
 			break; //Остановить цикл. //Оставить предыдущий объект, если текущее значение является всего лишь строкой
 		}
-		if (current == null) { console.error(`Невозможно получить свойство '${objKey}' в объекте: ` + ((currentObj) ? JSON.stringify(currentObj) : 'NULL')); }
-		if (typeof current !== 'object' && !Array.isArray(current)) { //throw new Error(`Свойство '${objKey}' должно быть объектом для сохранения изменений в родительском объекте: ` + JSON.stringify(currentObj));
+		if (current == null) {
+			console.error(
+				`Невозможно получить свойство '${objKey}' в объекте: ` +
+				(currentObj ? JSON.stringify(currentObj) : "NULL"),
+			);
+		}
+		if (typeof current !== "object" && !Array.isArray(current)) {
+			//throw new Error(`Свойство '${objKey}' должно быть объектом для сохранения изменений в родительском объекте: ` + JSON.stringify(currentObj));
 			break; //Остановить цикл. //Оставить предыдущий объект, если текущее значение является всего лишь строкой
 		} else {
 			lastObject = current;
 		}
 	}
 	const lastKey = path[path.length - 1];
-	if (lastKey == 'x') {
+	if (lastKey == "x") {
 		lastObject[objKey] = updateVectorValue(lastObject[objKey], 0, newValue);
-	} else if (lastKey == 'y') {
+	} else if (lastKey == "y") {
 		lastObject[objKey] = updateVectorValue(lastObject[objKey], 1, newValue);
-	} else if (lastKey == 'z') {
+	} else if (lastKey == "z") {
 		lastObject[objKey] = updateVectorValue(lastObject[objKey], 2, newValue);
 	} else {
 		lastObject[objKey] = newValue;
@@ -806,8 +932,6 @@ function updateChildValueByPath(currentObj, newValue, path) {
 	//console.log(JSON.stringify(currentObj));
 	return currentObj;
 }
-
-
 
 function findValueByPath(path, defaultValue = undefined) {
 	let param = null;
@@ -820,7 +944,11 @@ function findValueByPath(path, defaultValue = undefined) {
 		}
 	}
 	let index = null;
-	if ((index = editedParams.findIndex(p => p.fieldPath === path[0] || p.startFieldPath === path[0])) != -1) {
+	if (
+		(index = editedParams.findIndex(
+			(p) => p.fieldPath === path[0] || p.startFieldPath === path[0],
+		)) != -1
+	) {
 		param = editedParams[index];
 	}
 	if (param) {
@@ -831,22 +959,31 @@ function findValueByPath(path, defaultValue = undefined) {
 		for (let i = 1; i < path.length; i++) {
 			objKey = path[i];
 			current = lastObject[objKey];
-			if ((objKey == 'x' || objKey == 'y' || objKey == 'z') && i == path.length - 1) {
+			if (
+				(objKey == "x" || objKey == "y" || objKey == "z") &&
+				i == path.length - 1
+			) {
 				break; //Остановить цикл. //Оставить предыдущий объект, если текущее значение является всего лишь строкой
 			}
-			if (current == null) { console.error(`Невозможно получить свойство '${objKey}' в объекте: ` + JSON.stringify(lastObject)); }
-			if (typeof current !== 'object' && !Array.isArray(current)) { //throw new Error(`Свойство '${objKey}' должно быть объектом для сохранения изменений в родительском объекте: ` + JSON.stringify(currentObj));
+			if (current == null) {
+				console.error(
+					`Невозможно получить свойство '${objKey}' в объекте: ` +
+					JSON.stringify(lastObject),
+				);
+			}
+			if (typeof current !== "object" && !Array.isArray(current)) {
+				//throw new Error(`Свойство '${objKey}' должно быть объектом для сохранения изменений в родительском объекте: ` + JSON.stringify(currentObj));
 				break; //Остановить цикл. //Оставить предыдущий объект, если текущее значение является всего лишь строкой
 			} else {
 				lastObject = current;
 			}
 		}
 		const lastKey = path[path.length - 1];
-		if (lastKey == 'x') {
+		if (lastKey == "x") {
 			return parseVector(lastObject[objKey])[0];
-		} else if (lastKey == 'y') {
+		} else if (lastKey == "y") {
 			return parseVector(lastObject[objKey])[1];
-		} else if (lastKey == 'z') {
+		} else if (lastKey == "z") {
 			return parseVector(lastObject[objKey])[2];
 		} else if (lastObject[objKey] !== undefined) {
 			return lastObject[objKey];
@@ -854,26 +991,42 @@ function findValueByPath(path, defaultValue = undefined) {
 			return lastObject;
 		}
 	} else {
-		console.warn("findValueByPath: параметр не найден для пути: " + path.join('/') + "; Тип: <" + typeof path + ">");
+		console.warn(
+			"findValueByPath: параметр не найден для пути: " +
+			path.join("/") +
+			"; Тип: <" +
+			typeof path +
+			">",
+		);
 		return defaultValue;
 	}
 }
 
-
-
 //Добавить новый элемент в массив
 function addArrayItemByMeta(path, positionIndex = -1, objectMetaData = null) {
 	let paramArray = findValueByPath(path);
-	const param = (Array.isArray(path)) ? findByPath(path[0]) : findByPath(path);
-	if (!paramArray) { console.warn(`addArrayItemByMeta: ${path} - массив не найден`); return; }
-	if (!Array.isArray(paramArray)) { console.warn(`addArrayItemByMeta: ${path} - не является массивом = `, paramArray); return; }
+	const param = Array.isArray(path) ? findByPath(path[0]) : findByPath(path);
+	if (!paramArray) {
+		console.warn(`addArrayItemByMeta: ${path} - массив не найден`);
+		return;
+	}
+	if (!Array.isArray(paramArray)) {
+		console.warn(
+			`addArrayItemByMeta: ${path} - не является массивом = `,
+			paramArray,
+		);
+		return;
+	}
 	let newItem;
 	objectMetaData = objectMetaData ?? param.objectMetaData;
 	if (Array.isArray(objectMetaData)) {
 		newItem = newObjectByMetaData(objectMetaData);
 	} else {
-		newItem = ''; //Пустая строка по умолчанию
-		if (objectMetaData == null) console.warn("addArrayItemByMeta.objectMetaData == null - параметр фукнции не указан");
+		newItem = ""; //Пустая строка по умолчанию
+		if (objectMetaData == null)
+			console.warn(
+				"addArrayItemByMeta.objectMetaData == null - параметр фукнции не указан",
+			);
 	}
 	let insertIndex;
 	if (positionIndex === -1 || positionIndex < 0) {
@@ -887,7 +1040,9 @@ function addArrayItemByMeta(path, positionIndex = -1, objectMetaData = null) {
 
 function newObjectByMetaData(metaData) {
 	let newItem = {};
-	metaData.forEach(field => { newItem[field.fieldPath] = field.value; });
+	metaData.forEach((field) => {
+		newItem[field.fieldPath] = field.value;
+	});
 	return newItem;
 }
 
@@ -898,21 +1053,21 @@ function updateArrayFieldByMeta(paramIndex, itemIndex, field, value) {
 		if (field in param.value[itemIndex]) {
 			param.value[itemIndex][field] = value;
 		} else {
-			console.warn("updateArrayFieldByMeta: свойство '" + field + "' не найдено в объекте ", param.value[itemIndex]);
+			console.warn(
+				"updateArrayFieldByMeta: свойство '" +
+				field +
+				"' не найдено в объекте ",
+				param.value[itemIndex],
+			);
 		}
 	}
 }
 
-
-
-
-
-
-
-
 function renderFileArray(param, index, fileType = ".png") {
 	param.value = param.value || [];
-	const items = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
+	const items = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
 	const renderItem = (itemValue, i) => {
 		//<img src="images/download.png" onclick="saveArrayItemToFile(${index}, ${i})">
 		return `
@@ -929,7 +1084,7 @@ function renderFileArray(param, index, fileType = ".png") {
 								<div class="iconButton" data-tooltip="Сохранить в файл"><img src="images/download.png" onclick="saveJsonToFile(${index}, ${i})"></div>
 							</div>
 							<label class="fileInputLabel" style="flex-shrink: 0;">
-								<input type="file" class="fileInput" ${fileType ? `accept="${fileType}"` : ''} oninput="loadFileToArray(${index}, ${i}, this)">
+								<input type="file" class="fileInput" ${fileType ? `accept="${fileType}"` : ""} oninput="loadFileToArray(${index}, ${i}, this)">
 								<div class="fileInputButton" data-tooltip="Открыть другой файл">Заменить</div>
 							</label>
 						</div>
@@ -939,7 +1094,7 @@ function renderFileArray(param, index, fileType = ".png") {
         `;
 	};
 
-	const itemsHtml = items.map((item, i) => renderItem(item, i)).join('');
+	const itemsHtml = items.map((item, i) => renderItem(item, i)).join("");
 
 	return `
         <strong>${param.fieldPath}</strong><br>
@@ -955,14 +1110,11 @@ function renderFileArray(param, index, fileType = ".png") {
     `;
 }
 
-
-
-
 //Добавить новый элемент в массив
 function addFileItem(paramIndex) {
 	const param = editedParams[paramIndex];
 	if (!Array.isArray(param.value)) param.value = [];
-	param.value.push(''); //Добавить пустую строку
+	param.value.push(""); //Добавить пустую строку
 	updateParam(paramIndex, param.value, true);
 }
 
@@ -978,31 +1130,32 @@ function loadFileToArray(paramIndex, itemIndex, input) {
 	const file = input.files[0];
 	if (!file) return;
 	const reader = new FileReader();
-	reader.onload = e => {
+	reader.onload = (e) => {
 		const base64 = e.target.result;
 		//Обрезаем прозрачные края
-		trimTransparentEdges(base64, 512, 1, 1, trimmedBase64 => {
+		trimTransparentEdges(base64, 512, 1, 1, (trimmedBase64) => {
 			const param = editedParams[paramIndex];
 			param.value[itemIndex] = trimmedBase64;
 			updateParam(paramIndex, param.value, true);
 		});
 	};
 	reader.onerror = () => {
-		alert('Failed to read file.');
+		alert("Failed to read file.");
 	};
 	reader.readAsDataURL(file);
 }
-
-
 
 //Функция позволяет редактировать массив объектов, где каждый элемент — JSON-строка:
 //Форма для редактирования массива JSON-объектов
 function renderJsonArray(param, index) {
 	param.value = param.value || [];
-	const items = Array.isArray(param.value) ? param.value : JSON.parse(param.value);
+	const items = Array.isArray(param.value)
+		? param.value
+		: JSON.parse(param.value);
 	const renderItem = (item, i) => {
 		//Преобразуем объект в JSON-строку
-		const jsonStr = typeof item === 'object' ? htmlspecialchars(JSON.stringify(item)) : item;
+		const jsonStr =
+			typeof item === "object" ? htmlspecialchars(JSON.stringify(item)) : item;
 
 		return `
             <div class="array-item" data-index="${i}">
@@ -1028,7 +1181,7 @@ function renderJsonArray(param, index) {
         `;
 	};
 
-	const itemsHtml = items.map((item, i) => renderItem(item, i)).join('');
+	const itemsHtml = items.map((item, i) => renderItem(item, i)).join("");
 	return `
         <strong>${param.fieldPath}</strong><br>
         <small>${param.comment}</small><br>
@@ -1042,7 +1195,6 @@ function renderJsonArray(param, index) {
         </div>
     `;
 }
-
 
 //Добавить пустой JSON-объект в массив
 function addJsonItem(paramIndex) {
@@ -1092,28 +1244,34 @@ function saveJsonToFile(paramIndex, itemIndex) {
 	const param = editedParams[paramIndex];
 	if (!Array.isArray(param.value) || !param.value[itemIndex]) return;
 	const dataStr = JSON.stringify(param.value[itemIndex], null, 2);
-	const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+	const dataUri =
+		"data:application/json;charset=utf-8," + encodeURIComponent(dataStr);
 	const exportFileDefaultName = `${param.fieldPath}_${itemIndex}.json`;
-	const linkElement = document.createElement('a');
-	linkElement.setAttribute('href', dataUri);
-	linkElement.setAttribute('download', exportFileDefaultName);
+	const linkElement = document.createElement("a");
+	linkElement.setAttribute("href", dataUri);
+	linkElement.setAttribute("download", exportFileDefaultName);
 	linkElement.click();
 }
 
-
-
-
-
-
-
 const setOwnValueText = "< Указать свой >";
-function renderStringList(param, path, objKey = null, placeholder = "", tooltip = "") {
-	if (param.options) { //Показать список
-		const fullPath = (Array.isArray(path)) ? path.join('.') : path;
-		let selectHTML = `<select onchange="updateOptionParam('${fullPath}', this.value, '${objKey || ''}');" class="field-input" id="${fullPath}">`;
-		if (!param.options.includes(setOwnValueText)) { param.options.unshift(""); param.options.unshift(setOwnValueText); }
-		param.options.forEach(opt => {
-			let optionName; let optionValue;
+function renderStringList(
+	param,
+	path,
+	objKey = null,
+	placeholder = "",
+	tooltip = "",
+) {
+	if (param.options) {
+		//Показать список
+		const fullPath = Array.isArray(path) ? path.join(".") : path;
+		let selectHTML = `<select onchange="updateOptionParam('${fullPath}', this.value, '${objKey || ""}');" class="field-input" id="${fullPath}">`;
+		if (!param.options.includes(setOwnValueText)) {
+			param.options.unshift("");
+			param.options.unshift(setOwnValueText);
+		}
+		param.options.forEach((opt) => {
+			let optionName;
+			let optionValue;
 			if (Array.isArray(opt)) {
 				optionValue = opt[0];
 				optionName = opt[1];
@@ -1121,23 +1279,40 @@ function renderStringList(param, path, objKey = null, placeholder = "", tooltip 
 				optionValue = opt;
 				optionName = opt;
 			}
-			optionName = htmlspecialchars(opt == setOwnValueText ? tr(optionName) : optionName);
-			const isSelected = optionValue == param.value ? ' selected' : '';
+			optionName = htmlspecialchars(
+				opt == setOwnValueText ? tr(optionName) : optionName,
+			);
+			const isSelected = optionValue == param.value ? " selected" : "";
 			selectHTML += `<option value="${optionValue}"${isSelected}>${optionName}</option>`; //Показать перевод для setOwnValueText
 		});
-		selectHTML += '</select>';
-		if (param.optionsValue == setOwnValueText || param.value == setOwnValueText || ((param.value != "" && param.options.includes(param.value) == false) && (param.value != "" && param.options.findIndex(a => Array.isArray(a) && a[0] == param.value) == -1))) {
-			param.value = param.value.replace(setOwnValueText, '');
+		selectHTML += "</select>";
+		if (
+			param.optionsValue == setOwnValueText ||
+			param.value == setOwnValueText ||
+			(param.value != "" &&
+				param.options.includes(param.value) == false &&
+				param.value != "" &&
+				param.options.findIndex(
+					(a) => Array.isArray(a) && a[0] == param.value,
+				) == -1)
+		) {
+			param.value = param.value.replace(setOwnValueText, "");
 			param.optionsValue = setOwnValueText;
 			placeholder = placeholder || param.placeholder || param.type;
 			tooltip = tooltip || param.tooltip || "";
 			const userInput = `<input type="text" value="${param.value}" onchange="updateUserOptionParam('${fullPath}', this.value, false)" placeholder="${placeholder}" data-tooltip="${tooltip}"></input>`;
-			selectHTML = '<div style="display: grid;grid-template-columns: 1fr 2em; max-width: 10em;">' + userInput + selectHTML + '</div>';
+			selectHTML =
+				'<div style="display: grid;grid-template-columns: 1fr 2em; max-width: 10em;">' +
+				userInput +
+				selectHTML +
+				"</div>";
 		}
 		return selectHTML;
 	}
-	console.warn('renderStringList: параметр не имеет списка значений, param.options == NULL');
-	return '';
+	console.warn(
+		"renderStringList: параметр не имеет списка значений, param.options == NULL",
+	);
+	return "";
 }
 
 function updateOptionParam(path, value, objKey) {
@@ -1148,27 +1323,37 @@ function updateUserOptionParam(path, value) {
 	updateParam(path, value, false);
 }
 
-
-
 let cartridgeListParam = null; //Параметр со списком патронов записываем в отдельную переменную, чтобы убирать с экрана
 let startCaliberDescription = "";
 let lastCaliberValue = "";
 function renderWeaponCartridge(param, index) {
-	if ('options' in param) {
+	if ("options" in param) {
 		if (!startCaliberDescription) startCaliberDescription = tr(param.comment);
 		if (lastCaliberValue != param.optionsValue) {
 			if (param.optionsValue == setOwnValueText) {
-				param.comment = tr("Укажите идентификатор патрона.<br>Создайте патрон в отдельном<br><a href='ammo/' target='_blank' title='Открыть в новой вкладке'>Редакторе патронов</a> и отправьте на сервер");
+				param.comment = tr(
+					"Укажите идентификатор патрона.<br>Создайте патрон в отдельном<br><a href='ammo/' target='_blank' title='Открыть в новой вкладке'>Редакторе патронов</a> и отправьте на сервер",
+				);
 			} else {
 				param.comment = startCaliberDescription;
 			}
 			lastCaliberValue = param.optionsValue;
 			renderEditedParams();
 		}
-		return renderStringList(param, index, null, "Идентификатор патрона", "Укажите идентификатор патрона.<br>При загрузке оружия в игру, будет обнаружено, что оружие нуждается в патроне и игра попытается загрузить этот патрон по идентификатору. Нужно указать не калибр, а именно идентификатора вашего патрона.");
+		return renderStringList(
+			param,
+			index,
+			null,
+			"Идентификатор патрона",
+			"Укажите идентификатор патрона.<br>При загрузке оружия в игру, будет обнаружено, что оружие нуждается в патроне и игра попытается загрузить этот патрон по идентификатору. Нужно указать не калибр, а именно идентификатора вашего патрона.",
+		);
 	}
-	alert("renderWeaponCartridge: параметр не имеет списка значений\n" + param.startFieldPath + '.options == NULL');
-	return '';
+	alert(
+		"renderWeaponCartridge: параметр не имеет списка значений\n" +
+		param.startFieldPath +
+		".options == NULL",
+	);
+	return "";
 }
 /*
 function renderWeaponCartridge(param, index) {
@@ -1190,3 +1375,83 @@ function renderWeaponCartridge(param, index) {
 	return '';
 }*/
 
+// Показывает всплывающее уведомление сверху по центру экрана
+// Кэшируем элементы и таймер вне функции, чтобы переиспользовать их
+let cachedContainer = null;
+let cachedToast = null;
+let hideTimeoutId = null;
+/**
+ * Показывает всплывающее уведомление сверху по центру экрана
+ * @param {string} message - Текст сообщения
+ * @param {string} type - Тип: 'info' (синий), 'success' (изумрудный), 'error' (красный)
+ * @param {number} duration - Время показа в миллисекундах (по умолчанию 3000)
+ */
+function showToast(message, type = "info", duration = 1000) {
+	// Создаём или находим контейнер для уведомлений (если он ещё не в DOM)
+	if (!cachedContainer || !document.body.contains(cachedContainer)) {
+		cachedContainer = document.querySelector(".toast-container");
+		if (!cachedContainer) {
+			cachedContainer = document.createElement("div");
+			cachedContainer.className = "toast-container";
+			document.body.appendChild(cachedContainer);
+		}
+	}
+	// Сбрасываем предыдущий таймер скрытия, если новое сообщение вызвано до окончания старого
+	if (hideTimeoutId) {
+		clearTimeout(hideTimeoutId);
+	}
+	// Переиспользуем кэшированный элемент сообщения или создаём новый
+	if (!cachedToast) {
+		cachedToast = document.createElement("div");
+		// Удаляем элемент из DOM и очищаем кэш только после завершения анимации скрытия
+		cachedToast.addEventListener("transitionend", () => {
+			if (!cachedToast.classList.contains("show")) {
+				cachedToast.remove();
+				cachedToast = null;
+				if (cachedContainer && cachedContainer.children.length === 0) {
+					cachedContainer.remove();
+					cachedContainer = null;
+				}
+			}
+		});
+	}
+	// Переписываем класс (тип) и текст текущего сообщения
+	cachedToast.className = `toast-item ${type}`;
+	cachedToast.textContent = message;
+	// Добавляем в контейнер, если элемент ещё не там
+	if (!cachedContainer.contains(cachedToast)) {
+		cachedContainer.appendChild(cachedToast);
+	}
+	// Запускаем CSS-анимацию на следующем кадре
+	requestAnimationFrame(() => {
+		if (cachedToast) {
+			cachedToast.classList.add("show");
+		}
+	});
+	// Скрываем элемент по обновлённому таймеру
+	hideTimeoutId = setTimeout(() => {
+		if (cachedToast) {
+			cachedToast.classList.remove("show");
+		}
+	}, duration);
+	// Дублировать сообщение в консоль
+	switch (type) {
+		case "info":
+		case "success":
+			console.log(message);
+			break;
+		case "error":
+			console.error(message);
+			break;
+	}
+}
+
+
+/*Примеры использования
+// Обычное информационное сообщение (по умолчанию)
+showToast('Настройки успешно сохранены');
+// Уведомление об ошибке на 5 секунд
+showToast('Не удалось подключиться к серверу', 'error', 5000);
+// Уведомление об успехе
+showToast('Файл загружен!', 'success');
+*/
