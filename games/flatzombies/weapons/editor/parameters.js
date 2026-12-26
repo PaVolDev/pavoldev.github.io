@@ -694,7 +694,7 @@ function renderAvailableParams(filter = '') {
 	const list = document.getElementById('availableParamsList'); list.innerHTML = '';
 	availableParams.filter(param => {// Фильтр по поиску
 		filter = filter.toLowerCase();
-		const matchesSearch = (filter != '') ? param.value == filter || param.fieldPath.toLowerCase().includes(filter) || (param.comment || '').toLowerCase().includes(filter) || param.type.toLowerCase().includes(filter) : true;
+		const matchesSearch = (filter != '') ? param.value == filter || param.fieldPath.toLowerCase().includes(filter) || (param.comment || '').toLowerCase().includes(filter) || param.type.toLowerCase().includes(filter) || (param.displayName || '').toLowerCase().includes(filter) : true;
 		const isAdded = !!findByPath(param.fieldPath); // Проверяем, добавлен ли параметр
 		return matchesSearch && !isAdded; // Исключаем ВСЕ добавленные параметры из списка
 	}).forEach(param => {
@@ -807,7 +807,7 @@ function forceRenderEditedParams(filter = '') {
 	editedParams.forEach((param, idx) => {
 		if (filter != '') { //Поиск среди параметров
 			filter = filter.toLowerCase();
-			const matchesSearch = param.value == filter || param.fieldPath.toLowerCase().includes(filter) || (param.comment || '').toLowerCase().includes(filter) || param.type.toLowerCase().includes(filter);
+			const matchesSearch = param.value == filter || param.fieldPath.toLowerCase().includes(filter) || (param.comment || '').toLowerCase().includes(filter) || param.type.toLowerCase().includes(filter) || (param.displayName || '').toLowerCase().includes(filter);
 			if (!matchesSearch) { return; }
 		}
 		if ("showInList" in param && param.showInList === false) return; //Скрыть параметр из списка и не показывать на экране
