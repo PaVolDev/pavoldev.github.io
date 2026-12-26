@@ -1,0 +1,43 @@
+{
+    "id": "10x25",
+    "idTemplate": "9x19",
+    "type": "cartridge",
+    "iconButtonSprite": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAWCAYAAABwvpo0AAACq0lEQVR4AexXXUiTURh+3/N98yeVLhLRvAkhZ1BBaF07lwr9UmIw6bbZRReJVrCL6sbC1MxCYl51FTGJDQPpQpwIBSFCVyuDVTex6MdYljS3c97e72vODUraxSL37fA++857dg57n+c857BPALfgWHP5k7ttVT5fp8apGV53o813pbl69pZz/9xoqzMr3G4/8PRmS+3cSHvNv0DIc7Lm5cVjFWbhWX4Ig7SesLnVKk3VRJZaiQC9V49uKa+s6FBKTJFCPwI8yAqk/FLTZlDIYK6hEQWlige5bu+LvuPdoQtHdobO/70govrd1yomd5qFa1yJYe99T0tveWx5gEh4AGgfj9cyKrPEdp5fD4D2XEMJssdLpR0IXQBwB0E8Rl1mCLKROwSitBHAVuAWT9BBQhokxHOAtIeH/v/g3SPzIJul2oCwjnsZgqy541VPRx11rh9zngfrS40s//BLkKQ7pJbwL+6ItabTzHcB0rnaONmrSJwN8R3BfTOsJIBJGIEO8R3RH77UaR57ywnAKhhOcMpVtY37eX8HGBw3hBUdkCFIQYAMOSyYFBxgwU3PoFxwQIYcFkiYomQsyBIV5af1/gcgwqwm9b5d1/2frSaABIK3/IrvrR95+BqSLd/vALY7fWSu0/wOcE0KPPEtWh3gPBVCU4onwYoxogt8hoCjRDRBAGFjbFOAi03WyVxMwhHOTdKC6LAg5WoYmry8ezDwvGl8PM7fpUIUlUU/EMIEAIbLSnC4q3+mp1jpZxBxCADeAMIXts1ydjDW4HtebxSSUwiJkaIfmvEbKcIoyLFG2j78aJ7xiWv5bYim7oV4sVBjoFRbaelSANkrpwamo3GbuqeT3q4huAiEOxsAqC5C6UTSHLkGCeFQCXR8T+4yk51vuDG5yM8/kk5X4icAAAD//2bd11IAAAAGSURBVAMAWTTSMLbS8TsAAAAASUVORK5CYII=",
+    "iconListSprite": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHwAAAAsCAYAAACnkNxJAAACVklEQVR4AeyXMU7DMBSGHUZmVg7ACcpSpAqVlQsAV6ADS8tMuzCUKwAXYKVClejSnoADsDIzYvgjvSgKjmlDYszLX+mXa/vV773/Syx1y/DTKgd+BXwxPeo8T/ujEFp85WoVmYaazYAvbvpW5Mt1O+x17kc9C5nELpPEXIUQckl92saXi2Mr8nlfx14GPH8YDM3P5TtgbyVmKXOO9Tsg4DHWf7oxKfAywJIQoO+GvVFizKGscazPgbfdd+dhgF6UM3CDxRS4Kx5XtghvtVzbrliuhXMg/wBUyVoKvMph/E1YB6rAJ/CwjBrLti78vwLeWOM82BiB7/KCwF2uKFkD+GIrBF50RPmcwJUDLr7lBK4cONrLQydwONICCXQCbwHsfIsEnnejBd/bBrwFSP0tErjfH3W7BK4Oqb8hAvf7o26XwNUh9TdE4H5/1O0SuDqk/oYI3O+Pul0CD4M0miwEHg2KMIUQeBifo8lC4NGgCFMIgYfxOZosBB4NijCFEHgYn6PJQuDRoGi2kL3rhwQZCBwu6FXamcDGhMDhgmLlYaNNAocLLRKBK4ZdfLvRKoHDBWUCaMjVFoG7XPmHawAs8pVP4D53It8TwBjXLbUU+Ml4nog+rNm31lxC6x7MuGYcAFxRlQwp8O75LP1TXnbA2WS+Op3Mx9aYp7IYrld3YOd12/ljAZsfnYEbLKbAi/FlDwDA420vxv88Z8S6DtQJ15UzAw7IIlegrAG6XPXGJtlVj+u+SSGX1KdtbBqysMOYAcdkU3UHj6uDwWwcQsi1aX2M/+7AJwAAAP//sLF8ugAAAAZJREFUAwBwDE13X/HnQQAAAABJRU5ErkJggg==",
+    "caliberName": "10x25",
+    "uiName": "10x25",
+    "author": "ramen",
+    "authorURL": "",
+    "shellSkin": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAGCAIAAACaUPOvAAAALklEQVQIHWO8MtmKAS9gkVHjw6uAgYWB6R0BFVdPnieg4u9f/AoYWG7c+I1fCQDP6QoJa6X/jQAAAABJRU5ErkJggg==",
+    "shellSkin.pixelPerUnit": "100",
+    "shellSkin.pivotPoint": "(0.5, 0.5)",
+    "iconButtonSprite.pixelPerUnit": "120",
+    "iconButtonSprite.pivotPoint": "(0.5, 0.5)",
+    "iconListSprite.pixelPerUnit": "120",
+    "iconListSprite.pivotPoint": "(0.5, 0.5)",
+    "bullets": 1,
+    "angleRandom": 0,
+    "angleSpread": 0,
+    "damage": 1.8,
+    "distance": 24,
+    "impulse": 15,
+    "stopPower": 0.074999999999999997,
+    "penetration": {
+        "modeHit": "FIRST",
+        "minHits": 1,
+        "maxHits": "2",
+        "minDist": 0,
+        "maxDist": 0,
+        "findExitPoint": true
+    },
+    "penetrationDamage": [
+        {
+            "materialName": "skin",
+            "scaleFirst": 1,
+            "scaleThrough": "0.25",
+            "stopBulletDamage": "0"
+        }
+    ],
+    "version": 5,
+    "targetVersion": 209
+}
