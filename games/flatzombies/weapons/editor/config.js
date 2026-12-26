@@ -584,7 +584,7 @@ const availableByField = {
 	'storeInfo.magModMid.option.customPivotPoint': { parent: 'magModMid.option.alignmentPoint', value: 'Custom' }, //Показывать точку только при alignmentPoint = Custom
 	'storeInfo.magModLarge.option.customPivotPoint': { parent: 'magModLarge.option.alignmentPoint', value: 'Custom' },
 	'storeInfo.magModDrum.option.customPivotPoint': { parent: 'magModDrum.option.alignmentPoint', value: 'Custom' },
-	'WeaponMagazineMod.customPoint': { parent: 'WeaponMagazineMod.alignmentPoint', value: 'Custom' },
+	//'WeaponMagazineMod.customPoint': { parent: 'WeaponMagazineMod.alignmentPoint', value: 'Custom' },
 }
 
 //Перемещение спрайтов за точкой, когда она находится в выбранном состоянии
