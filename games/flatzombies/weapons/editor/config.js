@@ -18,6 +18,15 @@ function onLoadNewJson(json) {
 	if (json["idTemplate"] == "sv98") {
 		delete json["weapon.boltHandle.Transform.localScale"];
 	}
+	for (const size of ['magModMid', 'magModLarge', 'magModDrum']) { //Восстановить заглушки групп магазинов, удалённые при сохранении
+		const coverKey = 'storeInfo.' + size; //Ключ заглушки группы магазина
+		if (!Object.hasOwn(json, coverKey) && Object.keys(json).some(key => key.includes(size))) {
+			json[coverKey] = "";
+		}
+	}
+	if (json["weapon.WeaponMagazineMod.alignmentPoint"] && !Object.hasOwn(json, "weapon.WeaponMagazineMod.customPoint")) {
+		json["weapon.WeaponMagazineMod.customPoint"] = "(0, 0)"; //Вернуть точку для предпросмотра, удалённую при экспорте: она автообновится под угол прямоугольника магазина
+	}
 	return json;
 }
 
@@ -38,6 +47,12 @@ function onSaveJson(json) {
 	});
 	delete json["weapon.gameObject.SetActive"];
 	delete json["weapon.WeaponHandPoints.WeaponAnimation"];
+	delete json["storeInfo.magModMid"]; //Заглушки групп магазинов не экспортируются, только их поля option.*
+	delete json["storeInfo.magModLarge"];
+	delete json["storeInfo.magModDrum"];
+	if (json["weapon.WeaponMagazineMod.alignmentPoint"] && json["weapon.WeaponMagazineMod.alignmentPoint"] != "Custom") {
+		delete json["weapon.WeaponMagazineMod.customPoint"]; //customPoint использовался только для предпросмотра, в игре точка берётся из угла прямоугольника магазина; при Custom сохраняем его в JSON
+	}
 	delete json["weapon.Transform.localEulerAngles.z"];
 	if (json["weapon.laserColor"]) {
 		json["weapon.LineRenderer.startColor"] = json["weapon.laserColor"];
@@ -57,6 +72,8 @@ function onSceneUpdate() {
 	if (findValueByPath("storeInfo.editorIconUpdateMode") == "onSceneUpdate") {
 		weaponIconUpdate();
 	}
+	const magazinePoint = sceneObjects.find(s => s.name == 'WeaponMagazineMod.customPoint'); //Точка крепления магазина на сцене
+	if (magazinePoint) spriteScreenListeners['WeaponMagazineMod.customPoint'].updateAlignmentPoint(magazinePoint); //Автообновление customPoint под угол прямоугольника магазина после изменений на сцене
 }
 
 function onUpdateParameter(param) {
@@ -96,6 +113,7 @@ class SpriteScreenListener {
 	onSceneEndDrag(event, selectedObject) { }
 	onScenePivotPointEndDrag(event, selectedObject) { }
 	onScenePivotPointStartDrag(event, selectedObject) { }
+	onSceneLeave(event, spriteRender) { } //Нажатие мыши/touch произошло вне canvas сцены и панели .scene-info (#sceneInfo)
 }
 
 //Обновлять fingerPoint при вращении объекта, который используется как точка с рендером пальцев от игрового персонажа
@@ -205,6 +223,245 @@ class MagazineInsertListener extends SpriteScreenListener {
 		magazine.localPosition.x = this.lastMagazPoint.x; magazine.localPosition.y = this.lastMagazPoint.y; magazine.localAngle = this.lastMagazPoint.angle;
 		this.lastMagazPoint = { x: 0, y: 0, angle: 0 };
 	}
+	//Полный сброс предпросмотра, когда нажатие мыши/touch произошло вне canvas сцены и панели .scene-info (#sceneInfo):
+	//снять выделение с точки (selectObject вызовет onInactive и вернёт магазин на исходную позицию) и перерисовать сцену
+	onSceneLeave(event, spriteRender) {
+		if (!this.returnLastPosition) return; //Точки без возврата магазина (startPosition) не сбрасываем
+		if (selectedObject != spriteRender) return; //Сбрасываем только выбранную точку
+		selectObject(null); //Снятие выделения вызывает onInactive: магазин возвращается на исходную позицию
+		selectedObject = null; //selectObject(null) не обнуляет выделение сам - иначе onRender вернёт магазин к точке
+		objectId = -1; //Индекс выбранного объекта сброшен вместе с выделением
+		renderScene(); //selectObject(null) не перерисовывает сцену - перерисовать вручную
+	}
+}
+
+const magazineGroupSprites = {
+	"userSprites": ["storeInfo.magModDrum.option.sprite", "storeInfo.magModLarge.option.sprite", "storeInfo.magModMid.option.sprite"],
+	"stanag": { sprite: "images/stanag.png", pivotPoint: { x: 0.5, y: 0.5 }, pixelPerUnit: 100, alignment: "TopLeft" },
+	"ak": { sprite: "images/ak.png", pivotPoint: { x: 0.5, y: 0.5 }, pixelPerUnit: 100, alignment: "TopLeft" },
+}
+//Предпросмотр точки weapon.WeaponMagazineMod.customPoint: штатный магазин скрывается (isActive=false),
+//а кастомные магазины показываются временными объектами сцены. Спрайты берутся из magazineGroupSprites по группе из groupParam,
+//если группа не указана - используется "userSprites" (спрайты из storeInfo.magModMid/Medium/Large.option.sprite)
+//При перемещении точки customPoint магазин смещается так, чтобы его точка alignmentPoint/customPivotPoint совпала с точкой на оружии
+//Когда weapon.WeaponMagazineMod.alignmentPoint != Custom, точка customPoint автоматически обновляется под угол прямоугольника магазина на сцене (см. updateAlignmentPoint)
+class MagazineCustomPointListener extends MagazineInsertListener {
+	groupParam; //Путь к параметру с названием группы магазинов, например weapon.magazineGroup
+	previewObjects = []; //Временные объекты магазинов для предпросмотра, добавляются в sceneObjects
+	previewActive = false; //Предпросмотр активен, пока точка выбрана на сцене
+	magazineParameter = null; //Исходный parameter штатного магазина: отключается на время предпросмотра, чтобы скрытие не записалось в параметры
+	waitingMagazineImage = false; //Ожидание загрузки текстуры магазина для автообновления точки customPoint
+	constructor(sceneObjName, groupParam) {
+		super(sceneObjName, true); // Необходимо вызвать конструктор родительского класса
+		this.groupParam = groupParam;
+	}
+	//Найти объект магазина на сцене: по имени или по значению параметра-ссылки
+	findMagazine() {
+		return sceneObjects.find(s => s.name == this.magazineName) || sceneObjects.find(s => s.name == editedParams.find(f => f.fieldPath == this.magazineName)?.value);
+	}
+	//Преобразовать название угла прямоугольника в нормализованную точку [0..1] от нижнего левого угла спрайта
+	alignmentToNormalized(alignment, pivot, custom) {
+		switch (alignment) {
+			case 'Center': return { x: 0.5, y: 0.5 };
+			case 'TopCenter': return { x: 0.5, y: 1 };
+			case 'BottomCenter': return { x: 0.5, y: 0 };
+			case 'MiddleLeft': return { x: 0, y: 0.5 };
+			case 'MiddleRight': return { x: 1, y: 0.5 };
+			case 'TopLeft': return { x: 0, y: 1 };
+			case 'TopRight': return { x: 1, y: 1 };
+			case 'BottomLeft': return { x: 0, y: 0 };
+			case 'BottomRight': return { x: 1, y: 0 };
+			case 'Custom': return { x: custom[0], y: custom[1] };
+			default: return { x: pivot.x, y: pivot.y }; //Pivot и неизвестные значения - точка вращения спрайта
+		}
+	}
+	//Собрать описания магазинов для предпросмотра: спрайт, pivot, PPU и нормализованная точка выравнивания
+	//Кастомные магазины из userSprites показываются, если у них заданы спрайты в настройках оружия;
+	//если кастомных магазинов нет - используется спрайт группы из magazineGroupSprites с выравниванием по его полю alignment
+	getPreviewDescriptors() {
+		const group = findValueByPath(this.groupParam) || findValueByPath('storeInfo.magazineGroup') || ''; //Название группы магазинов
+		if (group && !magazineGroupSprites[group]) console.warn(`MagazineCustomPointListener: группа "${group}" не найдена в magazineGroupSprites, показываются только "userSprites"`);
+		const descriptors = []; //Описания временных объектов предпросмотра
+		magazineGroupSprites['userSprites'].forEach(spritePath => { //Кастомные магазины: спрайты из параметров мода, у каждого варианта своё выравнивание
+			const spriteValue = findValueByPath(spritePath); //Спрайт варианта магазина из параметров мода
+			if (!spriteValue) return; //Вариант без спрайта не показываем
+			const pivot = parseVector(findValueByPath(spritePath + '.pivotPoint', '(0.5, 0.5)')); //pivotPoint спрайта варианта
+			const alignment = findValueByPath(spritePath.replace('.sprite', '.alignmentPoint'), 'Pivot'); //Угол прямоугольника спрайта для совмещения с точкой на оружии
+			const custom = parseVector(findValueByPath(spritePath.replace('.sprite', '.customPivotPoint'), '(0, 0)')); //Нормализованная точка при alignmentPoint = Custom
+			descriptors.push({
+				name: spritePath + '.preview', //Уникальное имя, чтобы не конфликтовать с кэшем изображений магазина
+				texture: spriteValue.startsWith('data:') ? spriteValue : 'data:image/png;base64,' + spriteValue, //Текстура с приставкой data: для кэша изображений
+				pivotPoint: { x: pivot[0], y: pivot[1] },
+				pixelPerUnit: parseFloat(findValueByPath(spritePath + '.pixelPerUnit', 100)) || 100,
+				alignPoint: this.alignmentToNormalized(alignment, { x: pivot[0], y: pivot[1] }, custom)
+			});
+		});
+		if (descriptors.length) return descriptors; //В настройках оружия есть кастомные магазины - спрайт группы не нужен
+		const source = group ? magazineGroupSprites[group] : null; //Готовый спрайт группы (например stanag или ak), когда кастомных магазинов нет
+		if (source && !Array.isArray(source)) {
+			descriptors.push({
+				name: 'magazineGroup.preview', //Имя временного объекта для спрайта группы
+				texture: source.sprite,
+				pivotPoint: { x: source.pivotPoint.x, y: source.pivotPoint.y },
+				pixelPerUnit: source.pixelPerUnit || 100,
+				alignPoint: this.alignmentToNormalized(source.alignment, source.pivotPoint, [0, 0]) //Выравнивание по полю alignment группы, например TopLeft - верхний левый угол спрайта на точке
+			});
+		}
+		return descriptors;
+	}
+	//Автообновление customPoint под угол прямоугольника магазина на сцене, когда alignmentPoint != Custom.
+	//При Custom автообновление отключено - точку задаёт пользователь. Вернуть true, если позиция точки на сцене изменилась
+	updateAlignmentPoint(spriteRender) {
+		const alignment = findValueByPath('weapon.WeaponMagazineMod.alignmentPoint', 'Custom'); //Угол прямоугольника магазина для совмещения с точкой на оружии
+		if (alignment == 'Custom') return false; //Custom - автообновление отключено, точка задаётся вручную
+		const magazine = this.findMagazine(); //Магазин на сцене: по его прямоугольнику вычисляется точка
+		if (!magazine || !magazine.texture) return false;
+		const img = images[magazine.name]; //Изображение спрайта магазина из кэша сцены
+		if (!img || !img.complete || lastImageCache[magazine.name] != magazine.texture) { this.waitMagazineImage(spriteRender); return false; } //Текстура ещё грузится или кэш изображений не обновлён
+		if (img.naturalWidth == 0) return false; //Битая текстура - размеры прямоугольника неизвестны
+		const width = img.naturalWidth / magazine.pixelPerUnit; //Ширина спрайта магазина в метрах
+		const height = img.naturalHeight / magazine.pixelPerUnit; //Высота спрайта магазина в метрах
+		const align = this.alignmentToNormalized(alignment, magazine.pivotPoint, [0, 0]); //Нормализованный угол прямоугольника от нижнего левого угла
+		const offsetLocal = { //Смещение угла прямоугольника от pivot магазина в локальных координатах сцены (ось Y вниз)
+			x: (align.x - magazine.pivotPoint.x) * width,
+			y: -(align.y - magazine.pivotPoint.y) * height
+		};
+		const magWorldPos = getWorldPosition(magazine.name); //Мировая позиция pivot магазина с учётом поворотов родителей
+		const cornerOffsetWorld = rotateVec(offsetLocal, getWorldAngle(magazine.name)); //Мировое смещение угла прямоугольника с учётом поворота магазина
+		const parentWorldPos = getWorldPosition(spriteRender.parent); //Мировая позиция родителя точки (оружия)
+		const parentWorldAngle = getWorldAngle(spriteRender.parent); //Мировой угол родителя точки для перевода мировых координат в локальные
+		const local = rotateVec({ x: magWorldPos.x + cornerOffsetWorld.x - parentWorldPos.x, y: magWorldPos.y + cornerOffsetWorld.y - parentWorldPos.y }, -parentWorldAngle); //Угол прямоугольника магазина в локальных координатах оружия
+		const x = mathRound(local.x); //Локальная координата X точки относительно оружия
+		const y = mathRound(-local.y); //Локальная координата Y (вверх, как в Unity)
+		const param = findByPath('weapon.WeaponMagazineMod.customPoint'); //Параметр точки крепления магазина
+		const current = parseVector(param?.value); //Текущее значение точки для числового сравнения, чтобы не переписывать форматы "(x, y)" и "(x, y, 0)"
+		if (param && (mathRound(current[0]) != x || mathRound(current[1]) != y)) {
+			param.value = '(' + x + ', ' + y + ')'; //Новое значение точки в формате Vector2
+			renderEditedParams();
+		}
+		if (spriteRender.localPosition.x == x && spriteRender.localPosition.y == -y) return false; //Позиция точки не изменилась
+		spriteRender.localPosition.x = x;
+		spriteRender.localPosition.y = -y; //Ось Y сцены направлена вниз
+		return true;
+	}
+	//Дождаться загрузки текстуры магазина и повторить автообновление точки (кэш изображений обновляется в конце syncParamsToScene)
+	waitMagazineImage(spriteRender) {
+		if (this.waitingMagazineImage) return; //Уже ждём загрузку текстуры магазина
+		this.waitingMagazineImage = true; //Флаг ожидания загрузки текстуры магазина
+		const pointName = spriteRender.name; //Имя точки на сцене для поиска после пересборки сцены
+		setTimeout(() => { //Отложить до конца syncParamsToScene, чтобы updateImageCache создал новое изображение магазина
+			const point = sceneObjects.find(s => s.name == pointName); //Точка могла быть пересоздана при syncParamsToScene
+			const magazine = this.findMagazine(); //Магазин на сцене после пересборки
+			const img = magazine && images[magazine.name]; //Изображение спрайта магазина из кэша
+			if (img && !img.complete) { //Текстура ещё грузится - повторить автообновление после загрузки
+				img.addEventListener('load', () => { this.waitingMagazineImage = false; if (point && this.updateAlignmentPoint(point)) renderScene(); }, { once: true });
+				img.addEventListener('error', () => { this.waitingMagazineImage = false; }, { once: true }); //Ошибка загрузки - снять флаг ожидания
+			} else {
+				this.waitingMagazineImage = false;
+				if (point && this.updateAlignmentPoint(point)) renderScene();
+			}
+		}, 0);
+	}
+	//При пересборке сцены обновить точку под угол прямоугольника магазина, чтобы автообновление работало всегда, а не только при выбранной точке
+	onSyncParamsToScene(spriteRender) { this.updateAlignmentPoint(spriteRender); }
+	//Скрыть штатный магазин и показать временные магазины, совмещая их точки выравнивания с точкой customPoint на оружии
+	onSelect(spriteRender) {
+		this.updateAlignmentPoint(spriteRender); //Обновить точку под угол прямоугольника магазина перед показом предпросмотра
+		const magazine = this.findMagazine(); //Штатный магазин на сцене
+		if (!magazine) { console.warn(`MagazineCustomPointListener: объект магазина "${this.magazineName}" не найден на сцене`); return; }
+		const descriptors = this.getPreviewDescriptors();
+		if (!descriptors.length) return; //Нет ни одного спрайта для предпросмотра
+		const parentName = spriteRender.parent || magazine.parent || ''; //Родитель точки: предпросмотр в тех же локальных координатах оружия, что и точка
+		let cacheChanged = false; //Кэш изображений нужно обновить после изменения списка предпросмотров
+		descriptors.forEach(desc => {
+			let preview = this.previewObjects.find(p => p.name == desc.name); //Временный объект для этого спрайта
+			if (!preview) {
+				preview = { //Отдельный объект для предпросмотра, штатный магазин не изменяется
+					name: desc.name,
+					parent: parentName,
+					texture: desc.texture,
+					localPosition: { x: spriteRender.localPosition.x, y: spriteRender.localPosition.y }, localAngle: 0,
+					sortingOrder: magazine.sortingOrder, //Рисовать на том же слое, что и штатный магазин
+					pixelPerUnit: desc.pixelPerUnit,
+					pivotPoint: desc.pivotPoint,
+					enabled: true, isActive: true,
+					canChangePivot: false, canChangeLocalAngle: false, canMove: false,
+					parameter: ''
+				};
+				this.previewObjects.push(preview);
+				sceneObjects.push(preview);
+				cacheChanged = true;
+			} else {
+				if (!sceneObjects.includes(preview)) { sceneObjects.push(preview); cacheChanged = true; } //Сцену пересобрали (syncParamsToScene) - вернуть временный объект
+				if (preview.texture != desc.texture) { //Спрайт в параметрах изменился во время предпросмотра
+					preview.texture = desc.texture;
+					cacheChanged = true;
+				}
+			}
+			preview.pixelPerUnit = desc.pixelPerUnit;
+			preview.pivotPoint = desc.pivotPoint;
+			preview.alignPoint = desc.alignPoint; //Нормализованная точка выравнивания магазина
+		});
+		for (let i = this.previewObjects.length - 1; i >= 0; i--) { //Удалить предпросмотры, спрайты которых очистили в параметрах
+			const preview = this.previewObjects[i]; //Временный объект, которого может уже не быть в описаниях
+			if (descriptors.find(d => d.name == preview.name)) continue;
+			const index = sceneObjects.indexOf(preview); //Индекс временного объекта в списке сцены
+			if (index != -1) sceneObjects.splice(index, 1);
+			delete images[preview.name];
+			delete lastImageCache[preview.name];
+			this.previewObjects.splice(i, 1);
+			cacheChanged = true;
+		}
+		if (!this.previewActive) {
+			this.magazineParameter = magazine.parameter; //Запомнить путь параметра штатного магазина
+			this.previewActive = true;
+		}
+		magazine.parameter = ''; //Отключить синхронизацию штатного магазина, чтобы isActive=false не попал в weapon.magazine.gameObject.SetActive
+		magazine.isActive = false; //Временно скрыть штатный магазин, не меняя его текстуру и позицию
+		if (cacheChanged) updateImageCache(); //Загрузить текстуры предпросмотра в кэш, renderScene вызовется после загрузки
+		let positionChanged = false; //Позиция магазина изменилась после отрисовки кадра - нужен повторный рендер
+		this.previewObjects.forEach(preview => {
+			if (this.moveMagazineToPoint(preview, spriteRender.localPosition.x, spriteRender.localPosition.y)) positionChanged = true;
+		});
+		if (positionChanged) renderScene(); //Кадр уже отрисован со старой позицией (onRender вызывается в конце renderScene) - перерисовать; повторный вызов не зациклится, позиции больше не меняются
+	}
+	onRender(spriteRender) { this.onSelect(spriteRender); }
+	//Сдвинуть временный магазин так, чтобы его точка выравнивания совпала с точкой customPoint (обе точки в локальных координатах оружия). Вернуть true, если позиция изменилась
+	moveMagazineToPoint(preview, pointX, pointY) {
+		const img = images[preview.name]; //Изображение спрайта предпросмотра из кэша сцены
+		if (!img || !img.complete || img.naturalWidth == 0) return false; //Текстура ещё грузится, позиция обновится после onload -> renderScene -> onRender
+		const width = img.naturalWidth / preview.pixelPerUnit; //Ширина спрайта в метрах
+		const height = img.naturalHeight / preview.pixelPerUnit; //Высота спрайта в метрах
+		const offsetX = (preview.alignPoint.x - preview.pivotPoint.x) * width; //Смещение точки выравнивания от pivot по X
+		const offsetY = (preview.alignPoint.y - preview.pivotPoint.y) * height; //Смещение точки выравнивания от pivot по Y (вверх, как в Unity)
+		const newX = mathRound(pointX - offsetX); //Новая локальная позиция магазина по X
+		const newY = mathRound(pointY + offsetY); //Новая локальная позиция магазина по Y, ось Y сцены направлена вниз, поэтому знак плюс
+		if (preview.localPosition.x == newX && preview.localPosition.y == newY) return false; //Позиция не изменилась
+		preview.localPosition.x = newX;
+		preview.localPosition.y = newY;
+		return true;
+	}
+	//Удалить временные объекты предпросмотра из сцены и вернуть видимость штатному магазину
+	onInactive(spriteRender) {
+		if (!this.previewActive) return;
+		this.previewObjects.forEach(preview => {
+			const index = sceneObjects.indexOf(preview); //Индекс временного объекта в списке сцены
+			if (index != -1) sceneObjects.splice(index, 1);
+			delete images[preview.name];
+			delete lastImageCache[preview.name];
+		});
+		this.previewObjects = [];
+		const magazine = this.findMagazine();
+		if (!magazine) console.warn(`MagazineCustomPointListener.onInactive: объект магазина "${this.magazineName}" не найден на сцене, штатный магазин не восстановлен`);
+		if (magazine) {
+			magazine.isActive = true; //Вернуть штатный магазин, его текстура и позиция не менялись
+			if (this.magazineParameter != null) magazine.parameter = this.magazineParameter; //Восстановить синхронизацию штатного магазина с параметрами
+		}
+		this.magazineParameter = null;
+		this.previewActive = false;
+		updateImageCache();
+		refreshHierarchy(); //Обновить дерево объектов без временных объектов
+	}
 }
 
 
@@ -254,6 +511,16 @@ const typeDependencies = { //Для параметров указаного ти
 		'pivotPoint',
 		'pixelPerUnit',
 	],
+	'MagazineMod': [ //Поля MagazineOption для вариантов магазина, объединяются под заглушкой storeInfo.magModMid/Medium/Large
+		'option.title',
+		'option.sprite',
+		'option.sprite.pivotPoint',
+		'option.sprite.pixelPerUnit',
+		'option.capacity',
+		'option.scaleReload',
+		'option.alignmentPoint',
+		'option.customPivotPoint',
+	],
 	'Renderer': [
 		'SpriteRenderer.sprite.pivotPoint',
 		'SpriteRenderer.sprite.pixelPerUnit',
@@ -298,8 +565,11 @@ const typeDependencies = { //Для параметров указаного ти
 	'weapon.WeaponHandPoints.clip': [
 		'weapon.WeaponHandPoints.weaponClipName',
 		'weapon.WeaponHandPoints.parentName'
+	],
+	'storeInfo.magazineGroup': [ //Точка customPoint добавляется вместе с выбором точки крепления магазина на оружии
+		'weapon.WeaponMagazineMod.alignmentPoint',
+		'weapon.WeaponMagazineMod.customPoint'
 	]
-
 	//'weapon.caliber': ['cartridgeList',]
 };
 
@@ -311,12 +581,16 @@ const availableByField = {
 	'WeaponHandPoints.openCoverPoint': { parent: 'WeaponHandPoints.weaponType', value: ['', 'machinegun'] },
 	'WeaponHandPoints.closedCoverPoint': { parent: 'WeaponHandPoints.weaponType', value: ['', 'machinegun'] },
 	'WeaponHandPoints.bulletPoint': { parent: 'WeaponHandPoints.weaponType', value: ['', 'machinegun', 'shotgun', 'shotgun+leftBolt', 'barrettM99', 'dp12', 'grizzly85', 'ksg', 'mossberg590', 'mr27'] },
+	'storeInfo.magModMid.option.customPivotPoint': { parent: 'magModMid.option.alignmentPoint', value: 'Custom' }, //Показывать точку только при alignmentPoint = Custom
+	'storeInfo.magModLarge.option.customPivotPoint': { parent: 'magModLarge.option.alignmentPoint', value: 'Custom' },
+	'storeInfo.magModDrum.option.customPivotPoint': { parent: 'magModDrum.option.alignmentPoint', value: 'Custom' },
 }
 
 //Перемещение спрайтов за точкой, когда она находится в выбранном состоянии
 spriteScreenListeners = {
 	'magazineDrop.position': new MagazineInsertListener('magazine', true),
 	'magazineInsert': new MagazineInsertListener('magazine', true),
+	'WeaponMagazineMod.customPoint': new MagazineCustomPointListener('magazine', 'weapon.magazineGroup'), //Ключ совпадает с spriteName точки customPoint на сцене
 	'boltMove.movePosition': new MagazineInsertListener('WeaponHandPoints.boltMove.render', true),
 	'boltMove.startPosition': new MagazineInsertListener('WeaponHandPoints.boltMove.render', false),
 	'coverMove.movePosition': new MagazineInsertListener('WeaponHandPoints.coverMove.render', true),
@@ -756,6 +1030,9 @@ var baseParams = [  //Список параметров, доступные дл
 	{ fieldPath: "storeInfo.donateURL", comment: "Ссылка для доната.<br>Рядом с кнопкой 'лайк' появится кнопка для доната", type: "string", value: "https://", placeholder: "https://" },
 	{ fieldPath: "luaScriptBase64", comment: 'Дополнительный скрипт на языке LUA.<br><a href="info/flat-zombies-ai-doc.txt" target="_blank" data-tooltip="Текстовый файл с описанием проекта для нейросети.<br>Дайте этот файл вашему ИИ и попросите его написать код">Документация для ИИ</a>', type: "LuaScript", value: "" },
 	{ fieldPath: "weapon.WeaponHandPoints.WeaponAnimation", suffix: ".WeaponAnimation", comment: "Настройка анимации оружия", type: "WeaponHandPoints", value: "", displayName: "WeaponAnimation", isCover: true },
+	{ fieldPath: "storeInfo.magModMid", comment: "Укороченный магазин для оружия", type: "MagazineMod", value: "", displayName: "magModMid", isCover: true },
+	{ fieldPath: "storeInfo.magModLarge", comment: "Средний магазин для оружия", type: "MagazineMod", value: "", displayName: "magModLarge", isCover: true },
+	{ fieldPath: "storeInfo.magModDrum", comment: "Увеличенный магазин для оружия", type: "MagazineMod", value: "", displayName: "magModDrum", isCover: true },
 	{ fieldPath: "weapon.SpriteRenderer.sprite", comment: "Основной спрайт/текстура для оружия, PNG-файл<br>1px = 0.3mm (1mm ≈ 3.333px; PPU=100)", type: "Sprite", suffix: "SpriteRenderer.sprite", value: "" },
 	{ fieldPath: "weapon.SpriteRenderer.sprite.pivotPoint", comment: "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
 	{ fieldPath: "weapon.SpriteRenderer.sprite.pixelPerUnit", comment: "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
@@ -766,6 +1043,7 @@ var baseParams = [  //Список параметров, доступные дл
 	{ fieldPath: "weapon.Transform.localEulerAngles.z", comment: "Угол наклона", type: "float", value: 0 },
 	//{ fieldPath: "cartridgeList", comment: "Список разных видов патронов.<br>Создайте патрон в отдельном <a href='ammo/' target='_blank' title='Открыть в новой вкладке'>Редакторе патронов</a><br>В редакторе нажмите Экспорт файла и загрузите его в список:", type: "WeaponCartridge[]", value: "" },
 	{ fieldPath: "storeInfo.silencerGroup", comment: "Из какой категории брать глушители", type: "string", value: "", options: ["pistol", "rifle", "shotgun", "seg12", "mr27", "sniper"] },
+	{ fieldPath: "storeInfo.magazineGroup", options: ["ak", "stanag"], comment: "Из какой категории брать магазины.", type: "string", value: "" },
 	{ fieldPath: "storeInfo.ammoSlotsStep", comment: "Отступ в интерфейсе на экране со списком патронов", type: "int", value: 0 },
 	{ fieldPath: "storeInfo.ammoSlotsCapacity", comment: "Размер списка с патронами для двуствольного ружья", type: "int", value: 0 },
 	{ fieldPath: "storeInfo.Image.sprite", comment: "Фоновое изображение для кнопки в интерфейсе, 316x128px<br><span class=\"show-tooltip\" data-tooltip=\"Кнопка имеет переключение цвета и этот цвет накладывается на текстуру в режиме 'Умножение' - белые пиксели текустуры будут полностью окрашиваться в цвет кнопки.\">без альфа-канала.</span>", type: "TextureSprite", value: "" },
@@ -1237,6 +1515,34 @@ var sampleParams = [ //Список всех параметров, относя�
 	{ fieldPath: "storeInfo.silencerLarge.SpriteRenderer.sprite.pivotPoint", comment: "Точка вращения для спрайта", type: "Vector2", value: "(0, 0.5)" },
 	{ fieldPath: "storeInfo.silencerLarge.SpriteRenderer.sprite.pixelPerUnit", comment: "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
 	{ fieldPath: "storeInfo.silencerLarge.SpriteRenderer.color", comment: "Цвет глушителя. Цвет используется в режиме 'Умножения'", type: "Color", value: "#434343" },
+
+
+	{ fieldPath: "weapon.WeaponMagazineMod.alignmentPoint", displayName: "alignmentPoint", comment: "Точка на оружии для увеличенного магазина", type: "string", value: "TopLeft", options: ["Pivot", "Center", "TopCenter", "BottomCenter", "MiddleLeft", "MiddleRight", "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Custom"] },
+	{ fieldPath: "weapon.WeaponMagazineMod.customPoint", displayName: "customPoint", comment: "Точка на оружии для крепления магазина<br>Локальные координаты относительно оружия при alignmentPoint = Custom", type: "Vector2", value: "(0, 0)", spritePreview: "images/magazinePoint.png", spritePivotPoint: { x: 0.5, y: 0.5 }, spritePixelPerUnit: 200, sortingOrder: 2500, spriteName: "WeaponMagazineMod.customPoint" },
+	{ fieldPath: "storeInfo.magModMid.option.title", comment: "Название варианта", type: "string", value: "" },
+	{ fieldPath: "storeInfo.magModMid.option.sprite", comment: "Текстура спрайта магазина", type: "TextureSprite", value: "" },
+	{ fieldPath: "storeInfo.magModMid.option.sprite.pivotPoint", comment: "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
+	{ fieldPath: "storeInfo.magModMid.option.sprite.pixelPerUnit", comment: "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
+	{ fieldPath: "storeInfo.magModMid.option.capacity", comment: "Вместимость патронов", type: "int", value: 0 },
+	{ fieldPath: "storeInfo.magModMid.option.scaleReload", comment: "Множитель для снижения перезарядки<br>При ниже 1 перезарядка будет замедляться", type: "float", value: 1 },
+	{ fieldPath: "storeInfo.magModMid.option.alignmentPoint", comment: "Выравнивание спрайта магазина к точке на оружии", type: "string", value: "TopLeft", options: ["Pivot", "Center", "TopCenter", "BottomCenter", "MiddleLeft", "MiddleRight", "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Custom"] },
+	{ fieldPath: "storeInfo.magModMid.option.customPivotPoint", comment: "Нормализованная точка выравнивания внутри прямоугольника спрайта<br>Совмещаем эту точку с точкой на оружии при alignmentPoint = Custom<br>От нижнего левого угла: (0, 0) - нижний левый, (1, 1) - правый верхний", type: "Vector2", value: "(0, 0)", spriteSource: "storeInfo.magModMid.option.sprite" },
+	{ fieldPath: "storeInfo.magModLarge.option.title", comment: "Название варианта", type: "string", value: "" },
+	{ fieldPath: "storeInfo.magModLarge.option.sprite", comment: "Текстура спрайта магазина", type: "TextureSprite", value: "" },
+	{ fieldPath: "storeInfo.magModLarge.option.sprite.pivotPoint", comment: "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
+	{ fieldPath: "storeInfo.magModLarge.option.sprite.pixelPerUnit", comment: "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
+	{ fieldPath: "storeInfo.magModLarge.option.capacity", comment: "Вместимость патронов", type: "int", value: 0 },
+	{ fieldPath: "storeInfo.magModLarge.option.scaleReload", comment: "Множитель для снижения перезарядки<br>При ниже 1 перезарядка будет замедляться", type: "float", value: 1 },
+	{ fieldPath: "storeInfo.magModLarge.option.alignmentPoint", comment: "Выравнивание спрайта магазина к точке на оружии", type: "string", value: "TopLeft", options: ["Pivot", "Center", "TopCenter", "BottomCenter", "MiddleLeft", "MiddleRight", "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Custom"] },
+	{ fieldPath: "storeInfo.magModLarge.option.customPivotPoint", comment: "Нормализованная точка выравнивания внутри прямоугольника спрайта<br>Совмещаем эту точку с точкой на оружии при alignmentPoint = Custom<br>От нижнего левого угла: (0, 0) - нижний левый, (1, 1) - правый верхний", type: "Vector2", value: "(0, 0)", spriteSource: "storeInfo.magModLarge.option.sprite" },
+	{ fieldPath: "storeInfo.magModDrum.option.title", comment: "Название варианта", type: "string", value: "" },
+	{ fieldPath: "storeInfo.magModDrum.option.sprite", comment: "Текстура спрайта магазина", type: "TextureSprite", value: "" },
+	{ fieldPath: "storeInfo.magModDrum.option.sprite.pivotPoint", comment: "Точка вращения для спрайта", type: "Vector2", value: "(0.5, 0.5)" },
+	{ fieldPath: "storeInfo.magModDrum.option.sprite.pixelPerUnit", comment: "Масштаб текстуры в игре<br>Pixels Per Unit (PPU)", type: "float", value: 100 },
+	{ fieldPath: "storeInfo.magModDrum.option.capacity", comment: "Вместимость патронов", type: "int", value: 0 },
+	{ fieldPath: "storeInfo.magModDrum.option.scaleReload", comment: "Множитель для снижения перезарядки<br>При ниже 1 перезарядка будет замедляться", type: "float", value: 1 },
+	{ fieldPath: "storeInfo.magModDrum.option.alignmentPoint", comment: "Выравнивание спрайта магазина к точке на оружии", type: "string", value: "TopLeft", options: ["Pivot", "Center", "TopCenter", "BottomCenter", "MiddleLeft", "MiddleRight", "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Custom"] },
+	{ fieldPath: "storeInfo.magModDrum.option.customPivotPoint", comment: "Нормализованная точка выравнивания внутри прямоугольника спрайта<br>Совмещаем эту точку с точкой на оружии при alignmentPoint = Custom<br>От нижнего левого угла: (0, 0) - нижний левый, (1, 1) - правый верхний", type: "Vector2", value: "(0, 0)", spriteSource: "storeInfo.magModDrum.option.sprite" },
 
 
 	{ fieldPath: "weapon.WeaponHandPoints.clip", comment: "Базовая анимация для использования в качестве шаблона", type: "JsonFile", value: "" },
