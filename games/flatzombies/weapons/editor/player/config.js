@@ -182,7 +182,7 @@ var hitMetaData = [
 
 const typeFullForm = { //Форма для редактирования набора данных
 	'HitsBullet': function (param, index) {
-		return `<strong data-tooltip="${param.startFieldPath}">${param.fieldPath}</strong><br>
+		return `<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.fieldPath}</strong><br>
 			<small>${param.comment || ''}</small><br>
 			<div class="grid-in-object">
 			${getInputForType(param, index, null, hitMetaData)}
