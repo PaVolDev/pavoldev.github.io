@@ -1056,6 +1056,31 @@ function mouseMove(event, shiftKey = false) {
 canvas.addEventListener('mouseup', mouseUp);
 canvas.addEventListener('touchcancel', mouseUp, { passive: false });
 canvas.addEventListener('touchend', mouseUp, { passive: false });
+
+//Разослать слушателям событие нажатия вне сцены и панели свойств (полный сброс предпросмотра точек)
+function dispatchSceneLeave(event) {
+	if (!selectedObject) return; //Нет выбранной точки - сбрасывать нечего
+	if (isDragging || isDraggingPivot) return; //Не прерывать активное перетаскивание объекта или pivot
+	const leaveObject = selectedObject; //Точка, для которой вызывается сброс
+	const listener = spriteScreenListeners[leaveObject.name]; //Слушатель выбранной точки
+	if (listener && listener.onSceneLeave) listener.onSceneLeave(event, leaveObject);
+}
+
+//Проверить, относится ли цель нажатия к «безопасной» зоне (canvas сцены или панель списка объектов/свойств)
+function isSceneSafeTarget(target) {
+	if (!target || !target.closest) return false; //Цель не является DOM-элементом - безопасной зоной не считаем
+	if (canvas && canvas.contains(target)) return true; //Нажатие внутри canvas предпросмотра сцены
+	const sceneInfoEl = document.getElementById('sceneInfo') || document.querySelector('.scene-info'); //Панель иерархии и свойств объекта (id или класс)
+	return !!(sceneInfoEl && sceneInfoEl.contains(target)); //Нажатие внутри панели свойств не должно сбрасывать выделение
+}
+
+//Сброс выделения только при нажатии мыши/touch ВНЕ canvas сцены и панели .scene-info (уход курсора за рамки сцены больше не сбрасывает объект)
+document.addEventListener('mousedown', (event) => {
+	if (!isSceneSafeTarget(event.target)) dispatchSceneLeave(event);
+});
+document.addEventListener('touchstart', (event) => {
+	if (!isSceneSafeTarget(event.target)) dispatchSceneLeave(event);
+}, { passive: true });
 function mouseUp(event) {
 	if (isDragging) {
 		const dragEndObj = dragObject; // Сохраняем объект перетаскивания до сброса состояния drag

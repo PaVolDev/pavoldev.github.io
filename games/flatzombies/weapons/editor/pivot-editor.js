@@ -266,8 +266,8 @@ function applyPivotPoint() {
 		const newValue = `(${pivotPoint.x.toFixed(2)}, ${pivotPoint.y.toFixed(2)})`;
 		param.value = newValue;
 		//Обновляем UI
-		const pivotInputX = document.getElementById(pivotEditorParam + '.x');
-		const pivotInputY = document.getElementById(pivotEditorParam + '.y');
+		const pivotInputX = document.getElementById(pivotEditorParam + '.x') || document.getElementById(param.fieldPath + '.x'); //Поле X: id может строиться по полному или краткому пути
+		const pivotInputY = document.getElementById(pivotEditorParam + '.y') || document.getElementById(param.fieldPath + '.y'); //Поле Y: id может строиться по полному или краткому пути
 		if (pivotInputX) pivotInputX.value = pivotPoint.x.toFixed(2);
 		if (pivotInputY) pivotInputY.value = pivotPoint.y.toFixed(2);
 		//Синхронизируем сценой

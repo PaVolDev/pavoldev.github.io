@@ -242,6 +242,17 @@ function getChildDepPath(parentParam, depFieldPath) {
 	return childPath;
 }
 
+//Получить краткое имя дочернего параметра внутри группы: отрезать префикс группы, а не имя типа
+//storeInfo.magModMid.option.title => option.title; WeaponHandPoints.weaponType => weaponType
+function getShortChildName(parentParam, childParam) {
+	if (childParam.displayName) return childParam.displayName;
+	const groupPrefix = getPrefix(parentParam.fieldPath, parentParam.suffix); //Префикс группы без суффикса заглушки (WeaponHandPoints.WeaponAnimation => WeaponHandPoints)
+	const name = childParam.fieldPath; //Полный короткий путь дочернего параметра
+	if (groupPrefix && name.startsWith(groupPrefix + '.')) return name.slice(groupPrefix.length + 1);
+	if (parentParam.type && name.startsWith(parentParam.type + '.')) return name.slice(parentParam.type.length + 1); //Запасной вариант: старый срез по имени типа
+	return name;
+}
+
 // ——— ПРОВЕРКА BASE64 ———
 function isValidBase64Image(data) {
 	if (typeof data !== 'string') return false;
@@ -691,7 +702,7 @@ function renderAvailableParams(filter = '') {
 		li.style = "position: relative;";
 		li.innerHTML = `
 				<button onclick="addParam('${param.fieldPath}', true, true)" class="add">Изменить</button>
-                <div ><span class="fieldpath">${param.displayName || param.fieldPath}</span> 
+                <div ><span class="fieldpath" data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</span> 
 				${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 				<br><small class="fieldtype">${param.type}</small><br>
 				</div>
@@ -751,6 +762,43 @@ function getImageFromBase64(base64String) {
 	});
 }
 
+//Собрать пути параметров (pivotPoint, pixelPerUnit), которые показываются внутри формы дочернего спрайта и должны быть скрыты в группе
+function getSpriteHiddenPaths(groupPaths) {
+	const hidden = new Set(); //Пути параметров, скрытые внутри формы спрайта
+	groupPaths.forEach(path => {
+		const childParam = editedParams.find(p => p.fieldPath === path || p.startFieldPath === path); //Дочерний параметр группы
+		if (childParam?.type === 'TextureSprite') {
+			(typeDependencies[childParam.type] || []).forEach(dep => hidden.add(getChildDepPath(childParam, dep)));
+		}
+	});
+	return hidden;
+}
+
+//Построить форму для параметра типа TextureSprite: PPU, Pivot и поле загрузки файла в одном блоке
+function getTextureSpriteInput(param, index = -1) {
+	const pivot = editedParams.find(p => p.fieldPath === param.fieldPath + '.pivotPoint'); //Параметр точки вращения спрайта
+	const ppu = editedParams.find(p => p.fieldPath === param.fieldPath + '.pixelPerUnit'); //Параметр масштаба текстуры (PPU)
+	return `<div>
+		<div style="display: grid; grid-template-columns: 1fr 2fr; margin-bottom: 2px;">
+			${ppu ? `<div data-tooltip="Масштаб текстуры в игре<br>Pixels Per Unit (PPU)" class="propertyBlock">
+			<span class="title">PPU:</span>
+			<input type="number" step="10" style="width:100%" value="${ppu.value}" min="10" max="99999" oninput="updateParam('${ppu.startFieldPath}', this.value)" onfocusout="inputMinMax(this)">
+			</div>` : ''}
+			${pivot ? `<div class="propertyBlock" data-tooltip="Точка вращения объекта" >
+			<span class="title" >Pivot:</span>
+				<div class="vector-fields" style="grid-template-columns: 1fr 1fr 1fr;">
+					<input placeholder="X" type="number" step="0.02" style="width:100%" value="${parseVector(pivot.value)[0]}"
+						onchange="updateVector('${pivot.startFieldPath}', 0, this.value)" id ="${pivot.fieldPath}.x">
+					<input placeholder="Y" type="number" step="0.02" style="width:100%" value="${parseVector(pivot.value)[1]}"
+						onchange="updateVector('${pivot.startFieldPath}', 1, this.value)" id ="${pivot.fieldPath}.y">
+					<div class="fileInputButton" data-tooltip="Изменить точку вращения" id="${param.startFieldPath}.pivotEditor" onclick="showPivotPointEditor('${pivot.startFieldPath}', '${param.startFieldPath}')">🖱</div>
+				</div>
+			</div>` : ''}
+		</div>
+		${getInputForType(param, index)}
+	</div>`;
+}
+
 function forceRenderEditedParams(filter = '') {
 	filter = (filter == '') ? searchInput?.value : filter;
 	const processed = new Set();
@@ -786,22 +834,33 @@ function forceRenderEditedParams(filter = '') {
 												<div><button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
 												</div>`;
 				}
+				const spriteHidden = getSpriteHiddenPaths(groupPaths); //Пути pivotPoint/pixelPerUnit, скрытые внутри формы дочернего спрайта
+				spriteHidden.forEach(fp => processed.add(fp));
 				groupPaths.forEach(path => {
+					if (spriteHidden.has(path)) return; //Параметр показан внутри формы спрайта
 					child = editedParams.findIndex(p => p.fieldPath === path || p.startFieldPath === path); if (child == -1) { console.warn('editedParams[' + path + '] == NULL'); return; }
 					childParam = editedParams[child];
 					const renderForm = typeFullForm[childParam.startFieldPath] || typeFullForm[childParam.type] || typeLightForm[childParam.startFieldPath] || typeLightForm[childParam.type];
 					if (renderForm && path == param.fieldPath) {
-						li.innerHTML += `<div class="param-block">
-													<div><strong data-tooltip="${escapeTooltipAttr(childParam.startFieldPath)}">${childParam.displayName || childParam.fieldPath}</strong>${childParam.comment ? `<br><small class="fieldcomment">${childParam.comment}</small>` : ''}</div><div>${renderForm(childParam, child)}</div>
-													<div><button class="remove-btn" onclick="removeParam('${childParam.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
-													</div>`;
+						li.innerHTML +=
+							`<div class="param-block">
+								<div><strong data-tooltip="${escapeTooltipAttr(childParam.startFieldPath)}">${childParam.displayName || childParam.fieldPath}</strong>${childParam.comment ? `<br><small class="fieldcomment">${childParam.comment}</small>` : ''}</div><div>${renderForm(childParam, child)}</div>
+								<div><button class="remove-btn" onclick="removeParam('${childParam.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>
+							</div>`;
 					} else if (renderForm) {
 						li.innerHTML += renderForm(childParam, child);
+					} else if (childParam.type === 'TextureSprite') {
+						li.innerHTML +=
+							`<div class="param-group-field">
+								<span><strong data-tooltip="${escapeTooltipAttr(childParam.startFieldPath)}">${getShortChildName(param, childParam)}</strong><br><small>${childParam.comment || ''}</small></span>
+								<div>${getTextureSpriteInput(childParam, child)}</div>
+							</div>`;
 					} else {
-						li.innerHTML += `<div class="param-group-field">
-													<span><strong>${childParam.displayName || childParam.fieldPath}</strong><br><small>${childParam.comment || ''}</small></span>
-													<div>${getInputForType(childParam, child)}</div>
-													</div>`;
+						li.innerHTML +=
+							`<div class="param-group-field">
+								<span><strong data-tooltip="${escapeTooltipAttr(childParam.startFieldPath)}">${getShortChildName(param, childParam)}</strong><br><small>${childParam.comment || ''}</small></span>
+								<div>${getInputForType(childParam, child)}</div>
+							</div>`;
 					}
 				});
 				list.appendChild(li);
@@ -928,8 +987,6 @@ function forceRenderEditedParams(filter = '') {
                 </div>`;
 				list.appendChild(li);
 			} else if (param.type == 'TextureSprite') {
-				const pivot = editedParams.find(p => (prefix ? p.fieldPath.includes(prefix) : p.fieldPath.startsWith('SpriteRenderer')) && p.fieldPath.endsWith('.pivotPoint'));
-				const ppu = editedParams.find(p => (prefix ? p.fieldPath.includes(prefix) : p.fieldPath.startsWith('SpriteRenderer')) && p.fieldPath.endsWith('pixelPerUnit'));
 				const li = document.createElement('li'); li.className = 'param-block'; li.setAttribute('id', param.fieldPath + "List");
 				li.addEventListener('mousedown', () => { saveHistoryChanges(param.fieldPath); });
 				if (param.type && param.spritePreview && !spriteScreenListeners[param.fieldPath]) li.onmouseenter = () => selectObjectByName(param.fieldPath);
@@ -938,44 +995,28 @@ function forceRenderEditedParams(filter = '') {
 					<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong>
 					${param.comment ? `<br><small class="fieldcomment">${param.comment}</small>` : ''}
 					</div>
-					<div>
-						<div style="display: grid; grid-template-columns: 1fr 2fr; margin-bottom: 2px;">
-							${ppu ? `<div data-tooltip="Масштаб текстуры в игре<br>Pixels Per Unit (PPU)" class="propertyBlock">
-							<span class="title">PPU:</span>
-							<input type="number" step="10" style="width:100%" value="${ppu.value}" min="10" max="99999" oninput="updateParam('${ppu.startFieldPath}', this.value)" onfocusout="inputMinMax(this)">
-							</div>` : ''}
-							
-							${pivot ? `<div class="propertyBlock" data-tooltip="Точка вращения объекта" >
-							<span class="title" >Pivot:</span>
-								<div class="vector-fields" style="grid-template-columns: 1fr 1fr 1fr;">
-									<input placeholder="X" type="number" step="0.02" style="width:100%" value="${parseVector(pivot.value)[0]}"
-										onchange="updateVector('${pivot.startFieldPath}', 0, this.value)" id ="${pivot.fieldPath}.x">
-									<input placeholder="Y" type="number" step="0.02" style="width:100%" value="${parseVector(pivot.value)[1]}" 
-										onchange="updateVector('${pivot.startFieldPath}', 1, this.value)" id ="${pivot.fieldPath}.y">
-									<div class="fileInputButton" data-tooltip="Изменить точку вращения" id="${param.startFieldPath}.pivotEditor" onclick="showPivotPointEditor('${pivot.startFieldPath}', '${param.startFieldPath}')">🖱</div>
-								</div>
-							</div>` : ''}
-						</div>
-						${getInputForType(param)}
-					</div>
-					</div>
+					${getTextureSpriteInput(param, idx)}
 				<div><button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button></div>`; list.appendChild(li);
 
 			} else if (param.type === 'WeaponHandPoints') {
 				const li = document.createElement('li'); li.setAttribute('id', param.fieldPath + "List"); //li.className = 'sprite-block';
 				li.addEventListener('mousedown', () => { saveHistoryChanges(param.fieldPath); });
 				let innerHTML = '';
+				const spriteHidden = getSpriteHiddenPaths(groupPaths); //Пути pivotPoint/pixelPerUnit, скрытые внутри формы дочернего спрайта
+				spriteHidden.forEach(fp => processed.add(fp));
 				groupPaths.forEach(path => {
 					if (path == param.fieldPath) return; //убрать парамтер, который не содержит переменной и использовался как заглушка
+					if (spriteHidden.has(path)) return; //Параметр показан внутри формы спрайта
 					child = editedParams.find(p => p.fieldPath === path); if (!child) { console.warn('editedParams[' + path + '] == NULL'); return; }
 					if (availableByField[child.fieldPath] && !editedParams.find(p => (p.value === availableByField[child.fieldPath].value || Array.isArray(availableByField[child.fieldPath].value) && availableByField[child.fieldPath].value.includes(p.value)) && p.fieldPath.endsWith(availableByField[child.fieldPath].parent))) { return; }
+					const childInput = child.type === 'TextureSprite' ? getTextureSpriteInput(child) : getInputForType(child); //Форма дочернего параметра: спрайт с PPU/Pivot или обычное поле
 					innerHTML += `<div class="param-group-field">
-					 	<span><strong>${child.fieldPath.replace(param.type + '.', '')}</strong><br><small>${child.comment}</small></span>
-						<div > ${getInputForType(child)} </div>
-						</div>`;
+						 	<span><strong data-tooltip="${escapeTooltipAttr(child.startFieldPath)}">${getShortChildName(param, child)}</strong><br><small>${child.comment}</small></span>
+							<div > ${childInput} </div>
+							</div>`;
 				});
 				li.innerHTML = `<button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button>
-                <strong>${param.displayName}</strong><br><small>${param.comment}</small><br>
+                <strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName}</strong><br><small>${param.comment}</small><br>
 				<div class="param-group-list">` + innerHTML + `</div>`;
 				list.appendChild(li);
 			} else {
@@ -983,24 +1024,26 @@ function forceRenderEditedParams(filter = '') {
 				const li = document.createElement('li'); li.setAttribute('id', param.fieldPath + "List"); //li.className = 'sprite-block';
 				li.addEventListener('mousedown', () => { saveHistoryChanges(param.fieldPath); });
 				let innerHTML = '';
+				const spriteHidden = getSpriteHiddenPaths(groupPaths); //Пути pivotPoint/pixelPerUnit, скрытые внутри формы дочернего спрайта
+				spriteHidden.forEach(fp => processed.add(fp));
 				groupPaths.forEach(path => {
 					if (path == param.fieldPath) return; //убрать парамтер, который не содержит переменной и использовался как заглушка
+					if (spriteHidden.has(path)) return; //Параметр показан внутри формы спрайта
 					child = editedParams.find(p => p.fieldPath === path); if (!child) { console.warn('editedParams[' + path + '] == NULL'); return; }
 					if (availableByField[child.fieldPath] && !editedParams.find(p => (p.value === availableByField[child.fieldPath].value || Array.isArray(availableByField[child.fieldPath].value) && availableByField[child.fieldPath].value.includes(p.value)) && p.fieldPath.endsWith(availableByField[child.fieldPath].parent))) { return; }
+					const childInput = child.type === 'TextureSprite' ? getTextureSpriteInput(child) : getInputForType(child); //Форма дочернего параметра: спрайт с PPU/Pivot или обычное поле
 					innerHTML += `<div class="param-group-field">
-					 	<span><strong>${child.fieldPath.replace(param.type + '.', '')}</strong><br><small>${child.comment}</small></span>
-						<div> ${getInputForType(child)} </div>
-						</div>`;
+						 	<span><strong data-tooltip="${escapeTooltipAttr(child.startFieldPath)}">${getShortChildName(param, child)}</strong><br><small>${child.comment}</small></span>
+							<div> ${childInput} </div>
+							</div>`;
 				});
 				let mainForm = `<button class="remove-btn" onclick="removeParam('${param.startFieldPath}')" data-tooltip="Удалить параметр">✕</button>`;
-				if (!param?.isCover) {
-					mainForm +=
-						`<div class="param-block">
-							<span><strong>${param.displayName || param.fieldPath}</strong><br><small>${param.comment}</small></span>
-							<div> ${(param?.isCover) ? '' : getInputForType(param)} </div>
-						</div>`;
+				if (param?.isCover) { //Заглушка группы (storeInfo.magModMid): только заголовок и комментарий, поля ввода нет
+					mainForm += `<strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong><br><small>${param.comment || ''}</small>`;
+				} else { //Обычный главный параметр группы: описание слева, форма справа на одной линии, как у WeaponHandPoints.clip
+					mainForm += `<div class="param-group-field"><span><strong data-tooltip="${escapeTooltipAttr(param.startFieldPath)}">${param.displayName || param.fieldPath}</strong><br><small>${param.comment || ''}</small></span><div>${getInputForType(param)}</div></div>`;
 				}
-				mainForm += `<br><div class="param-group-list">` + innerHTML + `</div>`;
+				mainForm += `<div class="param-group-list">` + innerHTML + `</div>`;
 				li.innerHTML = mainForm;
 				list.appendChild(li);
 			}
@@ -1145,7 +1188,11 @@ function getInputHTML(param, index = -1, objKey = null, objMetaData = null) {
 			return selectHTML;
 		case 'Vector2':
 			const v2 = parseVector(param.value);
-			return `<div style="display: grid; grid-template-columns: 50% 50%; max-width: 10em;" >
+			const pivotButton = param.spriteSource ? `<div class="propertyBlock">
+				<span class="title"></span>
+				<div class="fileInputButton" style="display: flex; align-items: center; justify-content: center; padding: 0 10px;" data-tooltip="Открыть панель для редактирования" id="${param.startFieldPath}.pivotEditor" onclick="showPivotPointEditor('${param.startFieldPath}', '${param.spriteSource}')">🖱</div>
+				</div>` : ''; //Кнопка редактора точки, если задан путь к спрайту; пустой заголовок выравнивает её по высоте поля ввода
+			return `<div style="display: grid; grid-template-columns: ${pivotButton ? '1fr 1fr auto; max-width: 13em' : '50% 50%; max-width: 10em'};" >
 				<div class="propertyBlock">
 				<span class="title">X:</span>
                 <input id="${param.fieldPath}.x" type="number" step="0.01" value="${v2[0]}" onchange="updateVector(${index}, 0, this.value)" style="width: 100%;">
@@ -1154,7 +1201,8 @@ function getInputHTML(param, index = -1, objKey = null, objMetaData = null) {
 				<span class="title">Y:</span>
                 <input id="${param.fieldPath}.y" type="number" step="0.01" value="${v2[1]}" onchange="updateVector(${index}, 1, this.value)" style="width: 100%;">
                 </div>
-				</div>`;
+    ${pivotButton}
+    </div>`;
 		case 'Vector3':
 			const v3 = parseVector(param.value);
 			return `<div style="display: grid; grid-template-columns: 33% 33% 33%; max-width: 20em;" >
