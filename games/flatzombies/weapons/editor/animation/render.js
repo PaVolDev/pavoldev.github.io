@@ -471,7 +471,7 @@ function getBoneColorIndex(obj, byName, childrenByParent) {
 	return siblingIndex % boneColors.length;
 }
 
-// Рисует сплошные линии костей от дочернего объекта к точке родителя; кость с ключом под playhead окрашивается из палитры.
+// Рисует сплошные линии костей от дочернего объекта к точке родителя; окрашиваются кости, идущие ОТ объекта с ключом под playhead к его детям.
 function renderBones() {
 	if (!boneRenderVisible) return;
 	const byName = new Map(scene.sceneObjects.map(o => [o.name, o])); // Быстрый доступ к объектам по имени.
@@ -492,7 +492,7 @@ function renderBones() {
 		const childPos = getWorldPosition(o.name); // Мировая точка дочернего объекта.
 		const parentPos = getWorldPosition(o.parent); // Мировая точка родителя.
 		if (Math.hypot(childPos.x - parentPos.x, childPos.y - parentPos.y) < 1e-8) continue; // Совпадающие точки не дают линию.
-		const hasKeyframe = keyedObjects.has(o.name); // Признак ключа под playhead для этого объекта.
+		const hasKeyframe = keyedObjects.has(o.parent); // Ключ у родителя: подсвечиваем кость, идущую от него к этому ребёнку, а не входящую в него.
 		ctx.strokeStyle = hasKeyframe ? boneColors[getBoneColorIndex(o, byName, childrenByParent)] : '#FFFFFF';
 		ctx.lineWidth = (hasKeyframe ? 3 : 2) / viewPPU; // Толщина линии в экранных пикселях.
 		ctx.beginPath();
