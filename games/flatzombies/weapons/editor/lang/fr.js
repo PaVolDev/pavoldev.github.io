@@ -74,6 +74,8 @@ window.translate = { //French, français
 	1129: "Ouvrir la fenêtre d'édition",
 	1130: "Certaines modifications seront perdues !\nChanger d'arme ?",
 	1131: "Ouvrir le panneau d'édition",
+	1132: "Éditeur",
+	1133: "Code",
 
 	1500: "❌ L'utilisation d'assets volés (textures, modèles, sons) est interdite",
 	1501: "❌ Recolorier des textures et dupliquer des armes du jeu est interdit",
@@ -140,6 +142,7 @@ window.translate = { //French, français
 	1809: "Contactez le développeur\nMod : ",
 	1810: "Mod publié avec succès !",
 	1811: "Données enregistrées avec succès !",
+	7811: "Données enregistrées avec succès !",
 	1812: "L'identifiant du mod est déjà utilisé.",
 	1813: "Votre mot de passe ne correspond pas pour le mod",
 	1814: "Données enregistrées avec succès !",
