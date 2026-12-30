@@ -74,6 +74,8 @@ window.translate = { //Danish, Dansk
 	1129: "Åbn vindue for redigering",
 	1130: "Nogle ændringer går tabt!\nSkift våben?",
 	1131: "Åbn redigeringspanel",
+	1132: "Editor",
+	1133: "Kode",
 
 	1500: "❌ Stjålne aktiver (teksturer, modeller, lyde) er forbudt",
 	1501: "❌ Forbudt at recolorere teksturer og duplikere våben fra spillet",
@@ -140,6 +142,7 @@ window.translate = { //Danish, Dansk
 	1809: "Kontakt udvikleren\nMod: ",
 	1810: "Mod offentliggjort!",
 	1811: "Data gemt!",
+	7811: "Data gemt!",
 	1812: "Mod-identifikatoren er allerede optaget.",
 	1813: "Din adgangskode er ikke gyldig for mod",
 	1814: "Data gemt!",
