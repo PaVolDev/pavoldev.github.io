@@ -11,7 +11,7 @@ document.addEventListener('touchmove', tooltipMouseOverElement, { passive: false
 function tooltipMouseOverElement(e) {
 	const target = e.target.closest('[data-tooltip]');
 	if (!target) return;
-	tooltip.innerHTML = target.getAttribute('data-tooltip').replace(/\n/g, '<br>');
+	tooltip.innerHTML = trLines(target.getAttribute('data-tooltip')).replace(/\n/g, '<br>'); // подсказка переводится при показе, даже если DOM создан после загрузки языка
 	tooltip.hidden = false;
 	tooltip.style.opacity = '0';
 	if (!tooltip.innerHTML) return;
