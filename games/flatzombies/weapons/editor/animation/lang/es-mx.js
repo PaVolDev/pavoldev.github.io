@@ -109,6 +109,7 @@ window.translate = { //Español mexicano
 	1124: "Tangentes: Linear",
 	1125: "Tangentes: Constant",
 	1126: "Tangentes: Weighted",
+	1127: "Resaltado de fotogramas clave",
 	// --- Mensajes, notificaciones, historial ---
 	1150: "Primero selecciona un objeto en la escena",
 	1151: "Primero selecciona un objeto en la escena.",
