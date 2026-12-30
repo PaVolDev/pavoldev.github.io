@@ -1066,6 +1066,7 @@ let speedSubmenuEl = null; // подменю выбора скорости во�
 let languageSubmenuEl = null; // подменю выбора языка интерфейса
 let loopMenuItemEl = null; // пункт-переключатель "Зациклить воспроизведение"
 let groupPropertiesMenuItemEl = null; // пункт-переключатель "Группировать свойства"
+let keyframeHighlightMenuItemEl = null; // пункт-переключатель "Подсветка кадров"
 let speedMenuItemEl = null; // пункт, открывающий подменю скорости
 let languageMenuItemEl = null; // пункт, открывающий подменю выбора языка
 let submenuHideTimer = null; // таймер отложенного скрытия подменю скорости и языка
@@ -1119,6 +1120,10 @@ function refreshEditMenuState() {
 	if (groupPropertiesMenuItemEl) {
 		groupPropertiesMenuItemEl.textContent = `${propertyGroupingEnabled ? "☑" : "☐"} ${tr("Группировать свойства")}`;
 		groupPropertiesMenuItemEl.classList.toggle("checked", propertyGroupingEnabled);
+	}
+	if (keyframeHighlightMenuItemEl) {
+		keyframeHighlightMenuItemEl.textContent = `${keyframeHighlightEnabled ? "☑" : "☐"} ${tr("Подсветка кадров")}`;
+		keyframeHighlightMenuItemEl.classList.toggle("checked", keyframeHighlightEnabled);
 	}
 	if (speedMenuItemEl) {
 		speedMenuItemEl.textContent = `${tr("Скорость воспроизведения:")} ×${config.playbackSpeed} ▸`;
@@ -1213,6 +1218,15 @@ function getEditMenu() {
 		refreshEditMenuState();
 	});
 	editMenuEl.appendChild(groupPropertiesMenuItemEl);
+
+	keyframeHighlightMenuItemEl = document.createElement("button"); // пункт-переключатель подсветки кадров выбранных объектов
+	keyframeHighlightMenuItemEl.type = "button";
+	keyframeHighlightMenuItemEl.className = "menu-check-item";
+	keyframeHighlightMenuItemEl.addEventListener("click", () => {
+		setKeyframeHighlightEnabled(!keyframeHighlightEnabled); // серым показываем кадры невыбранных объектов или возвращаем обычные цвета
+		refreshEditMenuState();
+	});
+	editMenuEl.appendChild(keyframeHighlightMenuItemEl);
 
 	speedMenuItemEl = document.createElement("button"); // пункт, открывающий подменю скорости
 	speedMenuItemEl.type = "button";
