@@ -109,6 +109,7 @@ window.translate = { //Norwegian, Norsk
 	1124: "Tangenter: Linear",
 	1125: "Tangenter: Constant",
 	1126: "Tangenter: Weighted",
+	1127: "Utheving av nøkkelbilder",
 	// --- Meldinger, varsler, historikk ---
 	1150: "Velg først et objekt i scenen",
 	1151: "Velg først et objekt i scenen.",
