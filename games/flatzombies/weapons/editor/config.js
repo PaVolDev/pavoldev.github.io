@@ -697,7 +697,7 @@ const typeLightForm = { //Одно поле для редактирования 
 }
 
 function getInputForWeaponClip(param, index) {
-	return getInputHTML(param, index) + `<br><button class="fileInputButton" style="background: var(--external-action-bg);" id="open-animation-editor" onclick="openAnimationEditor();">Редактор клипа</button>`;
+	return getInputHTML(param, index) + `<br><button class="fileInputButton openEditor" id="open-animation-editor" onclick="openAnimationEditor();">Редактор</button>`;
 }
 
 function renderWeaponClip(param, index, changeParam, newValue) {
@@ -762,7 +762,7 @@ function renderClipFieldHTML(param, index) {
 		</label>
 		<div class="iconButton" data-tooltip="${tr("Сохранить в файл")}" onclick="saveWeaponClipToFile('${param.startFieldPath}', '${idWeaponInput.value + "-" + param.fieldPath + ext}')"><img src="images/download.png"></div>
 		<div class="fileInputButton add" data-tooltip="Открыть панель для редактирования" onclick="openTextEditor('${param.startFieldPath}')">Код</div>
-		<div class="fileInputButton" style="background: var(--external-action-bg);" data-tooltip="Открыть редактор анимации" onclick="openAnimationEditor();">Редактор</div>
+		<div class="fileInputButton openEditor" data-tooltip="Открыть редактор анимации" onclick="openAnimationEditor();">Редактор</div>
 	</div>`;
 }
 
