@@ -232,7 +232,7 @@ function refreshTimelineAfterKeyframeChange(options = {}) {
 function addNewProperty() {
 	const sceneObj = window.selectedObject; // Выбранный в сцене объект для нового свойства.
 	if (!sceneObj) {
-		alert('Сначала выберите объект на сцене.');
+		alert(tr('Сначала выберите объект на сцене.'));
 		return;
 	}
 
@@ -255,12 +255,12 @@ function createNewProperty() {
 	const normalizedPropertyName = addPropertyNameInput.value.trim(); // Имя свойства без лишних пробелов.
 	const componentType = addPropertyTypeInput.value.trim(); // Полное имя типа Unity-компонента.
 	if (!sceneObj) {
-		alert('Сначала выберите объект на сцене.');
+		alert(tr('Сначала выберите объект на сцене.'));
 		closeAddPropertyModal();
 		return;
 	}
 	if (!normalizedPropertyName || !componentType) {
-		alert('Введите имя свойства и тип Unity-компонента.');
+		alert(tr('Введите имя свойства и тип Unity-компонента.'));
 		return;
 	}
 
@@ -273,7 +273,7 @@ function createNewProperty() {
 
 	const objectPath = window.AnimationBinding?.buildObjectPath?.(sceneObj); // Полный путь объекта для новой кривой.
 	if (!objectPath || !window.AnimationBinding?.addKeyframe) {
-		alert('Не удалось создать кривую: привязка анимации не инициализирована.');
+		alert(tr('Не удалось создать кривую: привязка анимации не инициализирована.'));
 		return;
 	}
 
@@ -317,7 +317,7 @@ function deleteSelectedKeyframes() {
 		preserveSelection: false,
 		restoreScene: true
 	});
-	recordHistory("Удаление ключей");
+	recordHistory(tr("Удаление ключей"));
 	return true;
 }
 
@@ -773,7 +773,7 @@ function deleteAnimationCurves(curves) {
 	}
 
 	applyTimelineSearchFilter(currentTimelineSearchText);
-	recordHistory(curves.length > 1 ? "Удаление группы свойств" : "Удаление свойства");
+	recordHistory(tr(curves.length > 1 ? "Удаление группы свойств" : "Удаление свойства"));
 }
 
 // Удаляет кривую свойства из полного списка текущего AnimationClip.
@@ -784,7 +784,7 @@ function deleteAnimationCurve(curve) {
 // Переименовывает свойство кривой во всех представлениях текущего AnimationClip.
 function renameAnimationCurve(curve) {
 	const oldTrackId = getTrackId(curve); // Идентификатор кривой до переименования.
-	const newPropertyName = window.prompt("Введите новое имя анимируемого свойства:", curve.propertyName); // Имя, введённое пользователем.
+	const newPropertyName = window.prompt(tr("Введите новое имя анимируемого свойства:"), curve.propertyName); // Имя, введённое пользователем.
 	if (newPropertyName === null) return;
 
 	const normalizedPropertyName = newPropertyName.trim(); // Имя без начальных и конечных пробелов.
@@ -792,7 +792,7 @@ function renameAnimationCurve(curve) {
 
 	const hasDuplicate = sourceAnimationCurves.some(item => item !== curve && item.path === curve.path && (item.type || "") === (curve.type || "") && item.propertyName === normalizedPropertyName); // Признак конфликта идентификатора трека.
 	if (hasDuplicate) {
-		window.alert("Свойство с таким именем уже существует для этого объекта.");
+		window.alert(tr("Свойство с таким именем уже существует для этого объекта."));
 		return;
 	}
 
@@ -808,7 +808,7 @@ function renameAnimationCurve(curve) {
 		}
 	});
 	applyTimelineSearchFilter(currentTimelineSearchText);
-	recordHistory("Переименование свойства");
+	recordHistory(tr("Переименование свойства"));
 }
 
 // Меняет только представление таймлайна, не преобразуя события в кривые.
@@ -821,10 +821,10 @@ function setTimelineEventsMode(enabled) {
 	eventInspectorPanelEl.style.display = "none";
 	toggleEventsModeBtn?.setAttribute("aria-pressed", String(timelineEventsMode));
 	if (toggleEventsModeBtn) {
-		toggleEventsModeBtn.textContent = timelineEventsMode ? "Свойства" : "События";
-		toggleEventsModeBtn.title = timelineEventsMode ? "Вернуться к свойствам объектов" : "Показать функции событий и время их вызова";
+		toggleEventsModeBtn.textContent = tr(timelineEventsMode ? "Свойства" : "События");
+		toggleEventsModeBtn.title = tr(timelineEventsMode ? "Вернуться к свойствам объектов" : "Показать функции событий и время их вызова");
 	}
-	if (timelineSearchInput) timelineSearchInput.placeholder = timelineEventsMode ? "Найти функцию" : "Найти свойства";
+	if (timelineSearchInput) timelineSearchInput.placeholder = tr(timelineEventsMode ? "Найти функцию" : "Найти свойства");
 	applyTimelineSearchFilter(timelineSearchByMode[timelineEventsMode ? "events" : "properties"]);
 	updateRulers();
 }
@@ -857,12 +857,12 @@ function renderEventFunctionList() {
 		const li = document.createElement("li");
 		li.dataset.functionName = group.name;
 		const meta = findEventFunctionMeta(group.name); // метаинформация функции события из eventFunctionsMetaData
-		if (meta && meta.comment) li.dataset.tooltip = meta.comment;
+		if (meta && meta.comment) li.dataset.tooltip = trLines(meta.comment);
 		li.classList.toggle("selected", group.name === selectedEventFunctionName);
 		const nameEl = document.createElement("span");
 		nameEl.className = "property-name";
-		nameEl.textContent = getEventDisplayName(group.name) || "(Без имени)";
-		li.title = `${nameEl.textContent} — вызовов: ${group.entries.length}`;
+		nameEl.textContent = getEventDisplayName(group.name) || tr("(Без имени)");
+		li.title = `${nameEl.textContent} ${tr("— вызовов:")} ${group.entries.length}`;
 		li.appendChild(nameEl);
 		li.addEventListener("click", () => {
 			selectedEventFunctionName = group.name;
@@ -947,17 +947,17 @@ function createCurvePropertyListItem(curve, rowIndex) {
 	curveButton.type = "button";
 	curveButton.className = "curve-open-button";
 	curveButton.textContent = "📈";
-	curveButton.title = "Редактировать AnimationCurve";
+	curveButton.title = tr("Редактировать AnimationCurve");
 	curveButton.style.display = "none";
 	actionsButton.type = "button";
 	actionsButton.className = "curve-open-button";
 	actionsButton.textContent = "🛠";
-	actionsButton.title = "Действия со свойством";
+	actionsButton.title = tr("Действия со свойством");
 	actionsButton.style.display = "none";
 	collapseButton.type = "button";
 	collapseButton.className = "curve-open-button";
 	collapseButton.textContent = "➖";
-	collapseButton.title = "Свернуть свойства";
+	collapseButton.title = tr("Свернуть свойства");
 	collapseButton.style.display = "none";
 	curveButton.addEventListener("click", event => {
 		event.stopPropagation();
@@ -1022,17 +1022,17 @@ function createGroupPropertyListItem(displayRow, rowIndex) {
 	actionsButton.type = "button";
 	actionsButton.className = "curve-open-button";
 	actionsButton.textContent = "🛠";
-	actionsButton.title = "Действия со свойством";
+	actionsButton.title = tr("Действия со свойством");
 	actionsButton.style.display = "none";
 	expandButton.type = "button";
 	expandButton.className = "curve-open-button";
 	expandButton.textContent = "➕";
-	expandButton.title = "Развернуть свойства";
+	expandButton.title = tr("Развернуть свойства");
 	expandButton.style.display = "none";
 	curveButton.type = "button";
 	curveButton.className = "curve-open-button";
 	curveButton.textContent = "📈";
-	curveButton.title = "Редактировать AnimationCurve";
+	curveButton.title = tr("Редактировать AnimationCurve");
 	curveButton.style.display = "none";
 	actionsButton.addEventListener("click", event => {
 		event.stopPropagation();
@@ -1094,8 +1094,8 @@ function getPropertyActionsMenu() {
 	propertyActionsMenuEl.className = "timeline-context-menu";
 	propertyActionsMenuEl.style.display = "none";
 	const definitions = [ // Статичные описания команд меню: { label, action, isDisabled }.
-		{ label: "Переименовать", action: curve => renameAnimationCurve(curve), isDisabled: () => (propertyActionsMenuCurves?.length || 0) > 1 },
-		{ label: "Удалить", action: curve => deleteAnimationCurves(propertyActionsMenuCurves || [curve]) },
+		{ label: tr("Переименовать"), action: curve => renameAnimationCurve(curve), isDisabled: () => (propertyActionsMenuCurves?.length || 0) > 1 },
+		{ label: tr("Удалить"), action: curve => deleteAnimationCurves(propertyActionsMenuCurves || [curve]) },
 	];
 	propertyActionsMenuItems = definitions.map(definition => {
 		const button = document.createElement("button"); // Пункт меню действий свойства (создаётся один раз).
@@ -1388,7 +1388,7 @@ function appendEventMarkers(container, entries) {
 		marker.dataset.time = time;
 		const indexes = eventsInFrame.map(entry => entry.index);
 		marker.dataset.eventIndexes = indexes.join(",");
-		marker.title = `Кадр: ${Math.round(time * getTimelineFrameRate())} • ${time.toFixed(3)}s\n${eventsInFrame.map(entry => getEventDisplayName(entry.event.functionName) || "(Без имени)").join(", ")}`;
+		marker.title = `${tr("Кадр:")} ${Math.round(time * getTimelineFrameRate())} • ${time.toFixed(3)}s\n${eventsInFrame.map(entry => getEventDisplayName(entry.event.functionName) || tr("(Без имени)")).join(", ")}`;
 		marker.classList.toggle("selected", indexes.some(index => selectedEventIndexes.includes(index)));
 		marker.addEventListener("mousedown", e => {
 			if (e.button !== 0) return;
@@ -1416,7 +1416,7 @@ function appendEventMarkers(container, entries) {
 function renderEventsTrack() {
 	eventsTrackEl.innerHTML = "";
 	//eventsTrackEl.style.width = `${displaySeconds * config.scale}px`;
-	eventsTrackEl.title = timelineEventsMode ? "Сводные ключи объектов" : "События анимации";
+	eventsTrackEl.title = tr(timelineEventsMode ? "Сводные ключи объектов" : "События анимации");
 	if (timelineEventsMode) {
 		renderMasterTrack(eventsTrackEl, false);
 		return;
@@ -1633,7 +1633,7 @@ function finalizeTimelineAfterKeyframeInsert() {
 	renderTracks();
 	updateRulers();
 	updatePlayhead();
-	recordHistory("Добавление ключа");
+	recordHistory(tr("Добавление ключа"));
 }
 
 function addKeyframeAtTimelinePosition(targetTrackId, clickClientX, timelineElement) {
@@ -1713,7 +1713,7 @@ tracksContainerEl.addEventListener("dblclick", e => { // Отслеживаем 
 	} else { // Если двойной клик был в пустое место tracksContainerEl
 		const selectedPropertyLi = document.querySelector("#property-list li.selected");
 		if (!selectedPropertyLi) {
-			alert("Выберите трек в списке свойств для добавления ключевого кадра.");
+			alert(tr("Выберите трек в списке свойств для добавления ключевого кадра."));
 			return;
 		}
 		if (selectedPropertyLi.dataset.groupPath) { // Выбрана групповая строка — добавляем ключи всем её свойствам.
@@ -2104,7 +2104,7 @@ function onTimelineItemDragEnd() {
 		}
 	}
 
-	recordHistory(dragType === "event" ? "Перемещение событий" : "Перемещение ключей");
+	recordHistory(tr(dragType === "event" ? "Перемещение событий" : "Перемещение ключей"));
 	activeDragSession = null;
 }
 
@@ -2449,7 +2449,7 @@ fpsInput.addEventListener("change", () => {
 		restoreScene: true,
 		hideInspector: false
 	});
-	recordHistory("Смена FPS");
+	recordHistory(tr("Смена FPS"));
 });
 
 function isEditingTextField(target) {
@@ -2583,7 +2583,7 @@ function alignEventTimesToCurveKeys(exportData, maxDistance = EVENT_KEY_TIME_EPS
 // Собирает данные клипа для экспорта: общая логика для сохранения в файл и в редактор оружия
 function buildAnimationExportData() {
 	if (!animationData) {
-		alert("Нет данных для сохранения!");
+		alert(tr("Нет данных для сохранения!"));
 		return null;
 	}
 
@@ -2752,11 +2752,11 @@ function loadAnimationJson(file, fromWeaponEditor = false) {
 			console.log("Animation loaded:", animationData);
 		} catch (err) {
 			console.error("Error parsing JSON:", err);
-			alert("Ошибка при загрузке JSON файла: " + err.message);
+			alert(tr("Ошибка при загрузке JSON файла: ") + err.message);
 		}
 	};
 	reader.onerror = function () {
-		alert("Ошибка чтения файла");
+		alert(tr("Ошибка чтения файла"));
 	};
 	reader.readAsText(file);
 }
@@ -2807,7 +2807,7 @@ function initializeFromJson() {
 	// Новый клип начинает собственную историю правок.
 	historyUndoStack = [];
 	historyRedoStack = [];
-	recordHistory("Загрузка клипа");
+	recordHistory(tr("Загрузка клипа"));
 
 	console.log('[Animator] Animation loaded:', {
 		clipName: animationData.clipName,
@@ -2848,17 +2848,17 @@ function saveAnimationToWeaponEditor() {
 		localStorage.setItem(animationEditorClipStorageKey, JSON.stringify(exportData));
 	} catch (err) {
 		console.error("Ошибка сохранения клипа в localStorage:", err);
-		alert("Не удалось сохранить клип для редактора оружия: " + err.message);
+		alert(tr("Не удалось сохранить клип для редактора оружия: ") + err.message);
 		return;
 	}
-	window.showEditorToast?.("Клип сохранён. Откройте вкладку редактора оружия, чтобы применить его.");
+	window.showEditorToast?.(tr("Клип сохранён. Откройте вкладку редактора оружия, чтобы применить его."));
 }
 
 // Возвращает список опций сохранения клипа: подпись и действие (используется меню сохранения и меню "Файл")
 function getSaveOptions() {
 	return [ // Пункты меню: подпись и действие
-		{ label: "Сохранить в оружие", action: saveAnimationToWeaponEditor },
-		{ label: "Сохранить в файлы...", action: () => saveAnimationJson((animationData.clipName || "animation") + "_edited.json") }
+		{ label: tr("Сохранить в оружие"), action: saveAnimationToWeaponEditor },
+		{ label: tr("Сохранить в файлы..."), action: () => saveAnimationJson((animationData.clipName || "animation") + "_edited.json") }
 	];
 }
 
@@ -2902,7 +2902,7 @@ function showSaveOptionsMenu() {
 if (saveJsonBtn) {
 	saveJsonBtn.addEventListener("click", () => {
 		if (!animationData) {
-			alert("Нет данных для сохранения! Сначала загрузите JSON файл.");
+			alert(tr("Нет данных для сохранения! Сначала загрузите JSON файл."));
 			return;
 		}
 		if (saveOptionsMenuEl && saveOptionsMenuEl.style.display !== "none") {
@@ -2963,7 +2963,7 @@ function addNewObject() {
 	parentSelect.innerHTML = "";
 	const rootOption = document.createElement("option"); // Пункт для создания корневого объекта.
 	rootOption.value = "";
-	rootOption.textContent = "Без родителя";
+	rootOption.textContent = tr("Без родителя");
 	parentSelect.appendChild(rootOption);
 
 	sceneObjects.forEach(sceneObject => {
@@ -2996,12 +2996,12 @@ function createNewObject() {
 	const scene = window.scene; // Экземпляр сцены рендерера.
 
 	if (!scene || !window.SceneObject || !objectName) {
-		alert("Укажите имя нового объекта.");
+		alert(tr("Укажите имя нового объекта."));
 		return;
 	}
 
 	if (scene.getObject(objectName)) {
-		alert("Объект с таким именем уже существует.");
+		alert(tr("Объект с таким именем уже существует."));
 		return;
 	}
 
