@@ -618,7 +618,7 @@ function renderScene() {
 	ctx.font = 'bold 14px Arial';
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'bottom';
-	ctx.fillText('1 метр', rulerX + rulerLength, rulerY - 8);
+	ctx.fillText(tr('1 метр'), rulerX + rulerLength, rulerY - 8);
 
 	ctx.restore();
 }
@@ -779,7 +779,7 @@ function buildHierarchyUL(nodes) {
 			const commentButton = document.createElement('span');// Квадратная кнопка просмотра описания объекта
 			commentButton.className = "objectCommentButton";
 			commentButton.textContent = "?";
-			commentButton.setAttribute('data-tooltip', node.comment);// Описание показывается через tooltip.js
+			commentButton.setAttribute('data-tooltip', trLines(node.comment));// Описание показывается через tooltip.js
 			commentButton.addEventListener('click', event => event.stopPropagation());// Клик по справке не должен выбирать объект
 			li.appendChild(commentButton);
 		}
@@ -913,7 +913,7 @@ function applyInspectorValueToSelection(setter, propertyName, permission = null)
 function refreshInspectorFields() {
 	const objects = getSelectedObjects(); // Выбранные объекты для отображения в инспекторе.
 	if (!objects.length) return;
-	propertyInputs.name.textContent = objects.length > 1 ? `Выбрано объектов: ${objects.length}` : (objects[0].name || '');
+	propertyInputs.name.textContent = objects.length > 1 ? `${tr("Выбрано объектов:")} ${objects.length}` : (objects[0].name || '');
 	setMixedInputValue(propertyInputs.posX, getSharedSelectionValue(obj => Number(obj.localPosition?.x) || 0), value => Math.round(value * 100) / 100);
 	propertyInputs.posX.disabled = objects.every(obj => !obj.canMove);
 	setMixedInputValue(propertyInputs.posY, getSharedSelectionValue(obj => Number(obj.localPosition?.y) || 0), value => Math.round(value * 100) / 100);
@@ -1313,7 +1313,7 @@ if (objectMenuButton && !selectedObject) objectMenuButton.style.visibility = 'hi
 function toggleObjectMenu(event) {
 	event?.stopPropagation();
 	if (!objectMenuElement || !objectMenuButton) return;
-	if (!selectedObject) { alert('Сначала выберите объект на сцене'); return; }
+	if (!selectedObject) { alert(tr('Сначала выберите объект на сцене')); return; }
 	if (objectMenuElement.style.display != 'none') { hideObjectMenu(); return; }
 	const renameButton = objectMenuElement.querySelector('button'); // Пункт "Переименовать": доступен только для одиночного выбора.
 	if (renameButton) renameButton.disabled = getSelectedObjects().length > 1;
@@ -1358,14 +1358,14 @@ function collectSceneObjectNamesWithDescendants(rootObjects) {
 function renameSelectedObject() {
 	hideObjectMenu();
 	const obj = selectedObject;
-	if (!obj) { alert('Сначала выберите объект на сцене'); return; }
-	if (!obj.parent) { alert('Корневой объект нельзя переименовать'); return; }
-	if (getSelectedObjects().length > 1) { alert('Переименование доступно только для одного выбранного объекта'); return; }
+	if (!obj) { alert(tr('Сначала выберите объект на сцене')); return; }
+	if (!obj.parent) { alert(tr('Корневой объект нельзя переименовать')); return; }
+	if (getSelectedObjects().length > 1) { alert(tr('Переименование доступно только для одного выбранного объекта')); return; }
 	const oldName = obj.name; // Текущее имя объекта до переименования.
-	const newName = prompt('Новое имя объекта:', oldName)?.trim();
+	const newName = prompt(tr('Новое имя объекта:'), oldName)?.trim();
 	if (!newName || newName == oldName) return;
-	if (newName.includes('.')) { alert('Имя объекта не должно содержать точку "."'); return; }
-	if (scene.sceneObjects.some(o => o.name == newName)) { alert('Объект с таким именем уже существует!'); return; }
+	if (newName.includes('.')) { alert(tr('Имя объекта не должно содержать точку "."')); return; }
+	if (scene.sceneObjects.some(o => o.name == newName)) { alert(tr('Объект с таким именем уже существует!')); return; }
 	const oldPath = window.AnimationBinding?.buildObjectPath?.(obj) || oldName; // Старый полный путь объекта в иерархии сцены.
 	obj.name = newName;
 	scene.sceneObjects.forEach(child => { if (child.parent == oldName) child.parent = newName; }); // Дочерние объекты переносятся к новому имени родителя.
@@ -1420,20 +1420,20 @@ function renameSelectedObject() {
 	updateImageCache();
 	selectObject(obj);
 	if (typeof applyTimelineSearchFilter === 'function') applyTimelineSearchFilter(typeof currentTimelineSearchText !== 'undefined' ? currentTimelineSearchText : '');
-	if (typeof recordHistory === 'function') recordHistory('Переименование объекта');
+	if (typeof recordHistory === 'function') recordHistory(tr('Переименование объекта'));
 }
 
 //Удалить выбранные объекты сцены вместе с потомками и их кривыми анимации
 function deleteSelectedObject() {
 	hideObjectMenu();
 	const selection = getSelectedObjects();
-	if (!selection.length) { alert('Сначала выберите объект на сцене'); return; }
+	if (!selection.length) { alert(tr('Сначала выберите объект на сцене')); return; }
 	const roots = selection.filter(obj => obj.parent); // Корневой объект не удаляется: он управляет панорамированием камеры.
-	if (!roots.length) { alert('Корневой объект нельзя удалить'); return; }
+	if (!roots.length) { alert(tr('Корневой объект нельзя удалить')); return; }
 	const removedNames = collectSceneObjectNamesWithDescendants(roots);
 	const confirmText = roots.length == 1
-		? 'Удалить объект "' + roots[0].name + '"' + (removedNames.size > 1 ? ' и его дочерние объекты (' + (removedNames.size - 1) + ')' : '') + '?'
-		: 'Удалить выбранные объекты (' + removedNames.size + ') вместе с дочерними?';
+		? tr('Удалить объект "') + roots[0].name + '"' + (removedNames.size > 1 ? tr(' и его дочерние объекты (') + (removedNames.size - 1) + ')' : '') + '?'
+		: tr('Удалить выбранные объекты (') + removedNames.size + tr(') вместе с дочерними?');
 	if (!confirm(confirmText)) return;
 	const removedPaths = scene.sceneObjects.filter(o => removedNames.has(o.name)).map(o => window.AnimationBinding?.buildObjectPath?.(o) || o.name); // Полные пути удаляемых объектов.
 	const parentName = roots[0].parent; // Имя родителя, который будет выбран после удаления.
@@ -1469,7 +1469,7 @@ function deleteSelectedObject() {
 		selectObjectByName(parentName);
 	}
 	if (typeof applyTimelineSearchFilter === 'function') applyTimelineSearchFilter(typeof currentTimelineSearchText !== 'undefined' ? currentTimelineSearchText : '');
-	if (typeof recordHistory === 'function') recordHistory('Удаление объекта');
+	if (typeof recordHistory === 'function') recordHistory(tr('Удаление объекта'));
 }
 
 
