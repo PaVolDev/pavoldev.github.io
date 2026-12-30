@@ -23,7 +23,7 @@ function createHistorySnapshot(label = "") {
 }
 
 // Записывает текущее состояние клипа в стек отмены, игнорируя неизменившиеся данные.
-function recordHistory(label = "Правка") {
+function recordHistory(label = tr("Правка")) {
 	if (isRestoringHistory) return;
 	const snapshot = createHistorySnapshot(label); // снимок состояния после правки
 	const previous = historyUndoStack[historyUndoStack.length - 1]; // последний снимок для сравнения
@@ -40,7 +40,7 @@ function recordHistory(label = "Правка") {
 function scheduleSceneHistoryRecord() {
 	if (isRestoringHistory) return;
 	clearTimeout(historySceneRecordTimer);
-	historySceneRecordTimer = setTimeout(() => recordHistory("Правка из сцены"), 400);
+	historySceneRecordTimer = setTimeout(() => recordHistory(tr("Правка из сцены")), 400);
 }
 
 // Восстанавливает клип из снимка истории и обновляет таймлайн и сцену.
@@ -79,25 +79,25 @@ function restoreHistorySnapshot(snapshot) {
 // Отменяет последнюю правку клипа (Ctrl+Z или кнопка).
 function undoHistory() {
 	if (historyUndoStack.length <= 1) {
-		showEditorToast("Нечего отменять");
+		showEditorToast(tr("Нечего отменять"));
 		return;
 	}
 	const current = historyUndoStack.pop(); // снимок отменяемой правки
 	historyRedoStack.push(current);
 	restoreHistorySnapshot(historyUndoStack[historyUndoStack.length - 1]);
-	showEditorToast(`Отменено: ${current.label}`);
+	showEditorToast(`${tr("Отменено:")} ${current.label}`);
 }
 
 // Повторяет ранее отменённую правку клипа (Ctrl+Y / Ctrl+Shift+Z).
 function redoHistory() {
 	const snapshot = historyRedoStack.pop(); // снимок возвращаемой правки
 	if (!snapshot) {
-		showEditorToast("Нечего повторять");
+		showEditorToast(tr("Нечего повторять"));
 		return;
 	}
 	historyUndoStack.push(snapshot);
 	restoreHistorySnapshot(snapshot);
-	showEditorToast(`Повтор: ${snapshot.label}`);
+	showEditorToast(`${tr("Повтор:")} ${snapshot.label}`);
 }
 
 // Синхронизирует доступность кнопок Undo/Redo с состоянием стеков истории.
@@ -181,7 +181,7 @@ function copySelectedKeyframes() {
 		});
 		setKeyframeClipboard({ kind: "keys", anchorTime, tracks: Array.from(tracksMap.values()) });
 		clearSelectionAfterCopy();
-		showEditorToast(`Скопировано ключей: ${entries.length} (якорь ${anchorTime.toFixed(3)}s)`);
+		showEditorToast(`${tr("Скопировано ключей:")} ${entries.length} (${tr("якорь")} ${anchorTime.toFixed(3)}s)`);
 		return true;
 	}
 
@@ -199,11 +199,11 @@ function copySelectedKeyframes() {
 			}))
 		});
 		clearSelectionAfterCopy();
-		showEditorToast(`Скопировано событий: ${selectedEvents.length}`);
+		showEditorToast(`${tr("Скопировано событий:")} ${selectedEvents.length}`);
 		return true;
 	}
 
-	showEditorToast("Нет выделения для копирования");
+	showEditorToast(tr("Нет выделения для копирования"));
 	return false;
 }
 
@@ -302,7 +302,7 @@ function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = 
 	});
 
 	if (insertedSnapshots.length === 0) {
-		showEditorToast("Не найдено дорожек для вставки");
+		showEditorToast(tr("Не найдено дорожек для вставки"));
 		return false;
 	}
 
@@ -323,8 +323,8 @@ function pasteClipboardKeyframes(anchorOverride = null, targetTrackIdOverride = 
 	renderTracks();
 	updateRulers();
 	updatePlayhead();
-	recordHistory("Вставка ключей");
-	showEditorToast(`Вставлено ключей: ${insertedSnapshots.length} (якорь ${anchorTime.toFixed(3)}s)`);
+	recordHistory(tr("Вставка ключей"));
+	showEditorToast(`${tr("Вставлено ключей:")} ${insertedSnapshots.length} (${tr("якорь")} ${anchorTime.toFixed(3)}s)`);
 	return true;
 }
 
@@ -376,7 +376,7 @@ function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride 
 	if (hasFunctionOverride) selectedEventFunctionName = targetFunctionNameOverride; // подсветка функции назначения в списке слева
 	refreshTimelineAfterEventChange();
 	showEventDetails(getSelectedEventsForInspector());
-	showEditorToast(`Вставлено событий: ${insertedIndexes.length}`);
+	showEditorToast(`${tr("Вставлено событий:")} ${insertedIndexes.length}`);
 	return true;
 }
 
@@ -384,7 +384,7 @@ function pasteClipboardEvents(anchorOverride = null, targetFunctionNameOverride 
 function pasteClipboard() {
 	const clipboard = getKeyframeClipboard(); // читаем буфер из localStorage: кадры могли быть скопированы в другой вкладке
 	if (!clipboard) {
-		showEditorToast("Буфер обмена пуст");
+		showEditorToast(tr("Буфер обмена пуст"));
 		return false;
 	}
 	if (clipboard.kind === "events") {
@@ -394,7 +394,7 @@ function pasteClipboard() {
 		return pasteClipboardEvents(null, targetFunctionName);
 	}
 	if (timelineEventsMode) {
-		showEditorToast("Буфер содержит ключи: переключитесь в режим свойств");
+		showEditorToast(tr("Буфер содержит ключи: переключитесь в режим свойств"));
 		return false;
 	}
 	return pasteClipboardKeyframes();
@@ -404,7 +404,7 @@ function pasteClipboard() {
 function pasteClipboardFromContext() {
 	const clipboard = getKeyframeClipboard(); // читаем буфер из localStorage: кадры могли быть скопированы в другой вкладке
 	if (!clipboard) {
-		showEditorToast("Буфер обмена пуст");
+		showEditorToast(tr("Буфер обмена пуст"));
 		return false;
 	}
 	if (clipboard.kind === "events") {
@@ -419,7 +419,7 @@ function pasteClipboardFromContext() {
 		return pasteClipboardEvents(cursorAnchor, targetFunctionName);
 	}
 	if (timelineEventsMode) {
-		showEditorToast("Буфер содержит ключи: переключитесь в режим свойств");
+		showEditorToast(tr("Буфер содержит ключи: переключитесь в режим свойств"));
 		return false;
 	}
 	const context = timelineContextMenuContext; // контекст показа меню с позицией курсора и свойством под ним
@@ -459,7 +459,7 @@ function duplicateSelectedKeyframes() {
 		duplicateAnchor = Math.max(...events.map(entry => snapTimeToFrame(Number(entry.event.time)))) + 1 / getTimelineFrameRate(); // кадр за крайним правым событием
 	}
 	if (duplicateAnchor === null) {
-		showEditorToast("Нет выделения для дублирования");
+		showEditorToast(tr("Нет выделения для дублирования"));
 		return false;
 	}
 	if (!copySelectedKeyframes()) return false;
@@ -534,7 +534,7 @@ function selectRenderedKeyframesByTrackIds(trackIds) {
 function selectPropertyKeyframesFromContext() {
 	const trackId = timelineContextMenuContext ? timelineContextMenuContext.trackId : null; // свойство под курсором при открытии меню
 	if (!trackId) {
-		showEditorToast("Не удалось определить свойство под курсором");
+		showEditorToast(tr("Не удалось определить свойство под курсором"));
 		return false;
 	}
 	return selectRenderedKeyframesByTrackIds(new Set([trackId]));
@@ -544,7 +544,7 @@ function selectPropertyKeyframesFromContext() {
 function selectObjectKeyframesFromContext() {
 	const trackId = timelineContextMenuContext ? timelineContextMenuContext.trackId : null; // свойство под курсором при открытии меню
 	if (!trackId) {
-		showEditorToast("Не удалось определить объект под курсором");
+		showEditorToast(tr("Не удалось определить объект под курсором"));
 		return false;
 	}
 	const objectPath = trackId.split("|")[0]; // имя объекта — первая часть trackId (path|type|propertyName)
@@ -560,7 +560,7 @@ function selectObjectKeyframesFromContext() {
 function selectEventMarkersFromContext() {
 	const functionName = timelineContextMenuContext ? timelineContextMenuContext.functionName : null; // функция события под курсором при открытии меню
 	if (!timelineEventsMode || functionName === null || functionName === undefined) {
-		showEditorToast("Не удалось определить событие под курсором");
+		showEditorToast(tr("Не удалось определить событие под курсором"));
 		return false;
 	}
 	const indexes = []; // индексы событий функции, отображаемые в #tracks (с учётом поиска)
@@ -585,7 +585,7 @@ function selectEventMarkersFromContext() {
 function mirrorSelectedKeyframes() {
 	const entries = getSelectedKeyframeEntries(); // выделенные ключи для разворота
 	if (entries.length < 2) {
-		showEditorToast("Выделите минимум два ключа для разворота");
+		showEditorToast(tr("Выделите минимум два ключа для разворота"));
 		return false;
 	}
 	const times = entries.map(entry => snapTimeToFrame(Number(entry.keyframe.time))); // времена выделения
@@ -624,8 +624,8 @@ function mirrorSelectedKeyframes() {
 	renderTracks();
 	updateRulers();
 	updatePlayhead();
-	recordHistory("Разворот ключей");
-	showEditorToast(`Развёрнуто ключей: ${entries.length}`);
+	recordHistory(tr("Разворот ключей"));
+	showEditorToast(`${tr("Развёрнуто ключей:")} ${entries.length}`);
 	return true;
 }
 
@@ -706,7 +706,7 @@ function nudgeSelectionByFrames(frameDelta) {
 	renderTracks();
 	updateRulers();
 	updatePlayhead();
-	recordHistory("Сдвиг ключей");
+	recordHistory(tr("Сдвиг ключей"));
 }
 
 // Смещает значения выделенных ключей на величину шага (стрелки ↑/↓).
@@ -718,7 +718,7 @@ function offsetSelectedKeyframeValues(valueDelta) {
 	});
 	config.forceAnimationRefresh = true;
 	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
-	recordHistory("Смещение значений");
+	recordHistory(tr("Смещение значений"));
 	return true;
 }
 
@@ -827,24 +827,24 @@ let timelineContextMenuContext = null; // контекст текущего по
 // Создаёт (при первом вызове) кнопки контекстного меню и вешает обработчики один раз.
 function buildTimelineContextMenuItems(menu) {
 	const definitions = [ // статичные описания команд: { label, action, isDisabled }
-		{ label: "Копировать (Ctrl+C)", action: copySelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
-		{ label: "Вырезать (Ctrl+X)", action: cutSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
-		{ label: "Вставить (Ctrl+V)", action: pasteClipboardFromContext, isDisabled: () => !getKeyframeClipboard() },
-		{ label: "Дублировать (Ctrl+D)", action: duplicateSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
-		{ label: "Удалить (Del)", action: () => (selectedEventIndexes.length > 0 ? deleteSelectedEvents() : deleteSelectedKeyframes()), isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
-		{ label: "Изменить значение...", action: editSelectedKeyframeValuePrompt, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
-		{ label: "Инвертировать кадры (M)", action: mirrorSelectedKeyframes, isDisabled: () => selectedKeyframes.length < 2 },
-		{ label: "Выделить всё (Ctrl+A)", action: selectAllTimelineItems, isDisabled: () => false },
-		{ label: "Выделить кадры свойства", action: selectPropertyKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
-		{ label: "Выделить кадры объекта", action: selectObjectKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
-		{ label: "Выделить метки события", action: selectEventMarkersFromContext, isDisabled: () => !timelineEventsMode || !timelineContextMenuContext || timelineContextMenuContext.functionName === null || timelineContextMenuContext.functionName === undefined },
-		{ label: "Добавить кадр", action: () => addMasterKeyframeAtTimelinePosition(timelineContextMenuContext.clientX, timelineContextMenuContext.element), isDisabled: () => timelineEventsMode },
-		{ label: "Добавить событие", action: () => addEventAtTimelinePosition(timelineContextMenuContext.clientX, eventsTrackEl), isDisabled: () => false },
-		{ label: "Режимы рычагов", isSeparator: true, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
-		{ label: "Рычаги: Free", action: () => setSelectedKeyframesTangentMode("free"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
-		{ label: "Рычаги: Linear", action: () => setSelectedKeyframesTangentMode("linear"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
-		{ label: "Рычаги: Constant", action: () => setSelectedKeyframesTangentMode("constant"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
-		{ label: "Рычаги: Weighted", action: () => setSelectedKeyframesTangentMode("weighted"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Копировать (Ctrl+C)"), action: copySelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: tr("Вырезать (Ctrl+X)"), action: cutSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: tr("Вставить (Ctrl+V)"), action: pasteClipboardFromContext, isDisabled: () => !getKeyframeClipboard() },
+		{ label: tr("Дублировать (Ctrl+D)"), action: duplicateSelectedKeyframes, isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: tr("Удалить (Del)"), action: () => (selectedEventIndexes.length > 0 ? deleteSelectedEvents() : deleteSelectedKeyframes()), isDisabled: () => selectedKeyframes.length === 0 && selectedEventIndexes.length === 0 },
+		{ label: tr("Изменить значение..."), action: editSelectedKeyframeValuePrompt, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Инвертировать кадры (M)"), action: mirrorSelectedKeyframes, isDisabled: () => selectedKeyframes.length < 2 },
+		{ label: tr("Выделить всё (Ctrl+A)"), action: selectAllTimelineItems, isDisabled: () => false },
+		{ label: tr("Выделить кадры свойства"), action: selectPropertyKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
+		{ label: tr("Выделить кадры объекта"), action: selectObjectKeyframesFromContext, isDisabled: () => timelineEventsMode || !timelineContextMenuContext || !timelineContextMenuContext.trackId },
+		{ label: tr("Выделить метки события"), action: selectEventMarkersFromContext, isDisabled: () => !timelineEventsMode || !timelineContextMenuContext || timelineContextMenuContext.functionName === null || timelineContextMenuContext.functionName === undefined },
+		{ label: tr("Добавить кадр"), action: () => addMasterKeyframeAtTimelinePosition(timelineContextMenuContext.clientX, timelineContextMenuContext.element), isDisabled: () => timelineEventsMode },
+		{ label: tr("Добавить событие"), action: () => addEventAtTimelinePosition(timelineContextMenuContext.clientX, eventsTrackEl), isDisabled: () => false },
+		{ label: tr("Режимы рычагов"), isSeparator: true, isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Рычаги: Free"), action: () => setSelectedKeyframesTangentMode("free"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Рычаги: Linear"), action: () => setSelectedKeyframesTangentMode("linear"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Рычаги: Constant"), action: () => setSelectedKeyframesTangentMode("constant"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
+		{ label: tr("Рычаги: Weighted"), action: () => setSelectedKeyframesTangentMode("weighted"), isDisabled: () => selectedKeyframes.length === 0 || timelineEventsMode },
 	];
 	timelineContextMenuItems = definitions.map(definition => {
 		if (definition.isSeparator) {
@@ -890,7 +890,7 @@ function editSelectedKeyframeValuePrompt() {
 	const firstValue = entries[0].keyframe.value; // значение первого ключа для подстановки в prompt
 	const hasDifferentValue = entries.some(entry => Math.abs(entry.keyframe.value - firstValue) >= 0.000001); // признак разных значений в выделении
 	const defaultValue = hasDifferentValue ? "" : `${firstValue}`; // значение по умолчанию в окне ввода
-	const input = window.prompt(`Новое значение для выделенных ключей (${entries.length}):`, defaultValue); // результат ввода пользователя
+	const input = window.prompt(`${tr("Новое значение для выделенных ключей (")}${entries.length}):`, defaultValue); // результат ввода пользователя
 	if (input === null) return; // пользователь нажал "Отмена"
 
 	const parsedValue = parseFloat(input); // новое значение ключевых кадров
@@ -901,7 +901,7 @@ function editSelectedKeyframeValuePrompt() {
 	});
 	config.forceAnimationRefresh = true; // флаг принудительного обновления сцены после изменения value
 	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
-	recordHistory("Изменение значения ключей");
+	recordHistory(tr("Изменение значения ключей"));
 }
 
 // Применяет режим обоим рычагам всех выделенных ключей разных кривых (аналог curveKeyBothModeSelect без открытия редактора кривой).
@@ -915,7 +915,7 @@ function setSelectedKeyframesTangentMode(mode) {
 	});
 	config.forceAnimationRefresh = true; // флаг принудительного обновления сцены после смены режимов рычагов
 	refreshTimelineAfterKeyframeChange({ preserveSelection: true, hideInspector: false });
-	recordHistory("Смена режима рычагов");
+	recordHistory(tr("Смена режима рычагов"));
 }
 
 // Показывает контекстное меню с командами для текущей позиции и выделения.
@@ -1063,16 +1063,18 @@ const playbackSpeedOptions = [0.25, 0.5, 1, 1.5, 2]; // доступные мн�
 let fileMenuEl = null; // контейнер выпадающего меню "Файл"
 let editMenuEl = null; // контейнер выпадающего меню "Меню"
 let speedSubmenuEl = null; // подменю выбора скорости воспроизведения
+let languageSubmenuEl = null; // подменю выбора языка интерфейса
 let loopMenuItemEl = null; // пункт-переключатель "Зациклить воспроизведение"
 let groupPropertiesMenuItemEl = null; // пункт-переключатель "Группировать свойства"
 let speedMenuItemEl = null; // пункт, открывающий подменю скорости
-let speedSubmenuHideTimer = null; // таймер отложенного скрытия подменю скорости
+let languageMenuItemEl = null; // пункт, открывающий подменю выбора языка
+let submenuHideTimer = null; // таймер отложенного скрытия подменю скорости и языка
 
 // Создаёт кнопку-пункт выпадающего меню с подписью и действием.
 function createMenuButtonItem(label, action) {
 	const item = document.createElement("button"); // кнопка пункта меню
 	item.type = "button";
-	item.textContent = label;
+	item.textContent = tr(label); // подпись переводится через словарь lang/
 	item.addEventListener("click", () => {
 		hideTopMenus();
 		action();
@@ -1094,26 +1096,32 @@ function hideSpeedSubmenu() {
 	if (speedSubmenuEl) speedSubmenuEl.style.display = "none";
 }
 
-// Скрывает оба выпадающих меню верхней панели и подменю скорости.
+// Скрывает подменю выбора языка интерфейса.
+function hideLanguageSubmenu() {
+	if (languageSubmenuEl) languageSubmenuEl.style.display = "none";
+}
+
+// Скрывает оба выпадающих меню верхней панели и все подменю.
 function hideTopMenus() {
 	if (fileMenuEl) fileMenuEl.style.display = "none";
 	if (editMenuEl) editMenuEl.style.display = "none";
 	hideSpeedSubmenu();
+	hideLanguageSubmenu();
 }
 
 // Обновляет галочки и подписи пунктов меню "Меню" по текущему состоянию конфига.
 function refreshEditMenuState() {
 	if (loopMenuItemEl) {
 		const loopEnabled = config.loopPlayback !== false; // текущее состояние зацикливания
-		loopMenuItemEl.textContent = `${loopEnabled ? "☑" : "☐"} Зациклить воспроизведение`;
+		loopMenuItemEl.textContent = `${loopEnabled ? "☑" : "☐"} ${tr("Зациклить воспроизведение")}`;
 		loopMenuItemEl.classList.toggle("checked", loopEnabled);
 	}
 	if (groupPropertiesMenuItemEl) {
-		groupPropertiesMenuItemEl.textContent = `${propertyGroupingEnabled ? "☑" : "☐"} Группировать свойства`;
+		groupPropertiesMenuItemEl.textContent = `${propertyGroupingEnabled ? "☑" : "☐"} ${tr("Группировать свойства")}`;
 		groupPropertiesMenuItemEl.classList.toggle("checked", propertyGroupingEnabled);
 	}
 	if (speedMenuItemEl) {
-		speedMenuItemEl.textContent = `Скорость воспроизведения: ×${config.playbackSpeed} ▸`;
+		speedMenuItemEl.textContent = `${tr("Скорость воспроизведения:")} ×${config.playbackSpeed} ▸`;
 	}
 	if (speedSubmenuEl) {
 		speedSubmenuEl.querySelectorAll("button").forEach(item => {
@@ -1122,17 +1130,42 @@ function refreshEditMenuState() {
 			item.classList.toggle("checked", isActive);
 		});
 	}
+	if (languageMenuItemEl) {
+		languageMenuItemEl.textContent = `${tr("Язык")} ▸`;
+	}
+	if (languageSubmenuEl) {
+		const currentLang = localStorage.getItem('selectedLanguage') || 'ru'; // текущий код языка интерфейса
+		languageSubmenuEl.querySelectorAll("button").forEach(item => {
+			const isActive = item.dataset.lang === currentLang; // выбран ли этот язык
+			item.textContent = `${isActive ? "☑" : "☐"} ${item.dataset.langName}`;
+			item.classList.toggle("checked", isActive);
+		});
+	}
+}
+
+// Размещает подменю рядом с пунктом-родителем с ограничением по краям экрана.
+function positionSubmenu(submenuEl, parentItemEl) {
+	const rect = parentItemEl.getBoundingClientRect(); // позиция пункта-родителя подменю
+	submenuEl.style.display = "block";
+	const subRect = submenuEl.getBoundingClientRect(); // размеры подменю для ограничения по краям экрана
+	const openToLeft = rect.right + subRect.width + 8 > window.innerWidth; // не помещается справа — открываем слева
+	submenuEl.style.left = `${Math.max(4, openToLeft ? rect.left - subRect.width - 4 : rect.right + 4)}px`;
+	submenuEl.style.top = `${Math.max(4, Math.min(rect.top - 4, window.innerHeight - subRect.height - 8))}px`;
 }
 
 // Показывает подменю скорости рядом с пунктом "Скорость воспроизведения".
 function showSpeedSubmenu() {
 	if (!speedSubmenuEl || !speedMenuItemEl) return;
-	const rect = speedMenuItemEl.getBoundingClientRect(); // позиция пункта-родителя подменю
-	speedSubmenuEl.style.display = "block";
-	const subRect = speedSubmenuEl.getBoundingClientRect(); // размеры подменю для ограничения по краям экрана
-	const openToLeft = rect.right + subRect.width + 8 > window.innerWidth; // не помещается справа — открываем слева
-	speedSubmenuEl.style.left = `${Math.max(4, openToLeft ? rect.left - subRect.width - 4 : rect.right + 4)}px`;
-	speedSubmenuEl.style.top = `${Math.max(4, Math.min(rect.top - 4, window.innerHeight - subRect.height - 8))}px`;
+	hideLanguageSubmenu(); // одновременно открыто только одно подменю
+	positionSubmenu(speedSubmenuEl, speedMenuItemEl);
+	refreshEditMenuState();
+}
+
+// Показывает подменю выбора языка рядом с пунктом "Язык".
+function showLanguageSubmenu() {
+	if (!languageSubmenuEl || !languageMenuItemEl) return;
+	hideSpeedSubmenu(); // одновременно открыто только одно подменю
+	positionSubmenu(languageSubmenuEl, languageMenuItemEl);
 	refreshEditMenuState();
 }
 
@@ -1213,23 +1246,57 @@ function getEditMenu() {
 		});
 		speedSubmenuEl.appendChild(item);
 	});
+
+	languageMenuItemEl = document.createElement("button"); // пункт, открывающий подменю выбора языка
+	languageMenuItemEl.type = "button";
+	languageMenuItemEl.className = "menu-submenu-item";
+	languageMenuItemEl.addEventListener("click", () => {
+		if (languageSubmenuEl && languageSubmenuEl.style.display !== "none") {
+			hideLanguageSubmenu(); // повторный клик (тап на мобильном) закрывает подменю
+			return;
+		}
+		showLanguageSubmenu();
+	});
+	if (window.matchMedia("(hover: hover)").matches) {
+		languageMenuItemEl.addEventListener("mouseenter", showLanguageSubmenu); // на десктопе подменю открывается наведением
+	}
+	editMenuEl.appendChild(languageMenuItemEl);
+
+	languageSubmenuEl = document.createElement("div"); // контейнер подменю выбора языка интерфейса
+	languageSubmenuEl.className = "timeline-context-menu top-menu-speed-submenu top-menu-language-submenu";
+	languageSubmenuEl.style.display = "none";
+	(window.availableLanguages || []).forEach(lang => {
+		const item = document.createElement("button"); // пункт выбора языка интерфейса
+		item.type = "button";
+		item.className = "menu-check-item";
+		item.dataset.lang = lang.code;
+		item.dataset.langName = lang.name; // название языка на самом языке — не переводится
+		item.addEventListener("click", () => {
+			hideTopMenus();
+			switchLanguage(lang.code); // сохраняет язык и перезагружает страницу
+		});
+		languageSubmenuEl.appendChild(item);
+	});
 	document.body.appendChild(editMenuEl); // меню должно быть в DOM, иначе display:block не покажет его на экране
 	document.body.appendChild(speedSubmenuEl);
+	document.body.appendChild(languageSubmenuEl);
 
 	// Подменю остаётся открытым, пока курсор над пунктом-родителем или самим подменю.
 	const keepSubmenuAlive = () => {
-		clearTimeout(speedSubmenuHideTimer);
+		clearTimeout(submenuHideTimer);
+	};
+	// Отложенно скрывает оба подменю после ухода курсора из меню.
+	const scheduleSubmenuHide = () => {
+		clearTimeout(submenuHideTimer);
+		submenuHideTimer = setTimeout(() => { hideSpeedSubmenu(); hideLanguageSubmenu(); }, 250);
 	};
 	speedMenuItemEl.addEventListener("mouseenter", keepSubmenuAlive);
 	speedSubmenuEl.addEventListener("mouseenter", keepSubmenuAlive);
-	editMenuEl.addEventListener("mouseleave", () => {
-		clearTimeout(speedSubmenuHideTimer);
-		speedSubmenuHideTimer = setTimeout(hideSpeedSubmenu, 250);
-	});
-	speedSubmenuEl.addEventListener("mouseleave", () => {
-		clearTimeout(speedSubmenuHideTimer);
-		speedSubmenuHideTimer = setTimeout(hideSpeedSubmenu, 250);
-	});
+	languageMenuItemEl.addEventListener("mouseenter", keepSubmenuAlive);
+	languageSubmenuEl.addEventListener("mouseenter", keepSubmenuAlive);
+	editMenuEl.addEventListener("mouseleave", scheduleSubmenuHide);
+	speedSubmenuEl.addEventListener("mouseleave", scheduleSubmenuHide);
+	languageSubmenuEl.addEventListener("mouseleave", scheduleSubmenuHide);
 
 	refreshEditMenuState();
 	return editMenuEl;
@@ -1261,7 +1328,7 @@ if (editMenuBtn) {
 // Слушаем на window в фазе всплытия: stopPropagation на самой кнопке больше не мешает логике,
 // а сторонние обработчики document не могут перехватить клик раньше закрытия.
 window.addEventListener("click", e => {
-	if (fileMenuEl?.contains(e.target) || editMenuEl?.contains(e.target) || speedSubmenuEl?.contains(e.target)) return;
+	if (fileMenuEl?.contains(e.target) || editMenuEl?.contains(e.target) || speedSubmenuEl?.contains(e.target) || languageSubmenuEl?.contains(e.target)) return;
 	if (fileMenuBtn?.contains(e.target) || editMenuBtn?.contains(e.target)) return;
 	hideTopMenus();
 });
@@ -1272,7 +1339,7 @@ window.addEventListener("resize", hideTopMenus);
 window.addEventListener("blur", hideTopMenus);
 
 // Первичный снимок истории и фиксация последующих правок из сцены.
-recordHistory("Исходное состояние");
+recordHistory(tr("Исходное состояние"));
 window.addEventListener("scene-drag-ended", scheduleSceneHistoryRecord);
 window.addEventListener("scene-object-changed", scheduleSceneHistoryRecord);
 
