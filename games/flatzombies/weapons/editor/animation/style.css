@@ -1354,10 +1354,24 @@ button:hover {
 	color: #666;
 }
 
-/* Выпадающие меню верхней панели ("Файл", "Меню") и подменю скорости */
+/* Выпадающие меню верхней панели ("Файл", "Меню") и подменю скорости/языка */
 .top-menu,
 .top-menu-speed-submenu {
 	min-width: 200px;
+}
+
+/* Подменю выбора языка может быть длинным — ограничиваем высоту прокруткой */
+.top-menu-language-submenu {
+	max-height: 60vh;
+	overflow-y: auto;
+	overflow-x: hidden; /* убираем лишнюю горизонтальную прокрутку */
+}
+
+/* Названия языков не переносятся, длинные обрезаются многоточием */
+.top-menu-language-submenu button {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* Активный пункт-переключатель (галочка) в выпадающем меню */
