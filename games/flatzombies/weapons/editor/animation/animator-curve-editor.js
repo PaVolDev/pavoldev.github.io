@@ -216,7 +216,7 @@ function closeCurveEditor() {
 	syncCurveEditorToTimeline();
 	curveEditorModal.classList.remove("visible"); curveEditorModal.setAttribute("aria-hidden", "true");
 	editedAnimationCurve = null; selectedCurveKeyIndex = -1; selectedCurveKeyIndexes = []; curveEditorDrag = null;
-	recordHistory("Редактор кривой");
+	recordHistory(tr("Редактор кривой"));
 }
 
 // Находит ключ или рычаг под мышью.
