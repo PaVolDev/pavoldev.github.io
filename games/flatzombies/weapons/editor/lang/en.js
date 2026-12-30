@@ -74,6 +74,8 @@ window.translate = { //English (USA)
 	1129: "Open window for editing",
 	1130: "Some changes will be lost!\nSwitch weapon?",
 	1131: "Open editing panel",
+	1132: "Editor",
+	1133: "Code",
 
 	1500: "❌ Stolen assets (textures, models, sounds) are prohibited",
 	1501: "❌ Recoloring textures and duplicating weapons from the game is prohibited",
@@ -140,6 +142,7 @@ window.translate = { //English (USA)
 	1809: "Contact the developer\nMod: ",
 	1810: "Mod published successfully!",
 	1811: "Data saved successfully!",
+	7811: "Data saved successfully!",
 	1812: "Mod ID is already in use.",
 	1813: "Your password is not valid for mod",
 	1814: "Data saved successfully!",
