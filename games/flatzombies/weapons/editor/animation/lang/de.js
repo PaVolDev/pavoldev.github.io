@@ -109,6 +109,7 @@ window.translate = { //German, Deutsch
 	1124: "Tangenten: Linear",
 	1125: "Tangenten: Constant",
 	1126: "Tangenten: Weighted",
+	1127: "Keyframe-Hervorhebung",
 	// --- Meldungen, Benachrichtigungen, Verlauf ---
 	1150: "Wählen Sie zuerst ein Objekt in der Szene aus",
 	1151: "Wählen Sie zuerst ein Objekt in der Szene aus.",
