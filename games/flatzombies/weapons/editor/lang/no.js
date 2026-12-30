@@ -74,6 +74,8 @@ window.translate = { //Norwegian, Norsk
 	1129: "Åpne vindu for redigering",
 	1130: "Noen endringer vil gå tapt!\nBytte våpen?",
 	1131: "Åpne panel for redigering",
+	1132: "Redigerer",
+	1133: "Kode",
 
 	1500: "❌ Forbudt med stjålne ressurser (teksturer, modeller, lyder)",
 	1501: "❌ Forbudt å fargelegge teksturer på nytt og duplisere våpen fra spillet",
@@ -140,6 +142,7 @@ window.translate = { //Norwegian, Norsk
 	1809: "Kontakt utvikleren\nMod: ",
 	1810: "Moden er publisert!",
 	1811: "Data vellykket lagret!",
+	7811: "Data vellykket lagret!",
 	1812: "Mod-identifikatoren er allerede tatt.",
 	1813: "Passordet ditt passer ikke for modden",
 	1814: "Data vellykket lagret!",
