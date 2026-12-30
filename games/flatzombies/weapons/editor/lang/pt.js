@@ -74,6 +74,8 @@ window.translate = { //Brazilian Portuguese
 	1129: "Abrir painel para edição",
 	1130: "Algumas alterações serão perdidas!\nTrocar de arma?",
 	1131: "Abrir painel de edição",
+	1132: "Editor",
+	1133: "Código",
 
 	1500: "❌ Assets roubados (texturas, modelos, sons) são proibidos",
 	1501: "❌ É proibido recolorir texturas e duplicar armas do jogo",
@@ -140,6 +142,7 @@ window.translate = { //Brazilian Portuguese
 	1809: "Entre em contato com o desenvolvedor\nMod: ",
 	1810: "Mod publicado com sucesso!",
 	1811: "Dados salvos com sucesso!",
+	7811: "Dados salvos com sucesso!",
 	1812: "O identificador do mod já está em uso.",
 	1813: "Sua senha não é válida para o mod",
 	1814: "Dados salvos com sucesso!",
