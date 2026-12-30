@@ -109,6 +109,7 @@ window.translate = { //Danish, Dansk
 	1124: "Tangenter: Linear",
 	1125: "Tangenter: Constant",
 	1126: "Tangenter: Weighted",
+	1127: "Fremhævning af keyframes",
 	// --- Beskeder, notifikationer, historik ---
 	1150: "Vælg først et objekt i scenen",
 	1151: "Vælg først et objekt i scenen.",
