@@ -74,6 +74,8 @@ window.translate = { //Español mexicano
 	1129: "Abrir ventana para editar",
 	1130: "¡Se perderán algunos cambios!\n¿Cambiar arma?",
 	1131: "Abrir panel de edición",
+	1132: "Editor",
+	1133: "Código",
 
 	
 	1500: "❌ Se prohíben los assets robados (texturas, modelos, sonidos)",
@@ -142,6 +144,7 @@ window.translate = { //Español mexicano
 	1809: "Contacta al desarrollador\nMod: ",
 	1810: "¡Mod publicado correctamente!",
 	1811: "¡Datos guardados correctamente!",
+	7811: "¡Datos guardados correctamente!",
 	1812: "El identificador del mod ya está en uso.",
 	1813: "Tu contraseña no es válida para el mod",
 	1814: "¡Datos guardados correctamente!",
