@@ -109,6 +109,7 @@ window.translate = { //Swedish, Svenska
 	1124: "Tangenter: Linear",
 	1125: "Tangenter: Constant",
 	1126: "Tangenter: Weighted",
+	1127: "Markering av nyckelbilder",
 	// --- Meddelanden, aviseringar, historik ---
 	1150: "Välj först ett objekt i scenen",
 	1151: "Välj först ett objekt i scenen.",
