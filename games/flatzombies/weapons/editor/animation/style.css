@@ -422,6 +422,11 @@ input[type="range"].mixed-value {
 	background: transparent;
 }
 
+/* Подсветка анимируемых свойств выбранных объектов сцены (по data-track-id) */
+#property-list li.scene-selected {
+	border-right: 3px solid #00ff23;
+}
+
 
 .timeline-controls {
 	height: 34px;
@@ -675,6 +680,24 @@ input[type="range"].mixed-value {
 	background: #4fc3f7;
 	/* Цвет выделенного ключа */
 	box-shadow: 0 0 4px #4fc3f7;
+}
+
+/* "Подсветка кадров": кадры объектов вне выбора сцены показываются серым вместо #28d257 / #8BC34A.
+   :not(.selected) — выделенный кадр (в т.ч. рамкой выделения) всегда показывает синий цвет .selected. */
+.keyframe.scene-dimmed:not(.selected),
+.keyframe.group-keyframe.scene-dimmed:not(.selected),
+.object-summary-keyframe.scene-dimmed:not(.selected) {
+	background: #D5D5D5;
+}
+
+/* Приглушённый кадр при наведении курсора возвращает прежний насыщенный цвет hover */
+.keyframe.scene-dimmed:not(.selected):hover,
+.object-summary-keyframe.scene-dimmed:not(.selected):hover {
+	background: #8BC34A;
+}
+
+.keyframe.group-keyframe.scene-dimmed:not(.selected):hover {
+	background: #FFB74D;
 }
 
 
