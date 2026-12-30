@@ -109,6 +109,7 @@ window.translate = { //Brazilian Portuguese
 	1124: "Tangentes: Linear",
 	1125: "Tangentes: Constant",
 	1126: "Tangentes: Weighted",
+	1127: "Destaque de keyframes",
 	// --- Mensagens, notificações, histórico ---
 	1150: "Primeiro selecione um objeto na cena",
 	1151: "Primeiro selecione um objeto na cena.",
