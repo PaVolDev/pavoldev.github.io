@@ -74,6 +74,8 @@ window.translate = { //Swedish, Svenska
 	1129: "Öppna redigeringsfönstret",
 	1130: "Vissa ändringar kommer att gå förlorade!\nByt vapen?",
 	1131: "Öppna redigeringspanelen",
+	1132: "Redigerare",
+	1133: "Kod",
 
 	1500: "❌ Stulna tillgångar (texturer, modeller, ljud) är förbjudna",
 	1501: "❌ Färga om texturer och duplicera vapen från spelet är förbjudet",
@@ -140,6 +142,7 @@ window.translate = { //Swedish, Svenska
 	1809: "Kontakta utvecklaren\nMod: ",
 	1810: "Modden har publicerats framgångsrikt!",
 	1811: "Data har sparats framgångsrikt!",
+	7811: "Data har sparats framgångsrikt!",
 	1812: "Mod-ID är redan upptaget.",
 	1813: "Ditt lösenord matchar inte för modden",
 	1814: "Data har sparats framgångsrikt!",
