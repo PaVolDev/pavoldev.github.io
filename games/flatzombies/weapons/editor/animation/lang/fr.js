@@ -109,6 +109,7 @@ window.translate = { //French, français
 	1124: "Tangentes : Linear",
 	1125: "Tangentes : Constant",
 	1126: "Tangentes : Weighted",
+	1127: "Mise en évidence des images clés",
 	// --- Messages, notifications, historique ---
 	1150: "Sélectionnez d'abord un objet sur la scène",
 	1151: "Sélectionnez d'abord un objet sur la scène.",
