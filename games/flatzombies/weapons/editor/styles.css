@@ -586,9 +586,16 @@ input.num {
 	background: rgb(255, 182, 109);
 }
 
+.openEditor {
+	background: var(--external-action-bg);
+	color: white;
+	margin-top: 2px;
+}
+
 .drag-over {
 	outline: 3px dashed rgb(255, 167, 78);
 }
+
 
 .point {
 	position: absolute;
@@ -1246,5 +1253,5 @@ img.tooltip {
 /* Изумрудный */
 .toast-item.error {
 	border-left-color: var(--danger-color);
-	border-right-color: var(--danger-color);	
+	border-right-color: var(--danger-color);
 }
