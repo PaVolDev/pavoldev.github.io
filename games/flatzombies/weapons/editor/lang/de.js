@@ -74,6 +74,8 @@ window.translate = { //German, Deutsch
 	1129: "Bearbeitungsfenster öffnen",
 	1130: "Einige Änderungen gehen verloren!\nWaffe wechseln?",
 	1131: "Bearbeitungsbereich öffnen",
+	1132: "Editor",
+	1133: "Code",
 
 	1500: "❌ Gestohlene Assets (Texturen, Modelle, Sounds) sind verboten",
 	1501: "❌ Das Umfärben von Texturen und das Duplizieren von Waffen aus dem Spiel ist verboten",
@@ -140,6 +142,7 @@ window.translate = { //German, Deutsch
 	1809: "Wenden Sie sich an den Entwickler\nMod: ",
 	1810: "Mod erfolgreich veröffentlicht!",
 	1811: "Daten erfolgreich gespeichert!",
+	7811: "Daten erfolgreich gespeichert!",
 	1812: "Mod-ID ist bereits vergeben.",
 	1813: "Ihr Passwort ist für diesen Mod nicht gültig",
 	1814: "Daten erfolgreich gespeichert!",
