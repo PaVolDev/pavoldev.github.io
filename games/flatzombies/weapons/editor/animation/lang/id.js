@@ -109,6 +109,7 @@ window.translate = { //Indonesian, Bahasa Indonesia
 	1124: "Tangen: Linear",
 	1125: "Tangen: Constant",
 	1126: "Tangen: Weighted",
+	1127: "Penyorotan keyframe",
 	// --- Pesan, notifikasi, riwayat ---
 	1150: "Pilih dulu objek di adegan",
 	1151: "Pilih dulu objek di adegan.",
