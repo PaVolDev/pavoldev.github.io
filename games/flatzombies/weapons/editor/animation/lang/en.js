@@ -109,6 +109,7 @@ window.translate = { //English (USA)
 	1124: "Tangents: Linear",
 	1125: "Tangents: Constant",
 	1126: "Tangents: Weighted",
+	1127: "Keyframe highlighting",
 	// --- Messages, notifications, edit history ---
 	1150: "Select an object on the scene first",
 	1151: "Select an object on the scene first.",
