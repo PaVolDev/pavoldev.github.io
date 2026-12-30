@@ -84,11 +84,11 @@ function showEventDetails(eventsInFrame) {
 			</div>
 			<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
 				<div>
-					<label for="event-time-${eventIndex}">Cекунды:</label>
+					<label for="event-time-${eventIndex}">${tr("Cекунды:")}</label>
 					<input type="number" id="event-time-${eventIndex}" min="0" step="${1 / getTimelineFrameRate()}" value="${Number(event.time) || 0}" data-original-index="${eventIndex}" data-field="time">
 				</div>
 				<div>
-					<label for="event-frame-${eventIndex}">Кадр:</label>
+					<label for="event-frame-${eventIndex}">${tr("Кадр:")}</label>
 					<input type="number" id="event-frame-${eventIndex}" min="0" step="1" value="${Math.round((Number(event.time) || 0) * getTimelineFrameRate())}" data-original-index="${eventIndex}" data-field="frame">
 				</div>
 			</div>
@@ -205,7 +205,7 @@ function handleEventFileUpload(originalIndex) {
 			document.body.removeChild(hiddenFileInput);
 		};
 		reader.onerror = () => {
-			alert("Ошибка чтения файла");
+			alert(tr("Ошибка чтения файла"));
 			document.body.removeChild(hiddenFileInput);
 		};
 		reader.readAsDataURL(selectedFile);
@@ -260,12 +260,12 @@ function confirmNewEvent() {
 	const timeText = timeInput.value.trim();
 	const time = Number(timeText);
 	if (!functionName) {
-		alert("Выберите функцию события. Список функций задаётся в конфигурации.");
+		alert(tr("Выберите функцию события. Список функций задаётся в конфигурации."));
 		functionSelect.focus();
 		return;
 	}
 	if (!timeText || !Number.isFinite(time) || time < 0) {
-		alert("Введите время события в секундах: число не меньше нуля.");
+		alert(tr("Введите время события в секундах: число не меньше нуля."));
 		timeInput.focus();
 		return;
 	}
@@ -352,7 +352,7 @@ function refreshTimelineAfterEventChange() {
 	updateRulers();
 	config.forceAnimationRefresh = true;
 	updatePlayhead();
-	recordHistory("Изменение событий");
+	recordHistory(tr("Изменение событий"));
 }
 
 function deleteEvent(e) {
