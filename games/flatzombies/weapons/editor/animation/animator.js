@@ -155,6 +155,8 @@ const propertyNameGroupFilter = ["localEulerAnglesRaw.z", "m_LocalPosition.x", "
 const propertyGroupingStorageKey = "animationEditorPropertyGrouping"; // Ключ localStorage для сохранения режима группировки свойств.
 
 let propertyGroupingEnabled = (localStorage.getItem(propertyGroupingStorageKey) ?? "true") === "true"; // Режим группировки свойств: true — свойства из propertyNameGroupFilter скрыты под общей дорожкой объекта.
+const keyframeHighlightStorageKey = "animationEditorKeyframeHighlight"; // Ключ localStorage для сохранения режима подсветки кадров выбранных объектов.
+let keyframeHighlightEnabled = (localStorage.getItem(keyframeHighlightStorageKey) ?? "false") === "true"; // Подсветка кадров: true — кадры невыбранных объектов показываются серым цветом.
 const expandedGroupPaths = new Set(); // Пути объектов, чьи групповые свойства развёрнуты в обычный список (кнопка «Развернуть свойства»).
 let sourceAnimationCurves = []; // Полный список кривых анимации без фильтра поиска.
 let filteredAnimationCurves = []; // Временный список кривых, подходящих под текущий поиск.
@@ -537,17 +539,21 @@ function syncSourceCurvesIntoVisibleList(visibleCurves) { // Переносит 
 	});
 }
 
-// Проверяет, принадлежит ли кривая одному из выбранных объектов сцены (с учётом относительных Unity-путей).
-function isCurveOfSelectedObjects(curve) {
-	const selectedSceneObjects = window.getSelectedObjects?.() || []; // Выбранные объекты сцены.
-	if (!selectedSceneObjects.length) return false;
+// Проверяет, совпадает ли путь кривой с путём одного из выбранных объектов сцены (с учётом относительных Unity-путей).
+function isPathOfSelectedObjects(curvePath, selectedSceneObjects) {
 	const buildObjectPath = window.AnimationBinding?.buildObjectPath; // Функция построения полного пути объекта сцены.
 	if (!buildObjectPath) return false;
-	const curvePath = curve.path || ""; // Путь объекта из кривой анимации.
 	return selectedSceneObjects.some(sceneObj => {
 		const scenePath = buildObjectPath(sceneObj); // Полный путь выбранного объекта в иерархии сцены.
 		return curvePath === scenePath || curvePath.endsWith("/" + scenePath);
 	});
+}
+
+// Проверяет, принадлежит ли кривая одному из выбранных объектов сцены (с учётом относительных Unity-путей).
+function isCurveOfSelectedObjects(curve) {
+	const selectedSceneObjects = window.getSelectedObjects?.() || []; // Выбранные объекты сцены.
+	if (!selectedSceneObjects.length) return false;
+	return isPathOfSelectedObjects(curve.path || "", selectedSceneObjects);
 }
 
 function getFilteredCurvesBySearch(searchText) { // Возвращает список кривых, совпадающих с текущим текстом поиска.
@@ -758,6 +764,7 @@ function updatePlayhead() {
 window.updatePlayhead = updatePlayhead;
 window.renderTracks = renderTracks;
 window.renderPropertyList = renderPropertyList;
+window.setKeyframeHighlightEnabled = setKeyframeHighlightEnabled; // переключатель "Подсветка кадров" из меню animator-tools.js
 
 // Удаляет одну или несколько кривых свойств (всю группу объекта) из полного списка текущего AnimationClip.
 function deleteAnimationCurves(curves) {
@@ -981,6 +988,7 @@ function createCurvePropertyListItem(curve, rowIndex) {
 	li.dataset.trackIndex = rowIndex;
 	li.dataset.path = curve.path;
 	li.dataset.property = curve.propertyName;
+	li.classList.toggle("scene-selected", isCurveOfSelectedObjects(curve));
 
 	li.addEventListener("mouseenter", () => {
 		curveButton.style.display = "block";
@@ -1056,6 +1064,7 @@ function createGroupPropertyListItem(displayRow, rowIndex) {
 	li.dataset.trackIds = displayRow.curves.map(curve => getTrackId(curve)).join(",");
 	// Групповая строка ссылается на первую кривую группы для логики, ожидающей data-track-id.
 	li.dataset.trackId = getTrackId(displayRow.curves[0]);
+	li.classList.toggle("scene-selected", isCurveOfSelectedObjects(displayRow.curves[0]));
 
 	li.addEventListener("mouseenter", () => {
 		actionsButton.style.display = "block";
@@ -1210,6 +1219,7 @@ function renderTracks() {
 	// Рендер master-track (общие ключи по времени)
 	renderMasterTrack();
 	renderEventsTrack();
+	updateSceneSelectionKeyframeHighlight();
 	updateTimelineScrollbar();
 	updatePlayhead();
 }
@@ -1243,6 +1253,46 @@ function attachTrackRowHoverHighlight(row, trackId) {
 		if (propLi) propLi.classList.remove("hover-highlight");
 		restoreSuppressedPropertySelection();
 	});
+}
+
+// Подсвечивает свойства в #property-list по data-track-id, если они принадлежат выбранным объектам сцены.
+function updateSceneSelectionPropertyHighlight() {
+	const selectedSceneObjects = window.getSelectedObjects?.() || []; // Выбранные объекты сцены.
+	propertyListEl.querySelectorAll("li[data-track-id]").forEach(li => {
+		const curvePath = (li.dataset.trackId || "").split("|")[0]; // Путь объекта — первая часть trackId (path|type|propertyName).
+		const isSelectedObject = selectedSceneObjects.length > 0 && isPathOfSelectedObjects(curvePath, selectedSceneObjects); // Принадлежность свойства выбранному объекту.
+		li.classList.toggle("scene-selected", isSelectedObject);
+	});
+}
+
+// Проверяет, относится ли путь кривой к выбранным объектам сцены (для подсветки кадров).
+function isKeyframeOfHighlightedObjects(curvePath, selectedSceneObjects) {
+	return selectedSceneObjects.length > 0 && isPathOfSelectedObjects(curvePath, selectedSceneObjects);
+}
+
+// Серым помечает кадры (обычные, групповые и сводные) объектов, не входящих в выбор сцены (при включённой опции "Подсветка кадров").
+function updateSceneSelectionKeyframeHighlight() {
+	const active = keyframeHighlightEnabled && !timelineEventsMode; // подсветка работает только в режиме свойств
+	const selectedSceneObjects = active ? (window.getSelectedObjects?.() || []) : []; // выбранные объекты сцены
+	document.querySelectorAll(".keyframe, .object-summary-keyframe").forEach(keyEl => {
+		let dimmed = false; // признак приглушения кадра невыбранного объекта
+		if (active && selectedSceneObjects.length > 0) {
+			const entries = getKeyframeSelectionEntries(keyEl); // ключи всех свойств объекта в этом кадре
+			dimmed = !entries.some(entry => isKeyframeOfHighlightedObjects((entry.trackId || "").split("|")[0], selectedSceneObjects));
+		}
+		keyEl.classList.toggle("scene-dimmed", dimmed);
+	});
+}
+
+// Переключает режим подсветки кадров выбранных объектов и сохраняет его в localStorage.
+function setKeyframeHighlightEnabled(enabled) {
+	keyframeHighlightEnabled = Boolean(enabled);
+	try {
+		localStorage.setItem(keyframeHighlightStorageKey, String(keyframeHighlightEnabled)); // запоминаем выбор пользователя между сессиями
+	} catch (error) {
+		console.warn("Не удалось сохранить режим подсветки кадров:", error);
+	}
+	updateSceneSelectionKeyframeHighlight();
 }
 
 // Создаёт дорожку таймлайна для отдельного (не сгруппированного) свойства объекта.
@@ -1502,6 +1552,7 @@ function renderMasterTrack(container = masterTrackEl, includeEvents = true) {
 
 		container.appendChild(masterKeyEl);
 	});
+	updateSceneSelectionKeyframeHighlight();
 }
 
 //Функция для проверки, попадает ли элемент в прямоугольник выделения
@@ -2926,8 +2977,10 @@ toggleEventsModeBtn?.addEventListener("click", () => setTimelineEventsMode(!time
 
 toggleSelectionFilterBtn?.addEventListener("click", () => setTimelineSelectionFilter(!timelineSelectionFilterEnabled));
 
-// При смене выбора объектов обновляем список свойств, если включён фильтр по выбору.
+// При смене выбора объектов обновляем подсветку списка свойств и сам список, если включён фильтр по выбору.
 window.addEventListener("scene-selection-changed", () => {
+	updateSceneSelectionPropertyHighlight();
+	updateSceneSelectionKeyframeHighlight();
 	if (timelineSelectionFilterEnabled && !timelineEventsMode) applyTimelineSearchFilter(currentTimelineSearchText);
 });
 
