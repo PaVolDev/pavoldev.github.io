@@ -74,6 +74,8 @@ window.translate = { //Indonesian, Bahasa Indonesia
 	1129: "Buka jendela untuk mengedit",
 	1130: "Beberapa perubahan akan hilang!\nGanti senjata?",
 	1131: "Buka panel untuk mengedit",
+	1132: "Editor",
+	1133: "Kode",
 
 	1500: "❌ Asset curian (tekstur, model, suara) dilarang",
 	1501: "❌ Dilarang mewarnai ulang tekstur dan menduplikasi senjata dari game",
@@ -141,6 +143,7 @@ window.translate = { //Indonesian, Bahasa Indonesia
 	1809: "Hubungi developer\nMod: ",
 	1810: "Mod berhasil dipublikasikan!",
 	1811: "Data berhasil disimpan!",
+	7811: "Data berhasil disimpan!",
 	1812: "Pengenal mod sudah digunakan.",
 	1813: "Kata sandi Anda tidak cocok untuk mod",
 	1814: "Data berhasil disimpan!",
