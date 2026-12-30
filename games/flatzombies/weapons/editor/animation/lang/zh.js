@@ -109,6 +109,7 @@ window.translate = { //zh-CN, Simplified Chinese (简体中文)
 	1124: "切线: Linear",
 	1125: "切线: Constant",
 	1126: "切线: Weighted",
+	1127: "关键帧高亮",
 	// --- 消息、通知、历史 ---
 	1150: "请先在场景中选择一个对象",
 	1151: "请先在场景中选择一个对象。",
